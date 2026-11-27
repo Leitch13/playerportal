@@ -353,7 +353,7 @@ export default function PlayersTable({ rows, classes = [] }: { rows: PlayersTabl
       {/* ── Toolbar: search + class + the three tabs + More filters ── */}
       <div className="flex flex-col 2xl:flex-row 2xl:items-center gap-3">
         <div className="relative flex-1 min-w-0">
-          <svg className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5b6c86]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" aria-hidden><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+          <svg className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7d8ba3]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" aria-hidden><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
           <input
             type="search"
             value={search}
@@ -362,7 +362,7 @@ export default function PlayersTable({ rows, classes = [] }: { rows: PlayersTabl
             onKeyDown={e => { if (e.key === 'Enter') updateUrl({ q: search }) }}
             placeholder="Search a player or parent"
             aria-label="Search players"
-            className="w-full bg-[#0f1a2b] border border-[#1d2c42] rounded-[10px] pl-10 pr-4 py-2.5 text-sm text-white placeholder:text-[#5b6c86] focus:outline-none focus:border-[#4ecde6]/60"
+            className="w-full bg-[#0f1a2b] border border-[#1d2c42] rounded-[10px] pl-10 pr-4 py-2.5 text-sm text-white placeholder:text-[#7d8ba3] focus:outline-none focus:border-[#4ecde6]/60"
           />
         </div>
         <div className="flex items-center gap-2 flex-wrap">
@@ -439,7 +439,7 @@ export default function PlayersTable({ rows, classes = [] }: { rows: PlayersTabl
 
       {/* ── Result summary, only when something is narrowing the list ── */}
       {(usingChip || classPick || search.trim()) && (
-        <div className="text-xs text-[#5b6c86] tabular-nums">
+        <div className="text-xs text-[#7d8ba3] tabular-nums">
           Showing {visibleRows.length} of {rows.length} player{rows.length === 1 ? '' : 's'}
         </div>
       )}
@@ -509,7 +509,7 @@ export default function PlayersTable({ rows, classes = [] }: { rows: PlayersTabl
                       )
                     })}
                     {free != null && free > 0 && !search.trim() && (
-                      <li className="flex items-center justify-center rounded-[11px] border border-dashed border-[#293b58] px-2.5 py-2 text-xs text-[#5b6c86]">
+                      <li className="flex items-center justify-center rounded-[11px] border border-dashed border-[#293b58] px-2.5 py-2 text-xs text-[#7d8ba3]">
                         {free} {free === 1 ? 'place' : 'places'} free
                       </li>
                     )}
@@ -556,7 +556,7 @@ export default function PlayersTable({ rows, classes = [] }: { rows: PlayersTabl
 }
 
 function Th({ children, className = '' }: { children: React.ReactNode; className?: string }) {
-  return <th className={`text-left py-2.5 px-4 font-semibold text-[#5b6c86] text-[11px] uppercase tracking-[0.07em] ${className}`}>{children}</th>
+  return <th className={`text-left py-2.5 px-4 font-semibold text-[#7d8ba3] text-[11px] uppercase tracking-[0.07em] ${className}`}>{children}</th>
 }
 
 function SegButton({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
@@ -670,15 +670,15 @@ function PlayerRow({ r, showMore }: { r: PlayersTableRow; showMore: boolean }) {
           : r.otherPlace
             ? <span className="text-white/90">{r.otherPlace}</span>
             // A paused, pending or trial place isn't "no class": only say that when there is none at all.
-            : isArchived || r.rowStatus === 'paused' ? <span className="text-[#5b6c86]">—</span>
+            : isArchived || r.rowStatus === 'paused' ? <span className="text-[#7d8ba3]">—</span>
             : r.rowStatus === 'pending' ? <span className="text-[#93a2ba]">Starts soon</span>
             : r.rowStatus === 'trial' ? <span className="text-[#93a2ba]">On a trial</span>
-            : <span className={paying ? 'text-[#d8a95a]' : 'text-[#5b6c86]'}>No class yet</span>}
+            : <span className={paying ? 'text-[#d8a95a]' : 'text-[#7d8ba3]'}>No class yet</span>}
       </td>
       <td className="py-3 px-4 hidden lg:table-cell max-w-[200px] truncate">
         {r.parent_id && r.parent_name
           ? <Link href={`/dashboard/parents/${r.parent_id}`} className="text-[#93a2ba] hover:text-white">{r.parent_name}</Link>
-          : <span className="text-[#5b6c86]">—</span>}
+          : <span className="text-[#7d8ba3]">—</span>}
       </td>
       {showMore && (
         <td className="py-3 px-4 hidden sm:table-cell">
@@ -723,7 +723,7 @@ function RowActionLink({ href, title, children, className = 'inline-flex' }: { h
       href={href}
       title={title}
       aria-label={title}
-      className={`${className} items-center justify-center w-7 h-7 rounded-md text-[12px] text-[#5b6c86] hover:bg-white/[0.08] hover:text-white transition-colors`}
+      className={`${className} items-center justify-center w-7 h-7 rounded-md text-[12px] text-[#7d8ba3] hover:bg-white/[0.08] hover:text-white transition-colors`}
     >
       {children}
     </Link>

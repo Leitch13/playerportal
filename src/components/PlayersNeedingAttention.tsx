@@ -45,10 +45,10 @@ export default function PlayersNeedingAttention({ players }: Props) {
     return (
       <div className="bg-[#0f1a2b] border border-[#1d2c42] rounded-2xl p-5">
         <div className="flex items-center gap-2 mb-3">
-          <h2 className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#5b6c86]">Players Needing Attention</h2>
+          <h2 className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#7d8ba3]">Players Needing Attention</h2>
         </div>
         <div className="text-center py-4">
-          <p className="text-xs text-[#5b6c86]">All caught up. Every player has had a recent review and is attending regularly.</p>
+          <p className="text-xs text-[#7d8ba3]">All caught up. Every player has had a recent review and is attending regularly.</p>
         </div>
       </div>
     )
@@ -61,7 +61,7 @@ export default function PlayersNeedingAttention({ players }: Props) {
   return (
     <div className="bg-[#0f1a2b] border border-[#1d2c42] rounded-2xl overflow-hidden">
       <div className="px-5 py-3 border-b border-[#1d2c42] flex items-center justify-between">
-        <h2 className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#5b6c86]">Players Needing Attention</h2>
+        <h2 className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#7d8ba3]">Players Needing Attention</h2>
         <span className="font-mono text-[13px] tabular-nums text-[#d8a95a]">
           {players.length}
         </span>
@@ -70,7 +70,7 @@ export default function PlayersNeedingAttention({ players }: Props) {
       <div className="p-3 space-y-1">
         {overdue.length > 0 && (
           <>
-            <p className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.15em] text-[#5b6c86] px-2 pt-2"><span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#d8a95a]" />Overdue review</p>
+            <p className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.15em] text-[#7d8ba3] px-2 pt-2"><span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#d8a95a]" />Overdue review</p>
             {overdue.map((p) => {
               const meta = REASON_META[p.reason]
               return (
@@ -84,7 +84,7 @@ export default function PlayersNeedingAttention({ players }: Props) {
                     <p className="text-[13px] font-medium text-[#eef2f9] truncate">
                       {p.first_name} {p.last_name}
                     </p>
-                    <p className="text-[11px] text-[#5b6c86] truncate">{p.detail}</p>
+                    <p className="text-[11px] text-[#7d8ba3] truncate">{p.detail}</p>
                   </div>
                   <span className={`shrink-0 text-[11px] font-medium ${meta.textClass}`}>
                     Review
@@ -97,7 +97,7 @@ export default function PlayersNeedingAttention({ players }: Props) {
 
         {attendance.length > 0 && (
           <>
-            <p className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.15em] text-[#5b6c86] px-2 pt-2"><span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#e0736d]" />Attendance drop</p>
+            <p className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.15em] text-[#7d8ba3] px-2 pt-2"><span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#e0736d]" />Attendance drop</p>
             {attendance.map((p) => {
               const meta = REASON_META[p.reason]
               return (
@@ -111,7 +111,7 @@ export default function PlayersNeedingAttention({ players }: Props) {
                     <p className="text-[13px] font-medium text-[#eef2f9] truncate">
                       {p.first_name} {p.last_name}
                     </p>
-                    <p className="text-[11px] text-[#5b6c86] truncate">{p.detail}</p>
+                    <p className="text-[11px] text-[#7d8ba3] truncate">{p.detail}</p>
                   </div>
                   <span className={`shrink-0 text-[11px] font-medium ${meta.textClass}`}>
                     Check in

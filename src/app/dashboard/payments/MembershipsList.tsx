@@ -88,7 +88,7 @@ export default function MembershipsList({ rows, plans }: { rows: MembershipRow[]
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search a parent, child or plan"
           aria-label="Search memberships"
-          className="w-full rounded-[10px] border border-[#293b58] bg-[#080e18] px-3 py-2 text-sm text-[#eef2f9] placeholder:text-[#5b6c86] focus:border-[#4ecde6] focus:outline-none sm:w-72"
+          className="w-full rounded-[10px] border border-[#293b58] bg-[#080e18] px-3 py-2 text-sm text-[#eef2f9] placeholder:text-[#7d8ba3] focus:border-[#4ecde6] focus:outline-none sm:w-72"
         />
       </div>
 

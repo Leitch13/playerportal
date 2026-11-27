@@ -143,7 +143,7 @@ export default async function RegularsPage() {
     const fm = famMonths.get(`${s.parent_id}|${m}`)
     const label = monthLabel(m).split(' ')[0]
     if (!fm || (fm.on.length === 0 && fm.off.length === 0)) {
-      return <p key={m} className="py-2 text-xs text-[#5b6c86]">{label}: {m > thisMonth ? `dates are added on 20 ${monthLabel(thisMonth).split(' ')[0]}.` : 'no sessions this month.'}</p>
+      return <p key={m} className="py-2 text-xs text-[#7d8ba3]">{label}: {m > thisMonth ? `dates are added on 20 ${monthLabel(thisMonth).split(' ')[0]}.` : 'no sessions this month.'}</p>
     }
     const ours = (l: MonthLine) => l.slotId === s.id || (!l.slotId && l.playerId === s.player_id)
     // Only billed dates count towards the month; held dates (a regular not set up yet) are shown but not counted.
@@ -177,7 +177,7 @@ export default async function RegularsPage() {
           ))}
           {fm.off.filter(ours).map((l) => (
             <div key={l.id} className={row}>
-              <span className="text-sm text-[#5b6c86]"><s>{lineWhen(l)}</s></span>
+              <span className="text-sm text-[#7d8ba3]"><s>{lineWhen(l)}</s></span>
               <span className="rounded-full bg-[#d8a95a]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#ecc98a]">{l.why}</span>
             </div>
           ))}
@@ -189,7 +189,7 @@ export default async function RegularsPage() {
             <div className="flex justify-between text-[#93a2ba]"><span>{billed.length} session{billed.length === 1 ? '' : 's'}{others ? ` (incl. ${others} for their other regular)` : ''}</span><span className="text-white">{gbp(fm.sessionsPence)}</span></div>
             {fm.creditPence !== 0 && <div className="flex justify-between text-[#93a2ba]"><span>{fm.creditPence > 0 ? 'Credit used' : 'Owed from before'}</span><span className={fm.creditPence > 0 ? 'text-[#8fdcb6]' : 'text-[#f3a7a2]'}>{fm.creditPence > 0 ? '−' : '+'}{gbp(Math.abs(fm.creditPence))}</span></div>}
             <div className="mt-1.5 flex justify-between border-t border-[#293b58] pt-1.5 font-semibold text-white"><span>{fm.state === 'paid' ? 'Paid' : `${label} to pay`}</span><span>{fm.state === 'paid' ? gbp(fm.sessionsPence - fm.creditPence) : gbp(fm.toPayPence)}</span></div>
-            <p className="mt-0.5 text-[11px] text-[#5b6c86]">{fm.state === 'paid' ? 'Changes now are credited to next month.' : fm.state === 'failed' ? 'Their card failed. Send a pay link from Needs attention.' : fm.state === 'covered' ? 'Nothing comes off their card.' : m > thisMonth ? `Charged to their card on 1 ${label}.` : 'Due now: it goes on their set-up link or pay link.'}</p>
+            <p className="mt-0.5 text-[11px] text-[#7d8ba3]">{fm.state === 'paid' ? 'Changes now are credited to next month.' : fm.state === 'failed' ? 'Their card failed. Send a pay link from Needs attention.' : fm.state === 'covered' ? 'Nothing comes off their card.' : m > thisMonth ? `Charged to their card on 1 ${label}.` : 'Due now: it goes on their set-up link or pay link.'}</p>
           </div>
           )}
           {fm.sessionsPence > 0 && <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
@@ -258,7 +258,7 @@ export default async function RegularsPage() {
           <div className="space-y-5" data-testid="regulars-list">
             {days.map(([weekday, dayBlocks]) => (
               <section key={weekday}>
-                <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#5b6c86]">{DAY_LONG[weekday] || DAY[weekday]}</h3>
+                <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#7d8ba3]">{DAY_LONG[weekday] || DAY[weekday]}</h3>
                 <div className="space-y-2.5">
                   {dayBlocks.map((block) => {
                     const first = block[0]
@@ -269,7 +269,7 @@ export default async function RegularsPage() {
                           <span className="text-lg font-bold tabular-nums text-white">{hhmm(first.start_minutes)}</span>
                           <span className="min-w-0 flex-1 text-sm text-[#93a2ba]">
                             <b className="font-semibold text-white">{cname(first.coach_id)}</b> · {vname(first.venue_id)}
-                            <span className="block text-xs text-[#5b6c86]">{first.frequency === 'weekly' ? 'Every week' : first.frequency === 'fortnightly' ? `Every fortnight, from ${fmtShort(first.starts_on)}` : 'Once a month'}</span>
+                            <span className="block text-xs text-[#7d8ba3]">{first.frequency === 'weekly' ? 'Every week' : first.frequency === 'fortnightly' ? `Every fortnight, from ${fmtShort(first.starts_on)}` : 'Once a month'}</span>
                           </span>
                           <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${pair ? 'bg-[#4ecde6]/[0.12] text-[#4ecde6]' : 'bg-[#93a2ba]/[0.10] text-[#93a2ba]'}`}>{pair ? '2-to-1' : '1-to-1'}</span>
                           {pair && block.length < 2 && <span className="rounded-full bg-[#d8a95a]/[0.13] px-2.5 py-1 text-xs font-semibold text-[#d8a95a]">1 seat free</span>}
@@ -322,7 +322,7 @@ export default async function RegularsPage() {
                     <span className="font-semibold text-white/80">{s.player ? `${s.player.first_name} ${s.player.last_name}` : 'Child'}</span>
                     <span className="tabular-nums">{DAY[s.weekday]} {hhmm(s.start_minutes)}</span>
                     <span>{cname(s.coach_id)} · {vname(s.venue_id)}</span>
-                    <span className="text-xs text-[#5b6c86]">{s.session_type === 'two_to_one' ? '2-to-1' : '1-to-1'} · since {fmtShort(s.starts_on)}</span>
+                    <span className="text-xs text-[#7d8ba3]">{s.session_type === 'two_to_one' ? '2-to-1' : '1-to-1'} · since {fmtShort(s.starts_on)}</span>
                   </li>
                 ))}
               </ul>
@@ -343,7 +343,7 @@ export default async function RegularsPage() {
                   </Field>
                 ))}
               </div>
-              <p className="text-[11px] text-[#5b6c86]">Easiest: give the second keeper a 2-to-1 slot with the same coach, day and time. They pair automatically. Use this only for two 2-to-1 keepers already on the same time.</p>
+              <p className="text-[11px] text-[#7d8ba3]">Easiest: give the second keeper a 2-to-1 slot with the same coach, day and time. They pair automatically. Use this only for two 2-to-1 keepers already on the same time.</p>
             </ActionForm>
           </Disclosure>
         </section>

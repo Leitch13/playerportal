@@ -130,7 +130,7 @@ export default async function TimetablePage({ searchParams }: { searchParams: Pr
                     return (
                       <th key={d} className={`px-2 py-2.5 text-left font-normal ${d === today ? 'bg-[#4ecde6]/[0.06]' : ''}`}>
                         <div className={`text-[11px] font-semibold uppercase tracking-wide ${d === today ? 'text-[#4ecde6]' : 'text-[#93a2ba]'}`}>{DAY[isoWeekday(d)]} <span className="tabular-nums">{Number(d.slice(8))}</span></div>
-                        <div className="mt-0.5 text-[10px] text-[#5b6c86]">{b || f ? `${b} booked · ${f} free` : 'no hours'}</div>
+                        <div className="mt-0.5 text-[10px] text-[#7d8ba3]">{b || f ? `${b} booked · ${f} free` : 'no hours'}</div>
                       </th>
                     )
                   })}
@@ -140,7 +140,7 @@ export default async function TimetablePage({ searchParams }: { searchParams: Pr
                 {times.length === 0 && <tr><td colSpan={8} className="px-3 py-8 text-center text-[#93a2ba]">Nothing on this week. Hours may start later, or every day is closed.</td></tr>}
                 {times.map((t) => (
                   <tr key={t} className={`align-top ${t % 60 === 0 ? 'border-t border-white/[0.07]' : 'border-t border-white/[0.03]'}`}>
-                    <td className={`px-2 py-2 text-right text-[11px] tabular-nums ${t % 60 === 0 ? 'text-[#93a2ba]' : 'text-[#5b6c86]'}`}>{hhmm(t)}</td>
+                    <td className={`px-2 py-2 text-right text-[11px] tabular-nums ${t % 60 === 0 ? 'text-[#93a2ba]' : 'text-[#7d8ba3]'}`}>{hhmm(t)}</td>
                     {days.map((d) => {
                       const cellLive = live.filter((s) => s.session_date === d && s.start_minutes === t)
                       const cellFree = free.filter((f) => f.date === d && f.startMinutes === t)
@@ -157,7 +157,7 @@ export default async function TimetablePage({ searchParams }: { searchParams: Pr
                               </details>
                             ) })}
                             {cellFree.length > 0 && (
-                              <div className="truncate rounded-lg border border-dashed border-[#293b58] px-2 py-1 text-[10px] leading-tight text-[#5b6c86]" title={cellFree.map((f) => `${cname(f.coachId)} at ${vname(f.venueId)}`).join(', ')}>
+                              <div className="truncate rounded-lg border border-dashed border-[#293b58] px-2 py-1 text-[10px] leading-tight text-[#7d8ba3]" title={cellFree.map((f) => `${cname(f.coachId)} at ${vname(f.venueId)}`).join(', ')}>
                                 free · {[...new Set(cellFree.map((f) => cname(f.coachId)))].join(', ')}
                               </div>
                             )}
@@ -183,7 +183,7 @@ export default async function TimetablePage({ searchParams }: { searchParams: Pr
                 <section key={d} className={`overflow-hidden rounded-2xl border bg-[#0f1a2b] ${d === today ? 'border-[#4ecde6]/40' : 'border-[#1d2c42]'} ${d < today ? 'opacity-75' : ''}`}>
                   <div className="flex items-baseline justify-between gap-3 px-4 pb-2 pt-3">
                     <h3 className={`text-sm font-semibold ${d === today ? 'text-[#4ecde6]' : 'text-white'}`}>{d === today ? 'Today · ' : ''}{fmtDate(d)}</h3>
-                    <span className="shrink-0 text-[11px] text-[#5b6c86]">{booked} booked{dayFree.length ? ` · ${dayFree.length} free` : ''}</span>
+                    <span className="shrink-0 text-[11px] text-[#7d8ba3]">{booked} booked{dayFree.length ? ` · ${dayFree.length} free` : ''}</span>
                   </div>
                   {dayLive.length > 0 && (
                     <ul className="divide-y divide-white/[0.06] border-t border-white/[0.06]">
@@ -206,7 +206,7 @@ export default async function TimetablePage({ searchParams }: { searchParams: Pr
                   )}
                   {dayFree.length > 0 && (
                     <p className="truncate border-t border-white/[0.06] px-4 py-2 text-[11px] tabular-nums text-[#93a2ba]">
-                      <span className="mr-2 text-[10px] uppercase tracking-wide text-[#5b6c86]">Free</span>{dayFree.map((m) => hhmm(m)).join(' · ')}
+                      <span className="mr-2 text-[10px] uppercase tracking-wide text-[#7d8ba3]">Free</span>{dayFree.map((m) => hhmm(m)).join(' · ')}
                     </p>
                   )}
                 </section>

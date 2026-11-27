@@ -78,7 +78,7 @@ const LINK = 'text-xs font-semibold text-[#4ecde6] hover:underline'
 const SECOND = 'rounded-xl border border-[#243652] px-3 py-2.5 text-center text-sm font-semibold text-white/80 transition-colors hover:border-white/30 hover:text-white'
 
 const arrow = { up: '↑', down: '↓', flat: '→' } as const
-const arrowColor = { up: 'text-[#67c79a]', down: 'text-[#e0736d]', flat: 'text-[#5b6c86]' } as const
+const arrowColor = { up: 'text-[#67c79a]', down: 'text-[#e0736d]', flat: 'text-[#7d8ba3]' } as const
 
 export default function ParentHub(props: ParentHubProps) {
   const {
@@ -92,13 +92,13 @@ export default function ParentHub(props: ParentHubProps) {
         <p className={EYEBROW}>Schedule</p>
         <Link href="/dashboard/schedule" className={LINK}>Full schedule →</Link>
       </div>
-      {schedule.length === 0 ? <p className="text-sm text-[#5b6c86]">No upcoming sessions.</p> : (
+      {schedule.length === 0 ? <p className="text-sm text-[#7d8ba3]">No upcoming sessions.</p> : (
         <ul className="divide-y divide-white/[0.06]">
           {schedule.slice(0, 4).map((s, i) => (
             <li key={i} className="flex items-center justify-between py-2.5">
               <div className="min-w-0">
                 <p className="truncate text-[13px] font-medium text-[#eef2f9]">{s.name}</p>
-                <p className="text-[11px] text-[#5b6c86]">{[s.dayName, s.time, s.location, s.childName].filter(Boolean).join(' · ')}</p>
+                <p className="text-[11px] text-[#7d8ba3]">{[s.dayName, s.time, s.location, s.childName].filter(Boolean).join(' · ')}</p>
               </div>
               <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#1d2c42] px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-[#93a2ba]"><span aria-hidden className="h-[5px] w-[5px] rounded-full bg-[#67c79a]" />Booked</span>
             </li>
@@ -114,7 +114,7 @@ export default function ParentHub(props: ParentHubProps) {
         <p className={EYEBROW}>Progress</p>
         <Link href="/dashboard/feedback" className={LINK}>View reports →</Link>
       </div>
-      {progress.length === 0 ? <p className="text-sm text-[#5b6c86]">No reports yet — they&apos;ll appear after the first coach review.</p> : (
+      {progress.length === 0 ? <p className="text-sm text-[#7d8ba3]">No reports yet — they&apos;ll appear after the first coach review.</p> : (
         <ul className="space-y-3">
           {progress.map((p, i) => (
             <li key={i} className="text-sm">
@@ -144,7 +144,7 @@ export default function ParentHub(props: ParentHubProps) {
               <span aria-hidden className={`h-1.5 w-1.5 shrink-0 rounded-full ${dot}`} />
               <div className="min-w-0">
                 <p className="text-[13px] font-medium text-[#eef2f9]">{a.label}</p>
-                <p className="text-[11px] text-[#5b6c86]">{a.detail}</p>
+                <p className="text-[11px] text-[#7d8ba3]">{a.detail}</p>
               </div>
             </div>
           )
@@ -231,7 +231,7 @@ export default function ParentHub(props: ParentHubProps) {
                       </div>
                       <div className="min-w-0">
                         <p className="truncate font-semibold">{c.name}</p>
-                        <p className="truncate text-xs text-[#5b6c86]">{[c.ageLabel, c.programme].filter(Boolean).join(' · ') || 'No active programme'}</p>
+                        <p className="truncate text-xs text-[#7d8ba3]">{[c.ageLabel, c.programme].filter(Boolean).join(' · ') || 'No active programme'}</p>
                       </div>
                       {c.hasNewReport && <span className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-[#1d2c42] px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-[#93a2ba]"><span aria-hidden className="h-[5px] w-[5px] rounded-full bg-[#67c79a]" />New report</span>}
                     </div>
@@ -264,7 +264,7 @@ export default function ParentHub(props: ParentHubProps) {
               <p className={EYEBROW}>Messages</p>
               <Link href="/dashboard/messages" className={LINK}>View all →</Link>
             </div>
-            {messages.length === 0 ? <p className="text-sm text-[#5b6c86]">No messages.</p> : (
+            {messages.length === 0 ? <p className="text-sm text-[#7d8ba3]">No messages.</p> : (
               <ul className="divide-y divide-white/[0.06]">
                 {messages.map((m) => (
                   <li key={m.id} className="py-2 text-sm">
@@ -272,7 +272,7 @@ export default function ParentHub(props: ParentHubProps) {
                       <span className="truncate font-medium">{m.subject || '(no subject)'}</span>
                       {!m.read && <span className="ml-2 h-2 w-2 shrink-0 rounded-full bg-[#4ecde6]" />}
                     </div>
-                    <p className="text-xs text-[#5b6c86]">{[m.senderName, m.when].filter(Boolean).join(' · ')}</p>
+                    <p className="text-xs text-[#7d8ba3]">{[m.senderName, m.when].filter(Boolean).join(' · ')}</p>
                   </li>
                 ))}
               </ul>
@@ -284,12 +284,12 @@ export default function ParentHub(props: ParentHubProps) {
               <p className={EYEBROW}>Academy Announcements</p>
               <Link href="/dashboard/announcements" className={LINK}>View all →</Link>
             </div>
-            {announcements.length === 0 ? <p className="text-sm text-[#5b6c86]">No announcements.</p> : (
+            {announcements.length === 0 ? <p className="text-sm text-[#7d8ba3]">No announcements.</p> : (
               <ul className="space-y-2">
                 {announcements.map((a) => (
                   <li key={a.id} className="text-sm">
                     <p className="font-medium">{a.title || 'Announcement'}</p>
-                    {a.body && <p className="line-clamp-1 text-xs text-[#5b6c86]">{a.body}</p>}
+                    {a.body && <p className="line-clamp-1 text-xs text-[#7d8ba3]">{a.body}</p>}
                   </li>
                 ))}
               </ul>

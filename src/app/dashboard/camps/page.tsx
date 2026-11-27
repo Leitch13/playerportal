@@ -293,25 +293,25 @@ export default async function CampsPage() {
             {camp.daily_start_time && camp.daily_end_time ? ` · ${camp.daily_start_time.slice(0, 5)}–${camp.daily_end_time.slice(0, 5)}` : ''}
           </p>
           {(camp.location || camp.age_group || camp.booking_mode === 'flexible_days') && (
-            <p className="mt-0.5 truncate text-xs text-[#5b6c86]">
+            <p className="mt-0.5 truncate text-xs text-[#7d8ba3]">
               {[camp.location, camp.age_group, camp.booking_mode === 'flexible_days' ? 'Parents pick their days' : null].filter(Boolean).join(' · ')}
             </p>
           )}
 
           <dl className="mt-4 grid grid-cols-3 gap-3 border-t border-[#1d2c42] pt-3.5">
             <div>
-              <dt className="text-[11px] font-semibold uppercase tracking-[0.07em] text-[#5b6c86]">Price</dt>
+              <dt className="text-[11px] font-semibold uppercase tracking-[0.07em] text-[#7d8ba3]">Price</dt>
               <dd className="mt-0.5 text-[15px] font-semibold tabular-nums text-white">{priceText}</dd>
             </div>
             <div>
-              <dt className="text-[11px] font-semibold uppercase tracking-[0.07em] text-[#5b6c86]">Booked</dt>
+              <dt className="text-[11px] font-semibold uppercase tracking-[0.07em] text-[#7d8ba3]">Booked</dt>
               <dd className="mt-0.5 text-[15px] font-semibold tabular-nums text-white">
                 {stats.bookingCount}{camp.max_capacity ? <span className="font-normal text-[#93a2ba]"> of {camp.max_capacity}</span> : null}
                 {(waitingCounts.get(camp.id) || 0) > 0 && <span className="ml-2 text-xs font-semibold text-[#d8a95a]" data-testid="camp-waiting-count">{waitingCounts.get(camp.id)} waiting</span>}
               </dd>
             </div>
             <div>
-              <dt className="text-[11px] font-semibold uppercase tracking-[0.07em] text-[#5b6c86]">Taken</dt>
+              <dt className="text-[11px] font-semibold uppercase tracking-[0.07em] text-[#7d8ba3]">Taken</dt>
               <dd className="mt-0.5 text-[15px] font-semibold tabular-nums text-white">{money(stats.revenue)}</dd>
             </div>
           </dl>
@@ -364,7 +364,7 @@ export default async function CampsPage() {
         <>
           {live.length > 0 ? (
             <section className="space-y-3">
-              <h2 className="text-[11px] font-semibold uppercase tracking-[0.07em] text-[#5b6c86]">On sale and coming up · {live.length}</h2>
+              <h2 className="text-[11px] font-semibold uppercase tracking-[0.07em] text-[#7d8ba3]">On sale and coming up · {live.length}</h2>
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3">{live.map(campCard)}</div>
             </section>
           ) : (
@@ -373,14 +373,14 @@ export default async function CampsPage() {
 
           {drafts.length > 0 && (
             <section className="space-y-3">
-              <h2 className="text-[11px] font-semibold uppercase tracking-[0.07em] text-[#5b6c86]">Drafts · {drafts.length}</h2>
+              <h2 className="text-[11px] font-semibold uppercase tracking-[0.07em] text-[#7d8ba3]">Drafts · {drafts.length}</h2>
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3">{drafts.map(campCard)}</div>
             </section>
           )}
 
           {past.length > 0 && (
             <details className="group" data-testid="camps-past">
-              <summary className="cursor-pointer list-none text-[11px] font-semibold uppercase tracking-[0.07em] text-[#5b6c86] hover:text-white [&::-webkit-details-marker]:hidden">
+              <summary className="cursor-pointer list-none text-[11px] font-semibold uppercase tracking-[0.07em] text-[#7d8ba3] hover:text-white [&::-webkit-details-marker]:hidden">
                 Past camps · {past.length} <span className="normal-case tracking-normal text-[#4ecde6] group-open:hidden">Show</span><span className="hidden normal-case tracking-normal text-[#4ecde6] group-open:inline">Hide</span>
               </summary>
               <div className="mt-3 grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3">{past.map(campCard)}</div>

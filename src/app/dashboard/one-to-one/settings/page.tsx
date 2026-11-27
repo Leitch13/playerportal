@@ -34,7 +34,7 @@ export default async function OneToOneSettingsPage() {
           <li>A released date goes on sale to the public immediately.</li>
           <li>Coaches can flag a day or add hours. They cannot remove hours or move a regular.</li>
         </ul>
-        <p className="mt-3 text-[11px] text-[#5b6c86]">Nothing on this page charges anyone. Charges come from the 1st-of-month run, and every one shows on the parent&apos;s page and yours.</p>
+        <p className="mt-3 text-[11px] text-[#7d8ba3]">Nothing on this page charges anyone. Charges come from the 1st-of-month run, and every one shows on the parent&apos;s page and yours.</p>
       </div>
       <div className="rounded-[15px] border border-[#1d2c42] bg-[#0f1a2b] p-5 md:col-span-2">
         <h3 className="text-sm font-semibold text-white">Calendars <span className="ml-1 text-[11px] font-normal text-[#93a2ba]">every 1-2-1 session, on a phone</span></h3>
@@ -43,7 +43,7 @@ export default async function OneToOneSettingsPage() {
           <a href={cal.webcal} className="rounded-lg border border-[#4ecde6] bg-[#4ecde6] px-3 py-1.5 text-xs font-semibold text-[#04141a]">Add the academy calendar to this phone</a>
           <code className="max-w-full overflow-x-auto rounded-lg border border-[#293b58] bg-[#080e18] px-2 py-1 text-[11px] text-white/60">{cal.https}</code>
         </div>
-        <p className="mt-2 text-[11px] text-[#5b6c86]">Google Calendar: Other calendars, From URL, paste the link. The link is private to your login; don&apos;t forward it.</p>
+        <p className="mt-2 text-[11px] text-[#7d8ba3]">Google Calendar: Other calendars, From URL, paste the link. The link is private to your login; don&apos;t forward it.</p>
       </div>
     </div>
   )

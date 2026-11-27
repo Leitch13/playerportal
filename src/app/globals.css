@@ -56,8 +56,8 @@
   --pp-shell-to:         #0a1322;              /* gradient bottom */
   --pp-shell-grad:       linear-gradient(170deg, var(--pp-shell-from), var(--pp-shell-to));
   --pp-shell-ink:        #ffffff;
-  --pp-shell-ink-mut:    rgba(255, 255, 255, 0.72);
-  --pp-shell-ink-faint:  rgba(255, 255, 255, 0.42);
+  --pp-shell-ink-mut:    rgba(255, 255, 255, 0.80);
+  --pp-shell-ink-faint:  rgba(255, 255, 255, 0.55);
   --pp-shell-hair:       rgba(255, 255, 255, 0.07);   /* hairline dividers */
   --pp-shell-hover:      rgba(255, 255, 255, 0.05);   /* nav item hover    */
   --pp-shell-active:     rgba(78, 205, 230, 0.12);    /* nav item active — cyan tint */
@@ -70,7 +70,7 @@
   --pp-hair-2:     #293b58;   /* stronger border    */
   --pp-ink:        #eef2f9;   /* primary text       */
   --pp-mut:        #93a2ba;   /* secondary text     */
-  --pp-faint:      #5b6c86;   /* labels / captions  */
+  --pp-faint:      #7d8ba3;   /* labels / captions  */
 
   /* ── Accent + semantic (accent reuses the established brand cyan) ── */
   --pp-accent:      #4ecde6;
@@ -83,6 +83,7 @@
 }
 
 @theme inline {
+  --font-display: var(--font-manrope), var(--font-inter), system-ui, sans-serif;
   --color-pp-shell:      var(--pp-shell);
   --color-pp-shell-ink:  var(--pp-shell-ink);
   --color-pp-bg:         var(--pp-bg);

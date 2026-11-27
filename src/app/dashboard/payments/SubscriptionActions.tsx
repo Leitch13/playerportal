@@ -156,7 +156,7 @@ export default function SubscriptionActions({
       {/* Plan switcher: opens on "Change plan". Preview, then confirm. Nothing changes until Confirm. */}
       {canChangePlan && changing && (
         <div className="w-full rounded-[12px] border border-[#293b58] bg-[#080e18] p-3 text-left" data-testid="plan-change-panel">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.07em] text-[#5b6c86]">Move to</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.07em] text-[#7d8ba3]">Move to</p>
           <div role="radiogroup" aria-label="Plan" data-testid="plan-switcher" className="mt-2 max-h-60 space-y-1 overflow-y-auto pr-1">
             {[...plans].sort((x, y) => Number(x.amount) - Number(y.amount)).filter((p) => !preview || p.id === pick).map((p) => {
               const isNow = p.id === currentPlanId
@@ -173,7 +173,7 @@ export default function SubscriptionActions({
                     chosen
                       ? 'border-[#4ecde6] bg-[#4ecde6]/10 text-[#eef2f9]'
                       : isNow
-                        ? 'border-transparent text-[#5b6c86]'
+                        ? 'border-transparent text-[#7d8ba3]'
                         : 'border-transparent text-[#eef2f9] hover:border-[#293b58] hover:bg-[#0f1a2b] disabled:opacity-60'
                   }`}
                 >
@@ -195,7 +195,7 @@ export default function SubscriptionActions({
             </div>
           ) : (
             <div className="mt-3 flex items-center justify-between gap-2">
-              <span className="text-xs text-[#5b6c86]">{loading ? 'Working out the next bill…' : 'Pick a plan to see the next bill first.'}</span>
+              <span className="text-xs text-[#7d8ba3]">{loading ? 'Working out the next bill…' : 'Pick a plan to see the next bill first.'}</span>
               <button type="button" disabled={loading} onClick={() => { setPick(currentPlanId); setChanging(false) }} className={quiet}>Close</button>
             </div>
           )}

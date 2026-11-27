@@ -501,7 +501,7 @@ function HolidayRow({
       </div>
       <button
         onClick={() => onDelete(holiday.id)}
-        className="text-[#5b6c86] hover:text-[#e0736d] text-xs transition"
+        className="text-[#7d8ba3] hover:text-[#e0736d] text-xs transition"
       >
         Remove
       </button>
@@ -684,7 +684,7 @@ function ClassAssignmentSection({
   return (
     <div>
       <div className="flex items-center justify-between mb-2">
-        <h4 className="text-[11px] font-semibold text-[#5b6c86] uppercase tracking-[0.07em]">
+        <h4 className="text-[11px] font-semibold text-[#7d8ba3] uppercase tracking-[0.07em]">
           Classes in this term · {assigned.length}
         </h4>
         {canWrite && !picking && available.length > 0 && (
@@ -723,7 +723,7 @@ function ClassAssignmentSection({
               {canWrite && (
                 <button
                   onClick={() => handleRemove(c.id)}
-                  className="text-[#5b6c86] hover:text-[#e0736d] text-xs transition shrink-0"
+                  className="text-[#7d8ba3] hover:text-[#e0736d] text-xs transition shrink-0"
                 >
                   Remove
                 </button>
@@ -950,7 +950,7 @@ function TermCard({
         {/* Left: what parents are told, and the breaks */}
         <div className="space-y-4">
           <div>
-            <h4 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.07em] text-[#5b6c86]">What parents are told</h4>
+            <h4 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.07em] text-[#7d8ba3]">What parents are told</h4>
             {editing ? (
               <>
                 <textarea
@@ -961,7 +961,7 @@ function TermCard({
                   placeholder="Shown to parents on the booking page, dashboard, and emails. e.g. ‘No classes during July while our Summer Camp runs.’"
                   className={`w-full ${field} placeholder-white/30`}
                 />
-                <p className="mt-1 text-right text-[10px] text-[#5b6c86]">{parentMessage.length}/1000</p>
+                <p className="mt-1 text-right text-[10px] text-[#7d8ba3]">{parentMessage.length}/1000</p>
               </>
             ) : term.parent_message ? (
               <p className="whitespace-pre-wrap text-sm text-[#eef2f9]">{term.parent_message}</p>
@@ -971,7 +971,7 @@ function TermCard({
           </div>
 
           <div>
-            <h4 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.07em] text-[#5b6c86]">Holidays in this term · {holidays.length}</h4>
+            <h4 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.07em] text-[#7d8ba3]">Holidays in this term · {holidays.length}</h4>
             {holidays.length > 0 && (
               <div className="mb-2 space-y-1.5">
                 {holidays.map((h) => (
@@ -989,7 +989,7 @@ function TermCard({
               />
             )}
           </div>
-          {term.is_active && <p className="text-xs text-[#5b6c86]">The awards table counts this term.</p>}
+          {term.is_active && <p className="text-xs text-[#7d8ba3]">The awards table counts this term.</p>}
         </div>
 
         {/* Right: the classes that run in it */}

@@ -34,7 +34,7 @@ export default function TrialFollowUpSection({ rows }: Props) {
     <section id="trial-followup">
       {/* Heading — visible cue that this is the action queue surface */}
       <div className="flex items-baseline gap-2 mb-2">
-        <h2 className="text-[11px] font-semibold uppercase tracking-[0.07em] text-[#5b6c86]">
+        <h2 className="text-[11px] font-semibold uppercase tracking-[0.07em] text-[#7d8ba3]">
           Trial follow-up due
         </h2>
         <span className="text-xs text-white/30">

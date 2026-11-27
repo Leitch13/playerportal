@@ -555,9 +555,9 @@ export default function Navigation({
                 {isCollapsible ? (
                   <button
                     onClick={() => toggleGroup(group.title)}
-                    className="w-full flex items-center justify-between px-3 pt-4 pb-1 group"
+                    className="w-full flex items-center justify-between px-3 pt-5 pb-1.5 group"
                   >
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--pp-shell-ink-faint)] group-hover:text-[var(--pp-shell-ink-mut)] transition-colors">
+                    <span className="text-[10.5px] font-semibold uppercase tracking-[0.09em] text-[var(--pp-shell-ink-faint)] group-hover:text-[var(--pp-shell-ink-mut)] transition-colors">
                       {group.title}
                     </span>
                     <svg
@@ -584,9 +584,9 @@ export default function Navigation({
                         key={item.href}
                         href={sidebarHref}
                         onClick={() => setSidebarOpen(false)}
-                        className={`relative flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium transition-all duration-150 ${
+                        className={`relative flex items-center gap-3 px-3 h-9 rounded-[10px] text-[13.5px] font-medium transition-all duration-150 ${
                           active
-                            ? 'bg-[var(--pp-shell-active)] text-[var(--pp-accent)]'
+                            ? 'bg-[var(--pp-shell-active)] text-white font-semibold [&_svg]:text-[var(--pp-accent)]'
                             : 'text-[var(--pp-shell-ink-mut)] hover:bg-[var(--pp-shell-hover)] hover:text-[var(--pp-shell-ink)]'
                         }`}
                       >

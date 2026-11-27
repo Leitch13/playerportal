@@ -704,7 +704,7 @@ async function ParentDashboard({ userId, name }: { userId: string; name: string 
         <div className="flex items-center justify-between mb-3 sm:mb-4">
           <div>
             <h1 className="text-xl sm:text-2xl font-bold text-white">{greeting}, {name}</h1>
-            <p className="text-xs sm:text-sm text-[#5b6c86] mt-0.5">{new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+            <p className="text-xs sm:text-sm text-[#7d8ba3] mt-0.5">{new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
           </div>
           <Link href="/dashboard/messages" className="relative w-9 h-9 sm:w-10 sm:h-10 bg-[#0f1a2b] border border-[#1d2c42] rounded-xl flex items-center justify-center hover:border-[#3a4f6e] transition-colors">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
@@ -759,7 +759,7 @@ async function ParentDashboard({ userId, name }: { userId: string; name: string 
               </div>
               <div>
                 <h2 className="text-sm sm:text-base font-bold text-white">Welcome! Get started by adding your child</h2>
-                <p className="text-[11px] sm:text-xs text-[#5b6c86] mt-0.5">Three quick steps to get up and running</p>
+                <p className="text-[11px] sm:text-xs text-[#7d8ba3] mt-0.5">Three quick steps to get up and running</p>
               </div>
             </div>
             <div className="space-y-2.5 sm:space-y-3 mb-3 sm:mb-4">
@@ -768,12 +768,12 @@ async function ParentDashboard({ userId, name }: { userId: string; name: string 
                 <span className="text-xs sm:text-sm text-[#93a2ba]">Add your child</span>
               </div>
               <div className="flex items-center gap-3">
-                <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#142236] border border-[#1d2c42] flex items-center justify-center text-xs font-bold text-[#5b6c86] flex-shrink-0">2</div>
-                <span className="text-xs sm:text-sm text-[#5b6c86]">Book a session</span>
+                <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#142236] border border-[#1d2c42] flex items-center justify-center text-xs font-bold text-[#7d8ba3] flex-shrink-0">2</div>
+                <span className="text-xs sm:text-sm text-[#7d8ba3]">Book a session</span>
               </div>
               <div className="flex items-center gap-3">
-                <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#142236] border border-[#1d2c42] flex items-center justify-center text-xs font-bold text-[#5b6c86] flex-shrink-0">3</div>
-                <span className="text-xs sm:text-sm text-[#5b6c86]">Track their progress</span>
+                <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#142236] border border-[#1d2c42] flex items-center justify-center text-xs font-bold text-[#7d8ba3] flex-shrink-0">3</div>
+                <span className="text-xs sm:text-sm text-[#7d8ba3]">Track their progress</span>
               </div>
             </div>
             <Link href="/dashboard/children" className="inline-block px-4 sm:px-5 py-2.5 bg-[#4ecde6] text-[#04141a] rounded-xl text-xs sm:text-sm font-semibold hover:bg-[#4ecde6]/90 transition-colors">
@@ -822,9 +822,9 @@ async function ParentDashboard({ userId, name }: { userId: string; name: string 
                   </div>
                   <div className="flex-1">
                     <p className="text-xs sm:text-sm font-bold text-[#e0736d]">{overdueCount} Overdue Payment{overdueCount !== 1 ? 's' : ''}</p>
-                    <p className="text-[11px] sm:text-xs text-[#5b6c86]">Tap to view and pay</p>
+                    <p className="text-[11px] sm:text-xs text-[#7d8ba3]">Tap to view and pay</p>
                   </div>
-                  <span className="text-[#5b6c86]">&rarr;</span>
+                  <span className="text-[#7d8ba3]">&rarr;</span>
                 </div>
               </Link>
             )}
@@ -836,9 +836,9 @@ async function ParentDashboard({ userId, name }: { userId: string; name: string 
                   </div>
                   <div className="flex-1">
                     <p className="text-xs sm:text-sm font-bold text-[#4ecde6]">{unreadCount} New Message{unreadCount !== 1 ? 's' : ''}</p>
-                    <p className="text-[11px] sm:text-xs text-[#5b6c86]">Tap to read</p>
+                    <p className="text-[11px] sm:text-xs text-[#7d8ba3]">Tap to read</p>
                   </div>
-                  <span className="text-[#5b6c86]">&rarr;</span>
+                  <span className="text-[#7d8ba3]">&rarr;</span>
                 </div>
               </Link>
             )}
@@ -857,17 +857,17 @@ async function ParentDashboard({ userId, name }: { userId: string; name: string 
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4ecde6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
                   </div>
                   <div className="flex-1">
-                    <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#5b6c86]">Next Session</p>
+                    <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#7d8ba3]">Next Session</p>
                     <p className="text-base sm:text-lg font-bold text-white mt-0.5">{nextSession.day} {nextSession.time}</p>
                     <p className="text-xs sm:text-sm text-[#93a2ba]">{nextSession.group}</p>
                     {nextSession.location && (
-                      <p className="text-[11px] sm:text-xs text-[#5b6c86] mt-1 flex items-center gap-1">
+                      <p className="text-[11px] sm:text-xs text-[#7d8ba3] mt-1 flex items-center gap-1">
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
                         {nextSession.location}
                       </p>
                     )}
                   </div>
-                  <span className="text-[#5b6c86] text-lg group-hover:translate-x-1 transition-transform">&rarr;</span>
+                  <span className="text-[#7d8ba3] text-lg group-hover:translate-x-1 transition-transform">&rarr;</span>
                 </div>
                 <p className="text-[11px] sm:text-xs text-[#4ecde6] font-medium mt-3 group-hover:underline">View Details &gt;</p>
               </div>
@@ -884,9 +884,9 @@ async function ParentDashboard({ userId, name }: { userId: string; name: string 
                   </div>
                   <div className="flex-1">
                     <p className="text-xs sm:text-sm font-semibold text-[#93a2ba]">No sessions today</p>
-                    <p className="text-[11px] sm:text-xs text-[#5b6c86] mt-0.5">Check the timetable to book your next one</p>
+                    <p className="text-[11px] sm:text-xs text-[#7d8ba3] mt-0.5">Check the timetable to book your next one</p>
                   </div>
-                  <span className="text-[#5b6c86] text-lg group-hover:translate-x-1 transition-transform">&rarr;</span>
+                  <span className="text-[#7d8ba3] text-lg group-hover:translate-x-1 transition-transform">&rarr;</span>
                 </div>
               </div>
             </Link>
@@ -928,9 +928,9 @@ async function ParentDashboard({ userId, name }: { userId: string; name: string 
             </div>
             <div className="min-w-0">
               <p className="text-xs sm:text-sm font-semibold text-white group-hover:text-[#4ecde6] transition-colors">Get your academy kit!</p>
-              <p className="text-[11px] sm:text-xs text-[#5b6c86] mt-0.5">Personalised training tops, kits &amp; equipment</p>
+              <p className="text-[11px] sm:text-xs text-[#7d8ba3] mt-0.5">Personalised training tops, kits &amp; equipment</p>
             </div>
-            <svg className="w-5 h-5 text-[#5b6c86] flex-shrink-0 ml-auto group-hover:text-[#4ecde6] transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-5 h-5 text-[#7d8ba3] flex-shrink-0 ml-auto group-hover:text-[#4ecde6] transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
             </svg>
           </div>
@@ -941,12 +941,12 @@ async function ParentDashboard({ userId, name }: { userId: string; name: string 
         <div className="overflow-hidden rounded-2xl border border-[#1d2c42]">
           <div className="grid grid-cols-2 gap-px bg-[#1d2c42]">
             <div className="bg-[#0f1a2b] p-3 sm:p-4">
-              <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#5b6c86]">Children</p>
+              <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#7d8ba3]">Children</p>
               <p className="text-xl sm:text-2xl font-bold tracking-tight tabular-nums text-[#eef2f9] mt-1">{(players || []).length}</p>
-              <p className="text-[11px] text-[#5b6c86] mt-0.5">{(players || []).length === 1 ? 'Registered child' : 'Registered children'}</p>
+              <p className="text-[11px] text-[#7d8ba3] mt-0.5">{(players || []).length === 1 ? 'Registered child' : 'Registered children'}</p>
             </div>
             <div className="bg-[#0f1a2b] p-3 sm:p-4">
-              <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#5b6c86]">Attendance</p>
+              <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#7d8ba3]">Attendance</p>
               <div className="flex items-center gap-2 sm:gap-2.5 mt-1">
                 <p className="text-xl sm:text-2xl font-bold tracking-tight tabular-nums text-[#eef2f9]">{overallAttendanceRate}%</p>
                 <div className="relative w-9 h-9 sm:w-10 sm:h-10 flex-shrink-0">
@@ -956,17 +956,17 @@ async function ParentDashboard({ userId, name }: { userId: string; name: string 
                   </svg>
                 </div>
               </div>
-              <p className="text-[11px] text-[#5b6c86] mt-0.5">Overall rate</p>
+              <p className="text-[11px] text-[#7d8ba3] mt-0.5">Overall rate</p>
             </div>
             <div className="bg-[#0f1a2b] p-3 sm:p-4">
-              <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#5b6c86]">Session Streak</p>
+              <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#7d8ba3]">Session Streak</p>
               <p className="text-xl sm:text-2xl font-bold tracking-tight tabular-nums text-[#eef2f9] mt-1">{attendanceStreak > 0 ? attendanceStreak : '---'}</p>
-              <p className="text-[11px] text-[#5b6c86] mt-0.5">Consecutive</p>
+              <p className="text-[11px] text-[#7d8ba3] mt-0.5">Consecutive</p>
             </div>
             <div className="bg-[#0f1a2b] p-3 sm:p-4">
-              <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#5b6c86]">New Reviews</p>
+              <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#7d8ba3]">New Reviews</p>
               <p className="text-xl sm:text-2xl font-bold tracking-tight tabular-nums text-[#eef2f9] mt-1">{newReviewCount || 0}</p>
-              <p className="text-[11px] text-[#5b6c86] mt-0.5">This week</p>
+              <p className="text-[11px] text-[#7d8ba3] mt-0.5">This week</p>
             </div>
           </div>
         </div>
@@ -1051,7 +1051,7 @@ async function ParentDashboard({ userId, name }: { userId: string; name: string 
                     {/* Recent attendance dots */}
                     {recentAtt.length > 0 && (
                       <div className="mt-3 sm:mt-4 flex items-center gap-1.5">
-                        <span className="text-[10px] text-[#5b6c86] font-medium mr-1">Recent:</span>
+                        <span className="text-[10px] text-[#7d8ba3] font-medium mr-1">Recent:</span>
                         {[...recentAtt].reverse().map((a, i) => (
                           <div
                             key={i}
@@ -1100,7 +1100,7 @@ async function ParentDashboard({ userId, name }: { userId: string; name: string 
               <div className="w-10 h-10 sm:w-12 sm:h-12 bg-[#142236] rounded-xl flex items-center justify-center mx-auto mb-3">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.3)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
               </div>
-              <p className="text-xs sm:text-sm text-[#5b6c86]">No children registered yet.</p>
+              <p className="text-xs sm:text-sm text-[#7d8ba3]">No children registered yet.</p>
               <Link href="/dashboard/children" className="inline-block mt-3 px-4 sm:px-5 py-2.5 bg-[#4ecde6] text-[#04141a] rounded-xl text-xs sm:text-sm font-semibold hover:bg-[#4ecde6]/90 transition-colors">
                 Add Your Child
               </Link>
@@ -1124,8 +1124,8 @@ async function ParentDashboard({ userId, name }: { userId: string; name: string 
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ecde6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
                   </div>
                   <div>
-                    <h2 className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#5b6c86]">This Week&apos;s Report</h2>
-                    <p className="text-[10px] sm:text-[11px] text-[#5b6c86]">
+                    <h2 className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#7d8ba3]">This Week&apos;s Report</h2>
+                    <p className="text-[10px] sm:text-[11px] text-[#7d8ba3]">
                       Week of {new Date(weekStartStr).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
                     </p>
                   </div>
@@ -1164,7 +1164,7 @@ async function ParentDashboard({ userId, name }: { userId: string; name: string 
                               {r.parent_summary && (
                                 <p className="text-xs sm:text-sm text-[#93a2ba] italic">&ldquo;{r.parent_summary}&rdquo;</p>
                               )}
-                              <p className="text-[11px] sm:text-xs text-[#5b6c86] mt-1">&mdash; {r.coachName}</p>
+                              <p className="text-[11px] sm:text-xs text-[#7d8ba3] mt-1">&mdash; {r.coachName}</p>
                             </div>
                           ))}
                           {hasAchievements && (
@@ -1204,7 +1204,7 @@ async function ParentDashboard({ userId, name }: { userId: string; name: string 
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="text-xs sm:text-sm font-bold text-white group-hover:text-[#4ecde6] transition-colors">{s.groupName}</p>
-                        <p className="text-[11px] sm:text-xs text-[#5b6c86] mt-0.5">{s.playerName}{s.location ? ` · ${s.location}` : ''}</p>
+                        <p className="text-[11px] sm:text-xs text-[#7d8ba3] mt-0.5">{s.playerName}{s.location ? ` · ${s.location}` : ''}</p>
                       </div>
                       {s.timeSlot && (
                         <div className="text-right flex-shrink-0">
@@ -1241,20 +1241,20 @@ async function ParentDashboard({ userId, name }: { userId: string; name: string 
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#93a2ba" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                       </div>
                       <div>
-                        <h2 className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#5b6c86]">Latest Progress Review</h2>
+                        <h2 className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#7d8ba3]">Latest Progress Review</h2>
                         {playerForReview && (
-                          <p className="text-[10px] sm:text-[11px] text-[#5b6c86]">{playerForReview.first_name} &middot; {new Date(reviewToShow.review_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}{isThisWeek ? ' (this week)' : ''}</p>
+                          <p className="text-[10px] sm:text-[11px] text-[#7d8ba3]">{playerForReview.first_name} &middot; {new Date(reviewToShow.review_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}{isThisWeek ? ' (this week)' : ''}</p>
                         )}
                       </div>
                     </div>
-                    <span className="text-[#5b6c86] text-sm group-hover:translate-x-1 transition-transform">&rarr;</span>
+                    <span className="text-[#7d8ba3] text-sm group-hover:translate-x-1 transition-transform">&rarr;</span>
                   </div>
                   <div className="border-l-2 border-[#1d2c42] rounded-r-xl px-3 py-2.5">
                     <p className="text-xs sm:text-sm text-[#93a2ba] italic leading-relaxed">
                       &ldquo;{reviewToShow.parent_summary!.length > 150 ? reviewToShow.parent_summary!.substring(0, 150) + '...' : reviewToShow.parent_summary}&rdquo;
                     </p>
                   </div>
-                  <p className="text-[11px] sm:text-xs text-[#5b6c86] mt-2">&mdash; {coachName}</p>
+                  <p className="text-[11px] sm:text-xs text-[#7d8ba3] mt-2">&mdash; {coachName}</p>
                 </div>
               </Link>
               <div className="h-px bg-[#1d2c42] my-4 sm:my-6" />
@@ -1269,7 +1269,7 @@ async function ParentDashboard({ userId, name }: { userId: string; name: string 
             <div className="px-4 sm:px-5 py-2.5 sm:py-3 border-b border-[#1d2c42] flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#93a2ba" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                <h2 className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#5b6c86]">Messages</h2>
+                <h2 className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#7d8ba3]">Messages</h2>
               </div>
               <Link href="/dashboard/messages" className="text-[11px] sm:text-xs text-[#4ecde6] hover:underline font-medium">View all</Link>
             </div>
@@ -1285,9 +1285,9 @@ async function ParentDashboard({ userId, name }: { userId: string; name: string 
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center justify-between">
                             <span className={`text-xs sm:text-sm text-white ${!m.read ? 'font-bold' : 'font-medium'}`}>{m.subject || 'Message'}</span>
-                            <span className="text-[10px] text-[#5b6c86] flex-shrink-0 ml-2">{new Date(m.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span>
+                            <span className="text-[10px] text-[#7d8ba3] flex-shrink-0 ml-2">{new Date(m.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span>
                           </div>
-                          <p className="text-[11px] sm:text-xs text-[#5b6c86] truncate mt-0.5">{m.body}</p>
+                          <p className="text-[11px] sm:text-xs text-[#7d8ba3] truncate mt-0.5">{m.body}</p>
                         </div>
                         {!m.read && <div className="w-2 h-2 bg-[#4ecde6] rounded-full mt-2 flex-shrink-0" />}
                       </div>
@@ -1297,7 +1297,7 @@ async function ParentDashboard({ userId, name }: { userId: string; name: string 
               ) : (
                 <div className="text-center py-5 sm:py-6">
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mx-auto mb-2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                  <p className="text-[11px] sm:text-xs text-[#5b6c86]">No messages yet</p>
+                  <p className="text-[11px] sm:text-xs text-[#7d8ba3]">No messages yet</p>
                 </div>
               )}
             </div>
@@ -1308,7 +1308,7 @@ async function ParentDashboard({ userId, name }: { userId: string; name: string 
             <div className="px-4 sm:px-5 py-2.5 sm:py-3 border-b border-[#1d2c42] flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#93a2ba" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
-                <h2 className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#5b6c86]">Payments</h2>
+                <h2 className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#7d8ba3]">Payments</h2>
               </div>
               <Link href="/dashboard/payments" className="text-[11px] sm:text-xs text-[#4ecde6] hover:underline font-medium">View all</Link>
             </div>
@@ -1324,7 +1324,7 @@ async function ParentDashboard({ userId, name }: { userId: string; name: string 
                         </div>
                         <div className="flex-1 min-w-0">
                           <p className="text-xs sm:text-sm font-medium text-white">{p.description || 'Payment'}</p>
-                          <p className="text-[11px] sm:text-xs text-[#5b6c86]">
+                          <p className="text-[11px] sm:text-xs text-[#7d8ba3]">
                             {p.due_date ? new Date(p.due_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : 'No due date'}
                           </p>
                         </div>
@@ -1343,7 +1343,7 @@ async function ParentDashboard({ userId, name }: { userId: string; name: string 
               ) : (
                 <div className="text-center py-5 sm:py-6">
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="rgba(103,199,154,0.5)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mx-auto mb-2"><polyline points="20 6 9 17 4 12"/></svg>
-                  <p className="text-[11px] sm:text-xs text-[#5b6c86]">All payments up to date</p>
+                  <p className="text-[11px] sm:text-xs text-[#7d8ba3]">All payments up to date</p>
                 </div>
               )}
             </div>
@@ -1416,7 +1416,7 @@ async function ParentDashboard({ userId, name }: { userId: string; name: string 
               <div className="w-8 h-8 bg-[#142236] rounded-lg flex items-center justify-center mx-auto mb-1 group-hover:scale-110 transition-transform">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#93a2ba" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
               </div>
-              <p className="text-[10px] font-medium text-[#5b6c86]">Awards</p>
+              <p className="text-[10px] font-medium text-[#7d8ba3]">Awards</p>
             </div>
           </Link>
           <Link href="/dashboard/gallery" className="block group">
@@ -1424,7 +1424,7 @@ async function ParentDashboard({ userId, name }: { userId: string; name: string 
               <div className="w-8 h-8 bg-[#142236] rounded-lg flex items-center justify-center mx-auto mb-1 group-hover:scale-110 transition-transform">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#93a2ba" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
               </div>
-              <p className="text-[10px] font-medium text-[#5b6c86]">Gallery</p>
+              <p className="text-[10px] font-medium text-[#7d8ba3]">Gallery</p>
             </div>
           </Link>
           <Link href="/dashboard/events" className="block group">
@@ -1432,7 +1432,7 @@ async function ParentDashboard({ userId, name }: { userId: string; name: string 
               <div className="w-8 h-8 bg-[#142236] rounded-lg flex items-center justify-center mx-auto mb-1 group-hover:scale-110 transition-transform">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#93a2ba" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/></svg>
               </div>
-              <p className="text-[10px] font-medium text-[#5b6c86]">Events</p>
+              <p className="text-[10px] font-medium text-[#7d8ba3]">Events</p>
             </div>
           </Link>
           <Link href="/dashboard/waivers" className="block group">
@@ -1440,7 +1440,7 @@ async function ParentDashboard({ userId, name }: { userId: string; name: string 
               <div className="w-8 h-8 bg-[#142236] rounded-lg flex items-center justify-center mx-auto mb-1 group-hover:scale-110 transition-transform">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#93a2ba" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
               </div>
-              <p className="text-[10px] font-medium text-[#5b6c86]">Waivers</p>
+              <p className="text-[10px] font-medium text-[#7d8ba3]">Waivers</p>
             </div>
           </Link>
           <Link href="/dashboard/referrals" className="block group">
@@ -1448,7 +1448,7 @@ async function ParentDashboard({ userId, name }: { userId: string; name: string 
               <div className="w-8 h-8 bg-[#142236] rounded-lg flex items-center justify-center mx-auto mb-1 group-hover:scale-110 transition-transform">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#93a2ba" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
               </div>
-              <p className="text-[10px] font-medium text-[#5b6c86]">Refer</p>
+              <p className="text-[10px] font-medium text-[#7d8ba3]">Refer</p>
             </div>
           </Link>
           <Link href="/dashboard/account" className="block group">
@@ -1456,7 +1456,7 @@ async function ParentDashboard({ userId, name }: { userId: string; name: string 
               <div className="w-8 h-8 bg-[#142236] rounded-lg flex items-center justify-center mx-auto mb-1 group-hover:scale-110 transition-transform">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.4)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
               </div>
-              <p className="text-[10px] font-medium text-[#5b6c86]">Account</p>
+              <p className="text-[10px] font-medium text-[#7d8ba3]">Account</p>
             </div>
           </Link>
         </div>
@@ -2010,7 +2010,7 @@ async function AdminDashboard({ name, orgId }: { name: string; orgId: string }) 
         {/* ═══ TODAY'S FOCUS ═══ */}
         <div className="bg-[#142236] border border-[#4ecde6]/20 rounded-2xl p-5">
           <div className="flex items-center justify-between mb-4">
-            <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#5b6c86]">Today&apos;s Focus</p>
+            <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#7d8ba3]">Today&apos;s Focus</p>
             <span className="inline-flex items-center px-2.5 py-1 border border-[#1d2c42] rounded-full font-mono text-[10px] uppercase tracking-wider text-[#93a2ba]">Sessions</span>
           </div>
           <div className="flex items-center gap-4">
@@ -2018,7 +2018,7 @@ async function AdminDashboard({ name, orgId }: { name: string; orgId: string }) 
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4ecde6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
             </div>
             <div>
-              <p className="text-xs text-[#5b6c86]">Sessions booked</p>
+              <p className="text-xs text-[#7d8ba3]">Sessions booked</p>
               <p className="text-3xl font-bold text-white">{(todaysGroups || []).length}</p>
             </div>
           </div>
@@ -2029,14 +2029,14 @@ async function AdminDashboard({ name, orgId }: { name: string; orgId: string }) 
         {/* ═══ REVENUE CARD ═══ */}
         <Link href="/dashboard/payments" className="block">
           <div className="bg-[#0f1a2b] border border-[#1d2c42] rounded-2xl p-5 hover:border-[#3a4f6e] transition-all">
-            <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#5b6c86] mb-1">Monthly Revenue</p>
+            <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#7d8ba3] mb-1">Monthly Revenue</p>
             <p className="text-3xl font-bold text-white">&pound;{monthlyRevenue.toFixed(0)}</p>
             {revenueTrend !== 0 && (
               <div className="flex items-center gap-1 mt-1">
                 <span className={`text-xs font-semibold ${revenueTrend > 0 ? 'text-[#67c79a]' : 'text-[#e0736d]'}`}>
                   {revenueTrend > 0 ? '+' : ''}{revenueTrend}%
                 </span>
-                <span className="text-[10px] text-[#5b6c86]">vs last month</span>
+                <span className="text-[10px] text-[#7d8ba3]">vs last month</span>
               </div>
             )}
             {/* Mini sparkline */}
@@ -2051,7 +2051,7 @@ async function AdminDashboard({ name, orgId }: { name: string; orgId: string }) 
                 )
               })}
             </div>
-            <p className="text-[10px] text-[#5b6c86] mt-2">Weekly revenue (last 4 weeks)</p>
+            <p className="text-[10px] text-[#7d8ba3] mt-2">Weekly revenue (last 4 weeks)</p>
             <div className="mt-3 h-1 bg-[#142236] rounded-full overflow-hidden">
               <div className="h-full bg-[#4ecde6] rounded-full" style={{ width: `${Math.min((monthlyRevenue / Math.max(prevRevenue, 1)) * 50, 100)}%` }} />
             </div>
@@ -2065,9 +2065,9 @@ async function AdminDashboard({ name, orgId }: { name: string; orgId: string }) 
           <div className="grid grid-cols-2 gap-px bg-[#1d2c42]">
             <Link href="/dashboard/players" className="block h-full">
               <div className="h-full bg-[#0f1a2b] p-4 transition hover:bg-[#142236]/40">
-                <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#5b6c86]">Active Players</p>
+                <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#7d8ba3]">Active Players</p>
                 <p className="text-2xl font-bold tracking-tight tabular-nums text-[#eef2f9] mt-1">{totalPlayers || 0}</p>
-                <p className="text-[11px] text-[#5b6c86] mt-0.5">Total players</p>
+                <p className="text-[11px] text-[#7d8ba3] mt-0.5">Total players</p>
                 {playerTrend !== 0 && (
                   <span className={`text-[10px] font-semibold ${playerTrend > 0 ? 'text-[#67c79a]' : 'text-[#e0736d]'}`}>
                     {playerTrend > 0 ? '+' : ''}{playerTrend}%
@@ -2077,23 +2077,23 @@ async function AdminDashboard({ name, orgId }: { name: string; orgId: string }) 
             </Link>
             <Link href="/dashboard/schedule" className="block h-full">
               <div className="h-full bg-[#0f1a2b] p-4 transition hover:bg-[#142236]/40">
-                <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#5b6c86]">Sessions Today</p>
+                <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#7d8ba3]">Sessions Today</p>
                 <p className="text-2xl font-bold tracking-tight tabular-nums text-[#eef2f9] mt-1">{(todaysGroups || []).length}</p>
-                <p className="text-[11px] text-[#5b6c86] mt-0.5">Total classes</p>
+                <p className="text-[11px] text-[#7d8ba3] mt-0.5">Total classes</p>
               </div>
             </Link>
             <Link href="/dashboard/parents" className="block h-full">
               <div className="h-full bg-[#0f1a2b] p-4 transition hover:bg-[#142236]/40">
-                <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#5b6c86]">Parents</p>
+                <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#7d8ba3]">Parents</p>
                 <p className="text-2xl font-bold tracking-tight tabular-nums text-[#eef2f9] mt-1">{totalParents || 0}</p>
-                <p className="text-[11px] text-[#5b6c86] mt-0.5">Registered</p>
+                <p className="text-[11px] text-[#7d8ba3] mt-0.5">Registered</p>
               </div>
             </Link>
             <Link href="/dashboard/subscriptions" className="block h-full">
               <div className="h-full bg-[#0f1a2b] p-4 transition hover:bg-[#142236]/40">
-                <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#5b6c86]">Active Subs</p>
+                <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#7d8ba3]">Active Subs</p>
                 <p className="text-2xl font-bold tracking-tight tabular-nums text-[#eef2f9] mt-1">{activeSubs || 0}</p>
-                <p className="text-[11px] text-[#5b6c86] mt-0.5">Subscriptions</p>
+                <p className="text-[11px] text-[#7d8ba3] mt-0.5">Subscriptions</p>
               </div>
             </Link>
           </div>
@@ -2106,23 +2106,23 @@ async function AdminDashboard({ name, orgId }: { name: string; orgId: string }) 
           <div className="grid grid-cols-3 gap-px bg-[#1d2c42]">
             <Link href="/dashboard/attendance" className="block h-full">
               <div className="h-full bg-[#0f1a2b] p-4 transition hover:bg-[#142236]/40">
-                <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#5b6c86]">Attendance</p>
+                <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#7d8ba3]">Attendance</p>
                 <p className="text-2xl font-bold tracking-tight tabular-nums text-[#eef2f9] mt-1">{attendanceRate}%</p>
-                <p className="text-[11px] text-[#5b6c86] mt-0.5">Last 30 days</p>
+                <p className="text-[11px] text-[#7d8ba3] mt-0.5">Last 30 days</p>
               </div>
             </Link>
             <Link href="/dashboard/leads" className="block h-full">
               <div className="h-full bg-[#0f1a2b] p-4 transition hover:bg-[#142236]/40">
-                <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#5b6c86]">New Leads</p>
+                <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#7d8ba3]">New Leads</p>
                 <p className="text-2xl font-bold tracking-tight tabular-nums text-[#eef2f9] mt-1">{newLeadsThisWeek || 0}</p>
-                <p className="text-[11px] text-[#5b6c86] mt-0.5">This week</p>
+                <p className="text-[11px] text-[#7d8ba3] mt-0.5">This week</p>
               </div>
             </Link>
             <Link href="/dashboard/payments?status=overdue" className="block h-full">
               <div className="h-full bg-[#0f1a2b] p-4 transition hover:bg-[#142236]/40">
-                <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#5b6c86]">Overdue</p>
+                <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#7d8ba3]">Overdue</p>
                 <p className="text-2xl font-bold tracking-tight tabular-nums text-[#eef2f9] mt-1">{overdueCount || 0}</p>
-                <p className="text-[11px] text-[#5b6c86] mt-0.5">Payments</p>
+                <p className="text-[11px] text-[#7d8ba3] mt-0.5">Payments</p>
               </div>
             </Link>
           </div>
@@ -2143,7 +2143,7 @@ async function AdminDashboard({ name, orgId }: { name: string; orgId: string }) 
                     {overdueCount} overdue payment{overdueCount !== 1 ? 's' : ''} require attention
                   </span>
                 </div>
-                <span className="text-[#5b6c86] text-sm group-hover:translate-x-1 transition-transform">&rarr;</span>
+                <span className="text-[#7d8ba3] text-sm group-hover:translate-x-1 transition-transform">&rarr;</span>
               </div>
             </Link>
             <div className="h-px bg-[#1d2c42] my-6" />
@@ -2155,7 +2155,7 @@ async function AdminDashboard({ name, orgId }: { name: string; orgId: string }) 
           <div className="px-5 py-4 border-b border-[#1d2c42] flex items-center justify-between">
             <div className="flex items-center gap-2">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ecde6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-              <h2 className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#5b6c86]">Today&apos;s Schedule</h2>
+              <h2 className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#7d8ba3]">Today&apos;s Schedule</h2>
             </div>
             <Link href="/dashboard/schedule" className="text-xs text-[#4ecde6] hover:underline font-medium">Full schedule</Link>
           </div>
@@ -2171,7 +2171,7 @@ async function AdminDashboard({ name, orgId }: { name: string; orgId: string }) 
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-semibold text-white">{g.name}</p>
-                        <p className="text-xs text-[#5b6c86] mt-0.5">
+                        <p className="text-xs text-[#7d8ba3] mt-0.5">
                           {(g.coach as unknown as { full_name: string })?.full_name || 'No coach assigned'}
                           {g.location ? ` · ${g.location}` : ''}
                         </p>
@@ -2200,7 +2200,7 @@ async function AdminDashboard({ name, orgId }: { name: string; orgId: string }) 
             ) : (
               <div className="text-center py-8">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mx-auto mb-2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                <p className="text-xs text-[#5b6c86]">No classes scheduled for today.</p>
+                <p className="text-xs text-[#7d8ba3]">No classes scheduled for today.</p>
               </div>
             )}
           </div>
@@ -2213,7 +2213,7 @@ async function AdminDashboard({ name, orgId }: { name: string; orgId: string }) 
           <div className="px-5 py-4 border-b border-[#1d2c42] flex items-center justify-between">
             <div className="flex items-center gap-2">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#93a2ba" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-              <h2 className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#5b6c86]">Recent Activity</h2>
+              <h2 className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#7d8ba3]">Recent Activity</h2>
             </div>
             <div className="flex gap-2">
               <Link href="/dashboard/enrolments" className="text-[10px] text-[#4ecde6] hover:underline font-medium">Enrolments</Link>
@@ -2252,19 +2252,19 @@ async function AdminDashboard({ name, orgId }: { name: string; orgId: string }) 
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-white">{item.name}</p>
-                    <p className="text-xs text-[#5b6c86] truncate">{item.detail}</p>
+                    <p className="text-xs text-[#7d8ba3] truncate">{item.detail}</p>
                   </div>
                   <div className="text-right flex-shrink-0">
                     {item.amount && <p className="text-xs font-semibold text-white">{item.amount}</p>}
                     {item.status && <StatusBadge status={item.status} />}
-                    <p className="text-[10px] text-[#5b6c86] mt-0.5">{relativeTime(item.date)}</p>
+                    <p className="text-[10px] text-[#7d8ba3] mt-0.5">{relativeTime(item.date)}</p>
                   </div>
                 </Link>
               ))
             ) : (
               <div className="px-5 py-8 text-center">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mx-auto mb-2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-                <p className="text-xs text-[#5b6c86]">No recent activity.</p>
+                <p className="text-xs text-[#7d8ba3]">No recent activity.</p>
               </div>
             )}
           </div>
@@ -2300,7 +2300,7 @@ async function AdminDashboard({ name, orgId }: { name: string; orgId: string }) 
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-semibold text-white">Already have players? Import from ClassForKids</p>
-                  <p className="text-xs text-[#5b6c86] mt-0.5">Migrate all your data in minutes</p>
+                  <p className="text-xs text-[#7d8ba3] mt-0.5">Migrate all your data in minutes</p>
                 </div>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ecde6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="opacity-50 group-hover:opacity-100 group-hover:translate-x-1 transition-all flex-shrink-0"><polyline points="9 18 15 12 9 6"/></svg>
               </div>
@@ -2610,7 +2610,7 @@ async function CoachDashboard({ userId, name, orgId }: { userId: string; name: s
         {/* ═══ HEADER ═══ */}
         <div className="mb-6">
           <h1 className="text-2xl font-bold text-white">Hi {name}</h1>
-          <p className="text-sm text-[#5b6c86] mt-1">
+          <p className="text-sm text-[#7d8ba3] mt-1">
             You have {todaysClasses.length} class{todaysClasses.length !== 1 ? 'es' : ''} today
             {(unreadCount || 0) > 0 && ` and ${unreadCount} unread message${unreadCount !== 1 ? 's' : ''}`}.
           </p>
@@ -2673,7 +2673,7 @@ async function CoachDashboard({ userId, name, orgId }: { userId: string; name: s
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#93a2ba" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                 </div>
                 <p className="text-xl font-bold tracking-tight tabular-nums text-[#eef2f9]">{(myGroups || []).length}</p>
-                <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#5b6c86] mt-0.5">My Groups</p>
+                <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#7d8ba3] mt-0.5">My Groups</p>
               </div>
             </Link>
             <div className="h-full bg-[#0f1a2b] p-4 text-center">
@@ -2681,7 +2681,7 @@ async function CoachDashboard({ userId, name, orgId }: { userId: string; name: s
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#93a2ba" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
               </div>
               <p className="text-xl font-bold tracking-tight tabular-nums text-[#eef2f9]">{todaysClasses.length}</p>
-              <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#5b6c86] mt-0.5">Today&apos;s Classes</p>
+              <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#7d8ba3] mt-0.5">Today&apos;s Classes</p>
             </div>
             <Link href="/dashboard/reviews" className="block h-full">
               <div className="h-full bg-[#0f1a2b] p-4 text-center transition hover:bg-[#142236]/40">
@@ -2689,7 +2689,7 @@ async function CoachDashboard({ userId, name, orgId }: { userId: string; name: s
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#93a2ba" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
                 </div>
                 <p className="text-xl font-bold tracking-tight tabular-nums text-[#eef2f9]">{(recentReviews || []).length}</p>
-                <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#5b6c86] mt-0.5">Reviews</p>
+                <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#7d8ba3] mt-0.5">Reviews</p>
               </div>
             </Link>
             <Link href="/dashboard/attendance" className="block h-full">
@@ -2698,7 +2698,7 @@ async function CoachDashboard({ userId, name, orgId }: { userId: string; name: s
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#93a2ba" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
                 </div>
                 <p className="text-xl font-bold tracking-tight tabular-nums text-[#eef2f9]">{attendanceStreak}</p>
-                <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#5b6c86] mt-0.5">Streak</p>
+                <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#7d8ba3] mt-0.5">Streak</p>
               </div>
             </Link>
           </div>
@@ -2719,7 +2719,7 @@ async function CoachDashboard({ userId, name, orgId }: { userId: string; name: s
                     {unreadCount} unread message{unreadCount !== 1 ? 's' : ''}
                   </span>
                 </div>
-                <span className="text-[#5b6c86] text-sm group-hover:translate-x-1 transition-transform">View &rarr;</span>
+                <span className="text-[#7d8ba3] text-sm group-hover:translate-x-1 transition-transform">View &rarr;</span>
               </div>
             </Link>
             <div className="h-px bg-[#1d2c42] my-6" />
@@ -2729,7 +2729,7 @@ async function CoachDashboard({ userId, name, orgId }: { userId: string; name: s
         {/* ═══ TODAY'S CLASSES ═══ */}
         <div className="bg-[#0f1a2b] border border-[#1d2c42] rounded-2xl overflow-hidden">
           <div className="px-5 py-4 border-b border-[#1d2c42] flex items-center justify-between">
-            <h2 className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#5b6c86]">My Classes Today</h2>
+            <h2 className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#7d8ba3]">My Classes Today</h2>
             <Link href="/dashboard/schedule" className="text-xs text-[#4ecde6] hover:underline font-medium">Full schedule</Link>
           </div>
           <div className="p-5">
@@ -2742,7 +2742,7 @@ async function CoachDashboard({ userId, name, orgId }: { userId: string; name: s
                       <div className="flex items-center justify-between mb-2">
                         <div>
                           <p className="text-sm font-semibold text-white">{g.name}</p>
-                          {g.location && <p className="text-xs text-[#5b6c86]">{g.location}</p>}
+                          {g.location && <p className="text-xs text-[#7d8ba3]">{g.location}</p>}
                         </div>
                         {g.time_slot && <p className="text-sm font-bold text-[#4ecde6]">{g.time_slot}</p>}
                       </div>
@@ -2756,7 +2756,7 @@ async function CoachDashboard({ userId, name, orgId }: { userId: string; name: s
                           ))}
                         </div>
                       ) : (
-                        <p className="text-xs text-[#5b6c86] mt-1">No players enrolled.</p>
+                        <p className="text-xs text-[#7d8ba3] mt-1">No players enrolled.</p>
                       )}
                       <div className="mt-3 flex items-center gap-2">
                         <Link href={'/dashboard/session/' + g.id + '/live'} className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-transparent border border-[#293b58] text-[#93a2ba] rounded-xl text-xs font-semibold hover:text-white hover:border-[#3a4f6e] transition-colors">
@@ -2775,7 +2775,7 @@ async function CoachDashboard({ userId, name, orgId }: { userId: string; name: s
             ) : (
               <div className="text-center py-6">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mx-auto mb-2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                <p className="text-xs text-[#5b6c86]">No classes scheduled for today.</p>
+                <p className="text-xs text-[#7d8ba3]">No classes scheduled for today.</p>
               </div>
             )}
           </div>
@@ -2800,7 +2800,7 @@ async function CoachDashboard({ userId, name, orgId }: { userId: string; name: s
           {/* ═══ RECENT REVIEWS ═══ */}
           <div className="bg-[#0f1a2b] border border-[#1d2c42] rounded-2xl overflow-hidden">
             <div className="px-5 py-3 border-b border-[#1d2c42] flex items-center justify-between">
-              <h2 className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#5b6c86]">Recent Reviews</h2>
+              <h2 className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#7d8ba3]">Recent Reviews</h2>
               <Link href="/dashboard/reviews" className="text-xs text-[#4ecde6] hover:underline font-medium">View all</Link>
             </div>
             <div className="p-5">
@@ -2813,13 +2813,13 @@ async function CoachDashboard({ userId, name, orgId }: { userId: string; name: s
                           {(r.player as unknown as { first_name: string; last_name: string })?.first_name}{' '}
                           {(r.player as unknown as { first_name: string; last_name: string })?.last_name}
                         </Link>
-                        <span className="text-xs text-[#5b6c86]">{new Date(r.review_date).toLocaleDateString()}</span>
+                        <span className="text-xs text-[#7d8ba3]">{new Date(r.review_date).toLocaleDateString()}</span>
                       </div>
                       <div className="grid grid-cols-3 sm:grid-cols-6 gap-1">
                         {scoringCategories.map((cat) => (
                           <div key={cat.key} className="flex flex-col items-center gap-0.5">
                             <ScoreBadge score={((r as Record<string, unknown>).scores as Record<string, number> | null)?.[cat.key] ?? (r as Record<string, unknown>)[cat.key] as number} />
-                            <span className="text-[9px] text-[#5b6c86]">{cat.label.substring(0, 4)}</span>
+                            <span className="text-[9px] text-[#7d8ba3]">{cat.label.substring(0, 4)}</span>
                           </div>
                         ))}
                       </div>
@@ -2829,7 +2829,7 @@ async function CoachDashboard({ userId, name, orgId }: { userId: string; name: s
               ) : (
                 <div className="text-center py-6">
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mx-auto mb-2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                  <p className="text-xs text-[#5b6c86]">No reviews written yet.</p>
+                  <p className="text-xs text-[#7d8ba3]">No reviews written yet.</p>
                 </div>
               )}
             </div>
@@ -2838,7 +2838,7 @@ async function CoachDashboard({ userId, name, orgId }: { userId: string; name: s
           {/* ═══ UNREAD MESSAGES ═══ */}
           <div className="bg-[#0f1a2b] border border-[#1d2c42] rounded-2xl overflow-hidden">
             <div className="px-5 py-3 border-b border-[#1d2c42] flex items-center justify-between">
-              <h2 className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#5b6c86]">Unread Messages</h2>
+              <h2 className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#7d8ba3]">Unread Messages</h2>
               <Link href="/dashboard/messages" className="text-xs text-[#4ecde6] hover:underline font-medium">View all</Link>
             </div>
             <div className="p-5">
@@ -2853,9 +2853,9 @@ async function CoachDashboard({ userId, name, orgId }: { userId: string; name: s
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center justify-between">
                             <span className="text-sm font-medium text-white">{m.subject || 'Message'}</span>
-                            <span className="text-[10px] text-[#5b6c86] font-normal">{new Date(m.created_at).toLocaleDateString()}</span>
+                            <span className="text-[10px] text-[#7d8ba3] font-normal">{new Date(m.created_at).toLocaleDateString()}</span>
                           </div>
-                          <p className="text-[#5b6c86] text-xs truncate font-normal">{m.body}</p>
+                          <p className="text-[#7d8ba3] text-xs truncate font-normal">{m.body}</p>
                         </div>
                       </div>
                     </Link>
@@ -2864,7 +2864,7 @@ async function CoachDashboard({ userId, name, orgId }: { userId: string; name: s
               ) : (
                 <div className="text-center py-6">
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mx-auto mb-2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                  <p className="text-xs text-[#5b6c86]">No unread messages.</p>
+                  <p className="text-xs text-[#7d8ba3]">No unread messages.</p>
                 </div>
               )}
             </div>

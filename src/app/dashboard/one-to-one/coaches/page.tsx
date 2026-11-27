@@ -77,7 +77,7 @@ export default async function CoachesPage() {
               <dl className="mt-2 grid grid-cols-[44px_1fr] gap-x-3 gap-y-1 text-xs">
                 {[1, 2, 3, 4, 5, 6, 7].map((d) => (
                   <div key={d} className="contents">
-                    <dt className="text-[#5b6c86]">{DAY[d]}</dt>
+                    <dt className="text-[#7d8ba3]">{DAY[d]}</dt>
                     <dd className="flex flex-wrap gap-1.5">
                       {mine.filter((h) => h.weekday === d).map((h) => (
                         <span key={h.id} className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 ${onSale(h) ? 'border-[#293b58] bg-white/[0.04] text-white/85' : 'border-[#e0736d]/45 bg-[#e0736d]/10 text-[#fbd9d6]'}`} title={onSale(h) ? undefined : 'Outside this venue\'s opening hours, so nothing here is on sale'}>
@@ -85,7 +85,7 @@ export default async function CoachesPage() {
                           <ActionButton tone="quiet" className="!px-1 !py-0 !text-[11px]" confirm="Remove these hours? Sessions already booked stay as they are." body={{ action: 'hours.remove', id: h.id }}>Remove</ActionButton>
                         </span>
                       ))}
-                      {mine.filter((h) => h.weekday === d).length === 0 && <span className="text-[#5b6c86]">off</span>}
+                      {mine.filter((h) => h.weekday === d).length === 0 && <span className="text-[#7d8ba3]">off</span>}
                     </dd>
                   </div>
                 ))}

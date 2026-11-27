@@ -38,7 +38,7 @@ export default function BirthdaysThisWeek({ players }: Props) {
     <div className="relative overflow-hidden bg-[#0f1a2b] border border-[#1d2c42] rounded-2xl p-5">
       <div className="relative">
         <div className="flex items-center gap-2 mb-3">
-          <h2 className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#5b6c86]">Birthdays this week</h2>
+          <h2 className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#7d8ba3]">Birthdays this week</h2>
         </div>
 
         <div className="space-y-2">
@@ -52,7 +52,7 @@ export default function BirthdaysThisWeek({ players }: Props) {
               <div className="flex-1 min-w-0">
                 <p className="text-[13px] font-medium text-[#eef2f9] truncate">
                   {p.first_name} {p.last_name}{' '}
-                  <span className="text-[11px] text-[#5b6c86] font-normal">turning {p.turningAge}</span>
+                  <span className="text-[11px] text-[#7d8ba3] font-normal">turning {p.turningAge}</span>
                 </p>
               </div>
               <span

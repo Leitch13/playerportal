@@ -55,7 +55,7 @@ export default function EnrolmentsActionBand({
 
   return (
     <section aria-label="This week" className="rounded-[15px] border border-[#1d2c42] bg-[#0f1a2b] p-4 sm:p-5 space-y-4">
-      <h2 className="text-[11px] font-semibold uppercase tracking-[0.07em] text-[#5b6c86]">This week</h2>
+      <h2 className="text-[11px] font-semibold uppercase tracking-[0.07em] text-[#7d8ba3]">This week</h2>
 
       {/* ── Trial numbers (only when a trial is in play) ── */}
       {showPulse && conversion && (
@@ -94,7 +94,7 @@ export default function EnrolmentsActionBand({
                 })}
               </ul>
               {moreTrials > 0 && (
-                <a href="/dashboard/trials" className="block text-xs text-[#5b6c86] hover:text-white transition-colors px-1">
+                <a href="/dashboard/trials" className="block text-xs text-[#7d8ba3] hover:text-white transition-colors px-1">
                   +{moreTrials} more · View all trials
                 </a>
               )}
@@ -120,7 +120,7 @@ export default function EnrolmentsActionBand({
                 })}
               </ul>
               {moreConcerns > 0 && (
-                <a href="/dashboard/attendance/insights" className="block text-xs text-[#5b6c86] hover:text-white transition-colors px-1">
+                <a href="/dashboard/attendance/insights" className="block text-xs text-[#7d8ba3] hover:text-white transition-colors px-1">
                   +{moreConcerns} more · View all in Attendance
                 </a>
               )}
@@ -136,7 +136,7 @@ function SectionHead({ title, count }: { title: string; count: number }) {
   return (
     <div className="flex items-baseline gap-2">
       <h3 className="text-[13px] font-semibold text-white">{title}</h3>
-      <span className="text-xs tabular-nums text-[#5b6c86]">{count}</span>
+      <span className="text-xs tabular-nums text-[#7d8ba3]">{count}</span>
     </div>
   )
 }
@@ -146,7 +146,7 @@ function PulseChip({ label, value, warn, hint }: { label: string; value: string;
     <div className="rounded-[12px] border border-[#1d2c42] bg-[#080e18] p-3">
       <div className={`text-xl font-bold leading-none tabular-nums ${warn ? 'text-[#d8a95a]' : 'text-white'}`}>{value}</div>
       <div className="mt-1.5 text-xs text-[#93a2ba]">{label}</div>
-      {hint && <div className="mt-0.5 text-[11px] text-[#5b6c86]">{hint}</div>}
+      {hint && <div className="mt-0.5 text-[11px] text-[#7d8ba3]">{hint}</div>}
     </div>
   )
 }

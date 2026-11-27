@@ -192,7 +192,7 @@ export default async function NeedsAttentionPage() {
                       <span className="w-11 font-semibold tabular-nums text-white">{hhmm(s.start_minutes)}</span>
                       <span className="text-white/85">{s.player ? `${s.player.first_name} ${s.player.last_name}` : s.guest_child_name || s.guest_name || 'One-off'}</span>
                       <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${s.source === 'adhoc' ? 'bg-[#d8a95a]/15 text-[#ecc98a]' : 'bg-[#4ecde6]/12 text-[#4ecde6]'}`}>{s.source === 'adhoc' ? 'one-off' : s.session_type === 'two_to_one' ? '2-to-1' : 'regular'}</span>
-                      <span className="text-xs text-[#5b6c86] sm:ml-auto">{cname(s.coach_id)} · {vname(s.venue_id)}</span>
+                      <span className="text-xs text-[#7d8ba3] sm:ml-auto">{cname(s.coach_id)} · {vname(s.venue_id)}</span>
                     </li>
                   ))}
                 </ul>
@@ -213,7 +213,7 @@ function Stat({ n, label, sub, tone, href }: { n: number; label: string; sub: st
         {tone === 'ok' && <span className="text-xs font-semibold text-[#8fdcb6]">✓</span>}
       </div>
       <div className="mt-1 text-xs font-medium text-white/75">{label}</div>
-      <div className="mt-0.5 text-[11px] text-[#5b6c86]">{sub}</div>
+      <div className="mt-0.5 text-[11px] text-[#7d8ba3]">{sub}</div>
     </div>
   )
   return href ? <Link href={href} className="block">{body}</Link> : body

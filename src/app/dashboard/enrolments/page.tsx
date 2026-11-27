@@ -558,7 +558,7 @@ export default async function EnrolmentsPage({
                 </div>
               )}
               {!onlyNotPaying && notPayingActive.length > 0 && (
-                <p className="mt-3 flex items-center gap-1.5 text-xs text-[#5b6c86]">
+                <p className="mt-3 flex items-center gap-1.5 text-xs text-[#7d8ba3]">
                   <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#d8a95a]" />
                   In a class with no membership being paid.
                 </p>
@@ -583,7 +583,7 @@ export default async function EnrolmentsPage({
               <div className="rounded-[15px] border border-[#1d2c42] bg-[#0f1a2b] divide-y divide-[#1d2c42]">
                 {cancelled.slice(0, 20).map(e => <CompactRow key={e.id} e={e} />)}
                 {cancelled.length > 20 && (
-                  <div className="px-4 py-2.5 text-xs text-[#5b6c86]">+ {cancelled.length - 20} older cancellations</div>
+                  <div className="px-4 py-2.5 text-xs text-[#7d8ba3]">+ {cancelled.length - 20} older cancellations</div>
                 )}
               </div>
             </section>
@@ -608,7 +608,7 @@ function Chip({ href, label, value, detail }: { href: string; label: string; val
     >
       {label}
       <span className="rounded-full bg-[#1d2c42] px-1.5 py-px text-[11px] font-semibold tabular-nums text-white">{value}</span>
-      {detail && <span className="text-[11px] text-[#5b6c86]">{detail}</span>}
+      {detail && <span className="text-[11px] text-[#7d8ba3]">{detail}</span>}
     </Link>
   )
 }
@@ -616,8 +616,8 @@ function Chip({ href, label, value, detail }: { href: string; label: string; val
 function SectionHeading({ title, count }: { title: string; count: number }) {
   return (
     <div className="mb-2 flex items-baseline gap-2">
-      <h2 className="text-[11px] font-semibold uppercase tracking-[0.07em] text-[#5b6c86]">{title}</h2>
-      <span className="text-xs tabular-nums text-[#5b6c86]">{count}</span>
+      <h2 className="text-[11px] font-semibold uppercase tracking-[0.07em] text-[#7d8ba3]">{title}</h2>
+      <span className="text-xs tabular-nums text-[#7d8ba3]">{count}</span>
     </div>
   )
 }
@@ -648,7 +648,7 @@ function Table({ headers, children }: { headers: string[]; children: React.React
       <thead>
         <tr className="bg-white/[0.015]">
           {headers.map(h => (
-            <th key={h} className="text-left px-4 py-2.5 text-[11px] uppercase tracking-[0.07em] text-[#5b6c86] font-semibold">{h}</th>
+            <th key={h} className="text-left px-4 py-2.5 text-[11px] uppercase tracking-[0.07em] text-[#7d8ba3] font-semibold">{h}</th>
           ))}
         </tr>
       </thead>

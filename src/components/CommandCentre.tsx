@@ -77,15 +77,15 @@ function StatCard({
 }) {
   const inner = (
     <div className="h-full bg-[#0f1a2b] p-4 transition hover:bg-[#142236]/40">
-      <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#5b6c86]">{label}</p>
+      <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#7d8ba3]">{label}</p>
       {ghosted ? (
-        <p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums text-[#5b6c86]">{value}</p>
+        <p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums text-[#7d8ba3]">{value}</p>
       ) : (
         <p className="mt-1 text-2xl font-bold tracking-tight tabular-nums text-[#eef2f9]">{value}</p>
       )}
       {sub && (ghosted
         ? <p className="mt-1 text-[11px] leading-relaxed text-[#93a2ba]">{sub}</p>
-        : <p className="mt-0.5 text-[11px] text-[#5b6c86]">{sub}</p>)}
+        : <p className="mt-0.5 text-[11px] text-[#7d8ba3]">{sub}</p>)}
     </div>
   )
   return href ? <Link href={href} className="block h-full">{inner}</Link> : inner
@@ -160,7 +160,7 @@ function FirstRunJourney({
           <span className="h-1 w-[120px] overflow-hidden rounded-full bg-[#1d2c42]">
             <span className="block h-full rounded-full bg-[#4ecde6]" style={{ width: `${pct}%` }} />
           </span>
-          <span className="font-mono text-[10px] tabular-nums text-[#5b6c86]">{doneCount}/{steps.length}</span>
+          <span className="font-mono text-[10px] tabular-nums text-[#7d8ba3]">{doneCount}/{steps.length}</span>
         </span>
       </div>
 
@@ -178,7 +178,7 @@ function FirstRunJourney({
             ) : isCurrent ? (
               <span aria-hidden className="grid h-[22px] w-[22px] place-items-center rounded-full bg-[#4ecde6]/15 font-mono text-[10px] text-[#4ecde6] shadow-[0_0_0_4px_rgba(78,205,230,0.06)]">{i + 1}</span>
             ) : (
-              <span aria-hidden className="grid h-[22px] w-[22px] place-items-center rounded-full border border-[#293b58] font-mono text-[10px] text-[#5b6c86]">{i + 1}</span>
+              <span aria-hidden className="grid h-[22px] w-[22px] place-items-center rounded-full border border-[#293b58] font-mono text-[10px] text-[#7d8ba3]">{i + 1}</span>
             )}
 
             {/* Title + description */}
@@ -189,7 +189,7 @@ function FirstRunJourney({
               >
                 {step.title}
               </p>
-              <p className="mt-px text-[11px] text-[#5b6c86]">{step.desc}</p>
+              <p className="mt-px text-[11px] text-[#7d8ba3]">{step.desc}</p>
             </div>
 
             {/* Right-hand action — one cyan primary per moment (the current step) */}
@@ -266,17 +266,6 @@ export default function CommandCentre(props: CommandCentreProps) {
   // Pure composition over props already passed in — no new data.
   // ════════════════════════════════════════════════════════════════════════
   if (DASHBOARD_HEALTHBAR_ENABLED) {
-    // Semantic colour lives only on the small delta span inside the sub-line.
-    const collectedSub: React.ReactNode = revenueTrend !== 0
-      ? (
-        <>
-          <span className={revenueTrend > 0 ? 'text-[#67c79a]' : 'text-[#e0736d]'}>
-            {revenueTrend > 0 ? '↑' : '↓'} {Math.abs(revenueTrend)}%
-          </span>
-          {' '}vs last month
-        </>
-      )
-      : 'paid so far this month'
 
     // ── Oct 2026 — the calm dashboard. Same numbers, fewer of them, and no
     // alarm counts. The old "Today · 117 actions" queue listed every family as
@@ -313,31 +302,70 @@ export default function CommandCentre(props: CommandCentreProps) {
     if (actionQueueCounts.attendanceRisks > 0) softer.push({ text: `${actionQueueCounts.attendanceRisks} not been in a while`, href: '/dashboard/players?filter=attendance_risk' })
     const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
     const week = [...sessionsWithTimes].sort((x, y) => (DAYS.indexOf(x.day) + 1 || 9) - (DAYS.indexOf(y.day) + 1 || 9) || (x.time || '').localeCompare(y.time || ''))
-    const figure = (label: string, value: string, sub: React.ReactNode, href: string, muted = false) => (
-      <Link href={href} className="block rounded-[13px] px-4 py-3.5 transition-colors hover:bg-[#142236]">
-        <p className="text-xs text-[#93a2ba]">{label}</p>
-        <p className={`mt-1 text-[26px] font-semibold leading-none tracking-tight tabular-nums ${muted ? 'text-[#5b6c86]' : 'text-[#eef2f9]'}`}>{value}</p>
-        <p className="mt-1.5 text-xs text-[#5b6c86]">{sub}</p>
+    // ── Nov 2026 — the premium look. Same numbers, same links, laid out to use
+    // the screen: four big figures, then this week (left) beside Needs you +
+    // the booking link (right). Look only: no new queries, no writes. ──
+    const londonNow = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/London' }))
+    const hour = londonNow.getHours()
+    const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
+    const todayLabel = londonNow.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
+    const todayIdx = (londonNow.getDay() + 6) % 7 // Monday = 0
+    const dateFor = (day: string) => {
+      const i = DAYS.indexOf(day)
+      if (i < 0) return null
+      const d = new Date(londonNow)
+      d.setDate(d.getDate() + ((i - todayIdx + 7) % 7))
+      return d.getDate()
+    }
+    const chip = (tone: 'pos' | 'neg' | 'accent' | 'warn') => ({
+      pos: 'bg-[#67c79a]/15 text-[#7fd4ab]',
+      neg: 'bg-[#ef8a84]/15 text-[#f3a29d]',
+      accent: 'bg-[#4ecde6]/15 text-[#4ecde6]',
+      warn: 'bg-[#d8a95a]/15 text-[#e2bc7a]',
+    }[tone])
+    const card = 'rounded-[18px] border border-white/[0.06] bg-[#0f1a2b] shadow-[0_18px_40px_rgba(0,0,0,0.32)]'
+    const figure = (
+      label: string, value: string, sub: React.ReactNode, href: string,
+      opts: { muted?: boolean; danger?: boolean; badge?: { text: string; tone: 'pos' | 'neg' | 'accent' | 'warn' } } = {},
+    ) => (
+      <Link href={href} className={`${card} group flex flex-col gap-3 px-5 py-5 transition-colors hover:border-[#4ecde6]/30 hover:bg-[#122036] sm:px-6`}>
+        <p className="text-[13px] font-medium text-[#a9b6ca]">{label}</p>
+        <p className={`font-display text-[32px] font-extrabold leading-none tracking-[-0.02em] tabular-nums sm:text-[36px] ${opts.muted ? 'text-[#7d8ba3]' : opts.danger ? 'text-[#f3a29d]' : 'text-white'}`}>{value}</p>
+        <p className="flex flex-wrap items-center gap-2 text-[12.5px] text-[#8c9ab0]">
+          {opts.badge && <span className={`rounded-full px-2 py-0.5 font-semibold ${chip(opts.badge.tone)}`}>{opts.badge.text}</span>}
+          <span>{sub}</span>
+        </p>
       </Link>
     )
+    const collectedPct = recurringRevenue > 0 ? Math.round((collectedThisMonth / recurringRevenue) * 100) : 0
 
     return (
-      <div className="min-h-screen -m-6 bg-[#080e18] p-6 text-white lg:-m-8 lg:p-8">
-        <div className="mx-auto max-w-5xl space-y-5" data-testid="calm-dashboard">
+      <div className="min-h-screen -m-6 bg-[#070d17] p-6 text-white lg:-m-8 lg:p-10">
+        <div className="mx-auto max-w-[1400px] space-y-6" data-testid="calm-dashboard">
           {/* ── Greeting ── */}
-          <header className="flex flex-wrap items-end justify-between gap-3">
+          <header className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-bold tracking-tight sm:text-[28px]">Hello, {firstName}</h1>
-              <p className="mt-1 text-sm text-[#93a2ba]">{orgName || 'Your academy'}</p>
+              <p className="text-[13px] text-[#8c9ab0]">{todayLabel}</p>
+              <h1 className="mt-1 font-display text-[28px] font-extrabold tracking-[-0.02em] sm:text-[32px]">{greeting}, {firstName}</h1>
+              <p className="mt-1 text-sm text-[#a9b6ca]">{orgName || 'Your academy'}</p>
             </div>
-            {bookingSlug && (
+            <div className="flex flex-wrap gap-2.5">
+              {bookingSlug && (
+                <Link
+                  href={`/book/${bookingSlug}`}
+                  className="inline-flex h-11 items-center rounded-[11px] border border-white/[0.12] px-4 text-sm font-medium text-white transition-colors hover:border-[#4ecde6]"
+                >
+                  View booking page
+                </Link>
+              )}
               <Link
-                href={`/book/${bookingSlug}`}
-                className="rounded-[10px] border border-[#293b58] px-3.5 py-2 text-[13px] font-semibold text-white transition-colors hover:border-[#4ecde6]"
+                href="/dashboard/players?add=1"
+                className="inline-flex h-11 items-center gap-2 rounded-[11px] bg-[#4ecde6] px-4 text-sm font-semibold text-[#04141a] transition hover:opacity-90"
               >
-                View booking page
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden><path d="M12 5v14M5 12h14" /></svg>
+                Add a player
               </Link>
-            )}
+            </div>
           </header>
 
           {/* Status chips only when something about the account needs saying. */}
@@ -359,108 +387,150 @@ export default function CommandCentre(props: CommandCentreProps) {
 
           {/* ── The money, in four numbers ── */}
           {isLive && (
-            <section aria-label="This month" className="grid grid-cols-2 gap-1 rounded-[15px] border border-[#1d2c42] bg-[#0f1a2b] p-1.5 lg:grid-cols-4" data-testid="dash-figures">
+            <section aria-label="This month" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" data-testid="dash-figures">
               {figure('Coming in each month', formatGBP(recurringRevenue),
                 activeSubs === 0 ? 'Starts when your first member joins' : `from ${activeSubs} ${activeSubs === 1 ? 'membership' : 'memberships'}`,
-                '/dashboard/payments', activeSubs === 0 && recurringRevenue === 0)}
-              {figure('Taken this month', formatGBP(collectedThisMonth), collectedSub, '/dashboard/payments', activeSubs === 0 && collectedThisMonth === 0)}
+                '/dashboard/payments', { muted: activeSubs === 0 && recurringRevenue === 0 })}
+              {figure('Taken this month', formatGBP(collectedThisMonth),
+                revenueTrend !== 0 ? 'vs last month' : recurringRevenue > 0 ? `of ${formatGBP(recurringRevenue)} due` : 'paid so far this month',
+                '/dashboard/payments', {
+                  muted: activeSubs === 0 && collectedThisMonth === 0,
+                  badge: revenueTrend !== 0
+                    ? { text: `${revenueTrend > 0 ? '↑' : '↓'} ${Math.abs(revenueTrend)}%`, tone: revenueTrend > 0 ? 'pos' : 'neg' }
+                    : recurringRevenue > 0 ? { text: `${Math.min(collectedPct, 100)}%`, tone: 'accent' } : undefined,
+                })}
               {figure('Paying players', String(activePlayers),
                 activePlayers === 0 ? 'Invite your contacts to enrol' : `of ${totalPlayers} on your books`,
-                activePlayers === 0 ? '/dashboard/contacts' : '/dashboard/players', activePlayers === 0)}
+                activePlayers === 0 ? '/dashboard/contacts' : '/dashboard/players', { muted: activePlayers === 0 })}
               {figure('Still to collect', formatGBP(outstanding),
-                overdueCount > 0 ? <span className="text-[#d8a95a]">{overdueCount} overdue</span> : 'Everyone is up to date',
-                '/dashboard/payments', outstanding === 0)}
-            </section>
-          )}
-
-          {/* ── Needs you: real problems only. First-run shows the setup journey instead. ── */}
-          {isLive && isFirstRun ? (
-            <FirstRunJourney
-              stripeReady={stripeReady}
-              hasClasses={hasClasses}
-              hasAnyPlayers={hasAnyPlayers}
-              bookingUrl={bookingUrl}
-            />
-          ) : (
-            <section aria-label="Needs you" className="rounded-[15px] border border-[#1d2c42] bg-[#0f1a2b] px-4 py-4 sm:px-5" data-testid="dash-todo">
-              <h2 className="text-[11px] font-semibold uppercase tracking-[0.07em] text-[#5b6c86]">Needs you{todo.length > 0 ? ` · ${todo.length}` : ''}</h2>
-              {todo.length === 0 ? (
-                <p className="mt-2 text-sm text-[#93a2ba]">Nothing right now. No payment problems and no trials waiting.</p>
-              ) : (
-                <ul className="mt-1.5 divide-y divide-[#1d2c42]">
-                  {todo.map((t) => (
-                    <li key={t.key} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 py-2.5">
-                      <p className="flex min-w-0 items-center gap-2.5 text-sm text-[#eef2f9]">
-                        <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#d8a95a]" />
-                        {t.text}
-                      </p>
-                      <Link href={t.href} className="shrink-0 rounded-[9px] border border-[#293b58] px-2.5 py-1.5 text-xs font-semibold text-white transition-colors hover:border-[#4ecde6]">{t.cta}</Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-[#1d2c42] pt-3 text-xs text-[#5b6c86]">
-                <Link href="/dashboard/enrolments?view=notpaying" className="hover:text-white">In a class, not paying</Link>
-                <Link href="/dashboard/parents?filter=look" className="hover:text-white">Families that need a look</Link>
-                {softer.map((x) => <Link key={x.href} href={x.href} className="hover:text-white">{x.text}</Link>)}
-              </p>
-            </section>
-          )}
-
-          {/* ── First-run: no classes yet — a dashed invitation, not a blank. ── */}
-          {isLive && !hasClasses && (
-            <div className="rounded-[15px] border border-[#1d2c42] bg-[#0f1a2b] p-5">
-              <div className="rounded-xl border border-dashed border-[#293b58] px-5 py-6 text-center">
-                <p className="text-[13.5px] font-semibold text-[#eef2f9]">No classes yet</p>
-                <p className="mx-auto mt-1 max-w-[40ch] text-[11.5px] text-[#5b6c86]">
-                  Create your first class and your weekly timetable builds itself — capacity, registers, the lot.
-                </p>
-                <Link
-                  href="/dashboard/groups"
-                  className="mt-3 inline-block rounded-[9px] border border-[#293b58] px-3.5 py-1.5 text-[11.5px] font-semibold text-[#93a2ba] transition hover:border-[#3a4f6e] hover:text-white"
-                >
-                  Create your first class
-                </Link>
-              </div>
-            </div>
-          )}
-
-          {/* ── This week's classes ── */}
-          {week.length > 0 && (
-            <section aria-label="This week" className="rounded-[15px] border border-[#1d2c42] bg-[#0f1a2b]" data-testid="dash-week">
-              <div className="flex items-center justify-between px-4 pb-1 pt-4 sm:px-5">
-                <h2 className="text-[11px] font-semibold uppercase tracking-[0.07em] text-[#5b6c86]">This week · {week.length} {week.length === 1 ? 'class' : 'classes'}</h2>
-                <Link href="/dashboard/calendar" className="text-xs font-semibold text-[#4ecde6] hover:text-white">Timetable</Link>
-              </div>
-              <ul className="divide-y divide-[#1d2c42] px-4 sm:px-5">
-                {week.slice(0, 8).map((s) => {
-                  const pct = s.capacity > 0 ? Math.min(100, Math.round((s.count / s.capacity) * 100)) : 0
-                  return (
-                    <li key={s.id} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 py-3 sm:grid-cols-[190px_1fr_120px_auto]">
-                      <p className="whitespace-nowrap text-[13px] text-[#93a2ba] sm:order-1"><span className="font-semibold text-[#eef2f9]">{s.day}</span>{s.time ? <span className="ml-2 tabular-nums">{s.time}</span> : null}</p>
-                      <p className="col-span-2 min-w-0 truncate text-sm font-medium text-[#eef2f9] sm:order-2 sm:col-span-1">{s.name}{s.location ? <span className="font-normal text-[#5b6c86]"> · {s.location}</span> : null}</p>
-                      <div className="hidden h-[5px] overflow-hidden rounded-full bg-[#1d2c42] sm:order-3 sm:block" aria-hidden><div className="h-full rounded-full bg-[#4ecde6]" style={{ width: `${pct}%` }} /></div>
-                      <p className="col-start-2 row-start-1 whitespace-nowrap text-right text-[13px] tabular-nums text-[#93a2ba] sm:order-4 sm:col-start-auto sm:row-start-auto"><span className="font-semibold text-[#eef2f9]">{s.count}</span> of {s.capacity}</p>
-                    </li>
-                  )
+                overdueCount > 0 ? `${formatGBP(overdueAmount)} overdue` : 'Everyone is up to date',
+                overdueCount > 0 ? '/dashboard/payments?tab=overview&filter=overdue' : '/dashboard/payments', {
+                  muted: outstanding === 0,
+                  danger: overdueCount > 0,
+                  badge: overdueCount > 0 ? { text: `${overdueCount} overdue`, tone: 'neg' } : undefined,
                 })}
-              </ul>
-              {week.length > 8 && <p className="px-5 pb-4 pt-2 text-xs text-[#5b6c86]">+{week.length - 8} more on the <Link href="/dashboard/calendar" className="text-[#4ecde6]">timetable</Link></p>}
             </section>
           )}
 
-          {/* ── Booking link ── */}
-          {bookingUrl && (
-            <section id="share-booking-page" className="scroll-mt-24 rounded-[15px] border border-[#1d2c42] bg-[#0f1a2b] p-4 sm:p-5">
-              <h2 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.07em] text-[#5b6c86]">Your booking link</h2>
-              <BookingShareBar bookingUrl={bookingUrl} academyName={orgName} />
-              {!hasAnyPlayers && (
-                <p className="mt-3 text-[11px] leading-relaxed text-[#5b6c86]">
-                  This link is your shop window — parents pick a class, pay, and appear in your dashboard automatically.
-                </p>
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+            {/* ── Left: this week's classes ── */}
+            <div className="min-w-0 space-y-6">
+              {isLive && !hasClasses && (
+                <div className={`${card} p-6`}>
+                  <div className="rounded-xl border border-dashed border-[#293b58] px-5 py-8 text-center">
+                    <p className="text-[15px] font-semibold text-white">No classes yet</p>
+                    <p className="mx-auto mt-1.5 max-w-[42ch] text-[13px] text-[#8c9ab0]">
+                      Create your first class and your weekly timetable builds itself: capacity, registers, the lot.
+                    </p>
+                    <Link
+                      href="/dashboard/groups"
+                      className="mt-4 inline-flex h-10 items-center rounded-[10px] bg-[#4ecde6] px-4 text-[13px] font-semibold text-[#04141a] transition hover:opacity-90"
+                    >
+                      Create your first class
+                    </Link>
+                  </div>
+                </div>
               )}
-            </section>
-          )}
+
+              {week.length > 0 && (
+                <section aria-label="This week" className={`${card} p-5 sm:p-6`} data-testid="dash-week">
+                  <div className="flex items-center justify-between">
+                    <h2 className="font-display text-lg font-bold">This week <span className="ml-1 text-sm font-semibold text-[#8c9ab0]">{week.length} {week.length === 1 ? 'class' : 'classes'}</span></h2>
+                    <Link href="/dashboard/calendar" className="text-[13px] font-medium text-[#4ecde6] hover:text-white">Open timetable</Link>
+                  </div>
+                  <ul className="mt-3">
+                    {week.slice(0, 8).map((s) => {
+                      const pct = s.capacity > 0 ? Math.min(100, Math.round((s.count / s.capacity) * 100)) : 0
+                      const full = s.capacity > 0 && s.count >= s.capacity
+                      const near = !full && pct >= 85
+                      const date = dateFor(s.day)
+                      return (
+                        <li key={s.id}>
+                          <Link href={`/dashboard/groups/${s.id}`} className="-mx-2 grid grid-cols-[52px_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 rounded-xl border-t border-white/[0.05] px-2 py-3 transition-colors hover:bg-[#142236] sm:grid-cols-[52px_minmax(0,1fr)_110px_150px]">
+                            <span className="flex h-[52px] w-[52px] flex-col items-center justify-center rounded-[13px] bg-[#142236]">
+                              <span className="text-[11px] uppercase tracking-[0.06em] text-[#8c9ab0]">{s.day.slice(0, 3)}</span>
+                              {date != null && <span className="font-display text-lg font-bold leading-tight tabular-nums">{date}</span>}
+                            </span>
+                            <span className="min-w-0">
+                              <span className="block truncate text-[14.5px] font-semibold text-white">{s.name}</span>
+                              <span className="block truncate text-[12.5px] text-[#8c9ab0]">{s.location || ' '}<span className="sm:hidden">{s.time ? `${s.location ? ' · ' : ''}${s.time}` : ''}</span></span>
+                            </span>
+                            <span className="hidden font-display text-sm font-semibold tabular-nums text-[#c4cfdf] sm:block">{s.time}</span>
+                            <span className="flex flex-col gap-1.5">
+                              <span className="flex justify-between gap-3 text-[12.5px]">
+                                <span className={`font-semibold ${full ? 'text-[#f3a29d]' : near ? 'text-[#e2bc7a]' : 'text-[#8c9ab0]'}`}>
+                                  {full ? 'Full' : near ? 'Nearly full' : `${Math.max(0, s.capacity - s.count)} ${s.capacity - s.count === 1 ? 'place' : 'places'}`}
+                                </span>
+                                <span className="font-semibold tabular-nums text-[#c4cfdf]">{s.count} / {s.capacity}</span>
+                              </span>
+                              <span className="block h-1.5 overflow-hidden rounded-full bg-[#1b2b44]" aria-hidden>
+                                <span className={`block h-full rounded-full ${full ? 'bg-[#ef8a84]' : near ? 'bg-[#d8a95a]' : 'bg-[#4ecde6]'}`} style={{ width: `${pct}%` }} />
+                              </span>
+                            </span>
+                          </Link>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                  {week.length > 8 && <p className="pt-3 text-[13px] text-[#8c9ab0]">+{week.length - 8} more on the <Link href="/dashboard/calendar" className="text-[#4ecde6] hover:text-white">timetable</Link></p>}
+                </section>
+              )}
+            </div>
+
+            {/* ── Right: Needs you + booking link ── */}
+            <div className="min-w-0 space-y-6">
+              {isLive && isFirstRun ? (
+                <FirstRunJourney
+                  stripeReady={stripeReady}
+                  hasClasses={hasClasses}
+                  hasAnyPlayers={hasAnyPlayers}
+                  bookingUrl={bookingUrl}
+                />
+              ) : (
+                <section aria-label="Needs you" className={`${card} p-5 sm:p-6`} data-testid="dash-todo">
+                  <div className="flex items-center justify-between">
+                    <h2 className="font-display text-lg font-bold">Needs you</h2>
+                    {todo.length > 0
+                      ? <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${chip('neg')}`}>{todo.length} to do</span>
+                      : <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${chip('pos')}`}>All clear</span>}
+                  </div>
+                  {todo.length === 0 ? (
+                    <p className="mt-3 text-sm text-[#a9b6ca]">Nothing right now. No payment problems and no trials waiting.</p>
+                  ) : (
+                    <ul className="mt-3 space-y-2.5">
+                      {todo.map((t) => {
+                        const tone = t.key === 'pay' || t.key === 'overdue' ? '#ef8a84' : t.key === 'trial' ? '#d8a95a' : '#4ecde6'
+                        return (
+                          <li key={t.key} className="flex items-center gap-3.5 rounded-[13px] bg-[#142236] px-4 py-3">
+                            <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: tone, boxShadow: `0 0 0 5px ${tone}22` }} />
+                            <p className="min-w-0 flex-1 text-sm font-medium text-white">{t.text}</p>
+                            <Link href={t.href} className="shrink-0 rounded-[9px] px-2 py-1.5 text-[13px] font-semibold text-[#4ecde6] transition-colors hover:text-white">{t.cta}</Link>
+                          </li>
+                        )
+                      })}
+                    </ul>
+                  )}
+                  <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 border-t border-white/[0.06] pt-4 text-[13px] text-[#8c9ab0]">
+                    <Link href="/dashboard/enrolments?view=notpaying" className="hover:text-white">In a class, not paying</Link>
+                    <Link href="/dashboard/parents?filter=look" className="hover:text-white">Families that need a look</Link>
+                    {softer.map((x) => <Link key={x.href} href={x.href} className="hover:text-white">{x.text}</Link>)}
+                  </p>
+                </section>
+              )}
+
+              {bookingUrl && (
+                <section id="share-booking-page" className={`${card} scroll-mt-24 p-5 sm:p-6`}>
+                  <h2 className="mb-3 font-display text-lg font-bold">Your booking link</h2>
+                  <BookingShareBar bookingUrl={bookingUrl} academyName={orgName} />
+                  {!hasAnyPlayers && (
+                    <p className="mt-3 text-[12.5px] leading-relaxed text-[#8c9ab0]">
+                      This link is your shop window: parents pick a class, pay, and appear in your dashboard automatically.
+                    </p>
+                  )}
+                </section>
+              )}
+            </div>
+          </div>
         </div>
       </div>
     )
@@ -521,7 +591,7 @@ export default function CommandCentre(props: CommandCentreProps) {
         </div>
 
         {/* Decision 1: active players = enrolled AND paying (the corrected metric). */}
-        <p className="-mt-3 text-xs text-[#5b6c86]">
+        <p className="-mt-3 text-xs text-[#7d8ba3]">
           <span className="font-semibold text-[#93a2ba]">{activePlayers}</span> of {totalPlayers} players active (enrolled &amp; paying)
         </p>
 
@@ -537,7 +607,7 @@ export default function CommandCentre(props: CommandCentreProps) {
 
           {/* Revenue overview triad */}
           <div className="rounded-2xl border border-[#1d2c42] bg-[#0f1a2b] p-5 lg:col-span-1">
-            <p className="mb-4 text-[10px] font-mono uppercase tracking-[0.15em] text-[#5b6c86]">Revenue Overview</p>
+            <p className="mb-4 text-[10px] font-mono uppercase tracking-[0.15em] text-[#7d8ba3]">Revenue Overview</p>
             <div className="space-y-3">
               <div className="flex items-baseline justify-between">
                 <span className="text-sm text-[#93a2ba]">Collected this month</span>
@@ -549,7 +619,7 @@ export default function CommandCentre(props: CommandCentreProps) {
               </div>
               <div className="flex items-baseline justify-between">
                 <span className="text-sm text-[#93a2ba]">Recurring (forecast)</span>
-                <span className="text-lg font-bold tabular-nums text-[#eef2f9]">{formatGBP(recurringRevenue)}<span className="text-xs text-[#5b6c86]">/mo</span></span>
+                <span className="text-lg font-bold tabular-nums text-[#eef2f9]">{formatGBP(recurringRevenue)}<span className="text-xs text-[#7d8ba3]">/mo</span></span>
               </div>
             </div>
             <Link href="/dashboard/payments" className="mt-4 inline-block text-xs font-medium text-[#4ecde6] hover:underline">
@@ -560,7 +630,7 @@ export default function CommandCentre(props: CommandCentreProps) {
           {/* Academy Live + share */}
           <div className="rounded-2xl border border-[#1d2c42] bg-[#0f1a2b] p-5 lg:col-span-1">
             <div className="mb-3 flex items-center justify-between">
-              <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#5b6c86]">Academy Live</p>
+              <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#7d8ba3]">Academy Live</p>
               {isLive && (
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-[#1d2c42] px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-[#93a2ba]">
                   <span aria-hidden className="h-[5px] w-[5px] shrink-0 rounded-full bg-[#67c79a]" />
@@ -573,7 +643,7 @@ export default function CommandCentre(props: CommandCentreProps) {
             </p>
             {bookingUrl
               ? <BookingShareBar bookingUrl={bookingUrl} academyName={orgName} />
-              : <p className="text-xs text-[#5b6c86]">Set your academy URL in Settings to share your booking page.</p>}
+              : <p className="text-xs text-[#7d8ba3]">Set your academy URL in Settings to share your booking page.</p>}
             {newLeadsThisWeek > 0 && (
               <Link href="/dashboard/leads" className="mt-3 inline-block text-xs font-medium text-[#4ecde6] hover:underline">
                 {newLeadsThisWeek} new lead{newLeadsThisWeek === 1 ? '' : 's'} this week →
@@ -586,7 +656,7 @@ export default function CommandCentre(props: CommandCentreProps) {
         {sessionsWithTimes.length > 0 && (
           <div className="rounded-2xl border border-[#1d2c42] bg-[#0f1a2b] p-5">
             <div className="mb-4 flex items-center justify-between">
-              <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#5b6c86]">This Week&apos;s Sessions</p>
+              <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#7d8ba3]">This Week&apos;s Sessions</p>
               <Link href="/dashboard/calendar" className="text-xs font-medium text-[#4ecde6] hover:underline">Full timetable →</Link>
             </div>
             <ul className="divide-y divide-[#1d2c42]">
@@ -594,7 +664,7 @@ export default function CommandCentre(props: CommandCentreProps) {
                 <li key={s.id} className="flex items-center justify-between py-2.5">
                   <div className="min-w-0">
                     <p className="truncate text-[13px] font-medium text-[#eef2f9]">{s.name}</p>
-                    <p className="text-[11px] text-[#5b6c86]">{s.day}{s.time ? ` · ${s.time}` : ''}{s.location ? ` · ${s.location}` : ''}</p>
+                    <p className="text-[11px] text-[#7d8ba3]">{s.day}{s.time ? ` · ${s.time}` : ''}{s.location ? ` · ${s.location}` : ''}</p>
                   </div>
                   <span className="shrink-0 font-mono text-[12px] tabular-nums text-[#93a2ba]">{s.count}/{s.capacity}</span>
                 </li>

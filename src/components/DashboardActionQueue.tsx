@@ -72,7 +72,7 @@ export default function DashboardActionQueue({
     <section className="bg-[#0f1a2b] border border-[#1d2c42] rounded-2xl overflow-hidden">
       {/* Header */}
       <div className="px-5 py-3 border-b border-[#1d2c42] flex items-center justify-between">
-        <h2 className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#5b6c86]">Today</h2>
+        <h2 className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#7d8ba3]">Today</h2>
         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[#1d2c42] font-mono text-[10px] uppercase tracking-wider text-[#93a2ba]">
           {counts.total === 0 && <span aria-hidden className="h-[5px] w-[5px] shrink-0 rounded-full bg-[#67c79a]" />}
           {counts.total === 0 ? 'All clear' : `${counts.total} ${counts.total === 1 ? 'action' : 'actions'}`}
@@ -83,7 +83,7 @@ export default function DashboardActionQueue({
       {visibleRows.length === 0 ? (
         <div className="px-5 py-8 text-center">
           <p className="text-sm text-[#93a2ba]">Nothing requires attention today</p>
-          <p className="text-[11px] text-[#5b6c86] mt-1">
+          <p className="text-[11px] text-[#7d8ba3] mt-1">
             Every cohort is empty — trial follow-ups, payment issues, at-risk families, attendance risks and reviews due
           </p>
         </div>
@@ -104,7 +104,7 @@ export default function DashboardActionQueue({
                 <span aria-hidden className={`h-1.5 w-1.5 shrink-0 rounded-full ${tone.dot}`} />
                 <div className="flex-1 min-w-0">
                   <p className="text-[13px] font-medium text-[#eef2f9] truncate">{r.label}</p>
-                  <p className="text-[11px] text-[#5b6c86] truncate">Tap to review →</p>
+                  <p className="text-[11px] text-[#7d8ba3] truncate">Tap to review →</p>
                 </div>
                 <span className={`shrink-0 text-right font-mono text-[13px] tabular-nums ${tone.count}`}>
                   {count}

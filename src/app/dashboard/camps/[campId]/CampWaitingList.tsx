@@ -62,7 +62,7 @@ export default function CampWaitingList({ campId, people, isFull, canInvite }: {
           const p = { ...person, invited: person.invited || justInvited.includes(person.id) }
           return (
           <li key={p.id} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:gap-4 sm:px-5">
-            <span className="hidden w-5 shrink-0 text-sm font-semibold tabular-nums text-[#5b6c86] sm:block">{i + 1}</span>
+            <span className="hidden w-5 shrink-0 text-sm font-semibold tabular-nums text-[#7d8ba3] sm:block">{i + 1}</span>
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold text-white">{p.childName || 'Child not named'}{p.childAge ? `, ${p.childAge}` : ''}</p>
               <p className="break-words text-xs text-[#93a2ba]">

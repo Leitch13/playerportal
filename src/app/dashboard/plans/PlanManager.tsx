@@ -228,7 +228,7 @@ export default function PlanManager({
           <section key={type.value} data-testid="plans-type-list">
             <h2 className="mb-2 flex items-baseline gap-2 text-[15px] font-semibold text-[#eef2f9]">
               {type.label}
-              <span className="text-xs font-normal tabular-nums text-[#5b6c86]">{typePlans.length} {typePlans.length === 1 ? 'plan' : 'plans'}</span>
+              <span className="text-xs font-normal tabular-nums text-[#7d8ba3]">{typePlans.length} {typePlans.length === 1 ? 'plan' : 'plans'}</span>
             </h2>
             <ul className="divide-y divide-[#1d2c42] rounded-[15px] border border-[#1d2c42] bg-[#0f1a2b]">
               {sortPlans(typePlans).map(plan => planRow(plan, null, '/dashboard/payments?tab=manage'))}
@@ -242,7 +242,7 @@ export default function PlanManager({
         <section data-testid="plans-unlinked">
           <h2 className="mb-1 flex items-baseline gap-2 text-[15px] font-semibold text-[#eef2f9]">
             Any class
-            <span className="text-xs font-normal tabular-nums text-[#5b6c86]">{unlinked.length} {unlinked.length === 1 ? 'plan' : 'plans'}</span>
+            <span className="text-xs font-normal tabular-nums text-[#7d8ba3]">{unlinked.length} {unlinked.length === 1 ? 'plan' : 'plans'}</span>
           </h2>
           <p className="mb-2 text-xs text-[#93a2ba]">No class type set. These show on a class only when it has no plan of its own type.</p>
           <ul className="divide-y divide-[#1d2c42] rounded-[15px] border border-[#1d2c42] bg-[#0f1a2b]">
@@ -256,7 +256,7 @@ export default function PlanManager({
         <section data-testid="class-specific-plans">
           <h2 className="mb-1 flex items-baseline gap-2 text-[15px] font-semibold text-[#eef2f9]">
             One class only
-            <span className="text-xs font-normal tabular-nums text-[#5b6c86]">{classSpecific.length} {classSpecific.length === 1 ? 'plan' : 'plans'}</span>
+            <span className="text-xs font-normal tabular-nums text-[#7d8ba3]">{classSpecific.length} {classSpecific.length === 1 ? 'plan' : 'plans'}</span>
           </h2>
           <p className="mb-2 text-xs text-[#93a2ba]">These show on one class instead of every class of that type. Parents booking that class see only these.</p>
           <ul className="divide-y divide-[#1d2c42] rounded-[15px] border border-[#1d2c42] bg-[#0f1a2b]">

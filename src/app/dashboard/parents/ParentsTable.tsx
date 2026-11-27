@@ -170,7 +170,7 @@ export default function ParentsTable({ rows, tints = {} }: { rows: ParentsTableR
       {/* ── Toolbar: search + the two views + More filters ── */}
       <div className="flex flex-col lg:flex-row lg:items-center gap-3">
         <div className="relative flex-1 min-w-0">
-          <svg className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5b6c86]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" aria-hidden><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+          <svg className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7d8ba3]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" aria-hidden><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
           <input
             type="search"
             value={search}
@@ -179,7 +179,7 @@ export default function ParentsTable({ rows, tints = {} }: { rows: ParentsTableR
             onKeyDown={e => { if (e.key === 'Enter') updateUrl({ q: search }) }}
             placeholder="Search a parent, child, email or phone"
             aria-label="Search parents"
-            className="w-full bg-[#0f1a2b] border border-[#1d2c42] rounded-[10px] pl-10 pr-4 py-2.5 text-sm text-white placeholder:text-[#5b6c86] focus:outline-none focus:border-[#4ecde6]/60"
+            className="w-full bg-[#0f1a2b] border border-[#1d2c42] rounded-[10px] pl-10 pr-4 py-2.5 text-sm text-white placeholder:text-[#7d8ba3] focus:outline-none focus:border-[#4ecde6]/60"
           />
         </div>
         <div className="flex items-center gap-2 flex-wrap">
@@ -244,7 +244,7 @@ export default function ParentsTable({ rows, tints = {} }: { rows: ParentsTableR
 
       {(filterParam !== 'all' || search.trim()) && (
         <div className="flex items-center justify-between gap-3 flex-wrap">
-          <div className="text-xs text-[#5b6c86] tabular-nums">
+          <div className="text-xs text-[#7d8ba3] tabular-nums">
             Showing {visibleRows.length} of {rows.length} {rows.length === 1 ? 'family' : 'families'}
           </div>
           {/* Phase 2.3b: surface a deep-link to BulkMessageForm whenever the
@@ -266,7 +266,7 @@ export default function ParentsTable({ rows, tints = {} }: { rows: ParentsTableR
       {!listView && filterParam === 'all' && !search.trim() && lookCount > 0 && (
         <section aria-label="Needs a look" className="rounded-[15px] border border-[#1d2c42] bg-[#0f1a2b] px-4 py-3.5 sm:px-5" data-testid="parents-look-strip">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-[11px] font-semibold uppercase tracking-[0.07em] text-[#5b6c86]">Needs a look · {lookCount}</h2>
+            <h2 className="text-[11px] font-semibold uppercase tracking-[0.07em] text-[#7d8ba3]">Needs a look · {lookCount}</h2>
             {lookCount > 3 && (
               <button type="button" onClick={() => updateUrl({ filter: 'look' })} className="text-xs font-semibold text-[#4ecde6] hover:text-white">See all {lookCount}</button>
             )}
@@ -347,12 +347,12 @@ function FamilyCard({ r, showTodo, tints }: { r: ParentsTableRow; showTodo: bool
         <p className="shrink-0 whitespace-nowrap text-xl font-bold tabular-nums text-white">
           {r.familyValue > 0
             ? <>£{r.familyValue.toFixed(0)}<span className="text-[11px] font-medium text-[#93a2ba]"> /mo</span></>
-            : <span className="text-sm font-normal text-[#5b6c86]">—</span>}
+            : <span className="text-sm font-normal text-[#7d8ba3]">—</span>}
         </p>
       </div>
 
       {r.kids.length === 0 ? (
-        <p className="rounded-[10px] border border-dashed border-[#293b58] px-3 py-2 text-xs text-[#5b6c86]">No children added</p>
+        <p className="rounded-[10px] border border-dashed border-[#293b58] px-3 py-2 text-xs text-[#7d8ba3]">No children added</p>
       ) : (
         <ul className="space-y-1.5">
           {r.kids.map(k => (
@@ -363,7 +363,7 @@ function FamilyCard({ r, showTodo, tints }: { r: ParentsTableRow; showTodo: bool
                 </span>
                 <span className="min-w-0 truncate">
                   <span className="font-medium text-white">{k.firstName}</span>
-                  <span className={`text-xs ${k.className ? 'text-[#93a2ba]' : 'text-[#5b6c86]'}`}> · {k.place}</span>
+                  <span className={`text-xs ${k.className ? 'text-[#93a2ba]' : 'text-[#7d8ba3]'}`}> · {k.place}</span>
                 </span>
               </Link>
             </li>
@@ -390,7 +390,7 @@ function FamilyCard({ r, showTodo, tints }: { r: ParentsTableRow; showTodo: bool
 }
 
 function Th({ children, className = '' }: { children: React.ReactNode; className?: string }) {
-  return <th className={`text-left py-2.5 px-4 font-semibold text-[#5b6c86] text-[11px] uppercase tracking-[0.07em] ${className}`}>{children}</th>
+  return <th className={`text-left py-2.5 px-4 font-semibold text-[#7d8ba3] text-[11px] uppercase tracking-[0.07em] ${className}`}>{children}</th>
 }
 
 function SegButton({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
@@ -472,13 +472,13 @@ function ParentRow({ r, showMore, showTodo }: { r: ParentsTableRow; showMore: bo
       </td>
       <td className="py-3 px-4 hidden sm:table-cell text-white/90">
         {firstNames.length === 0
-          ? <span className="text-[#5b6c86]">No children added</span>
+          ? <span className="text-[#7d8ba3]">No children added</span>
           : <span className="block max-w-[220px] truncate" title={r.childrenNames.join(', ')}>{firstNames.join(', ')}</span>}
       </td>
       <td className="py-3 px-4 hidden md:table-cell font-semibold tabular-nums text-white">
         {r.familyValue > 0
           ? <>£{r.familyValue.toFixed(0)}<span className="text-xs font-normal text-[#93a2ba]">/mo</span></>
-          : <span className="font-normal text-[#5b6c86]">—</span>}
+          : <span className="font-normal text-[#7d8ba3]">—</span>}
       </td>
       <td className="py-3 px-4 hidden sm:table-cell">
         {pills}
@@ -487,7 +487,7 @@ function ParentRow({ r, showMore, showTodo }: { r: ParentsTableRow; showMore: bo
       {showMore && (
         <td className="py-3 px-4 hidden md:table-cell">
           {actionableBadges.length === 0 ? (
-            <span className="text-[#5b6c86] text-xs">—</span>
+            <span className="text-[#7d8ba3] text-xs">—</span>
           ) : (
             <div className="flex flex-wrap gap-1">
               {actionableBadges.slice(0, 3).map(b => (
@@ -533,7 +533,7 @@ function Pill({ tone, children }: { tone: PillTone; children: React.ReactNode })
   )
 }
 
-const ACTION_CLS = 'items-center justify-center w-7 h-7 rounded-md text-[12px] text-[#5b6c86] hover:bg-white/[0.08] hover:text-white transition-colors'
+const ACTION_CLS = 'items-center justify-center w-7 h-7 rounded-md text-[12px] text-[#7d8ba3] hover:bg-white/[0.08] hover:text-white transition-colors'
 
 function RowActionLink({ href, title, children, className = 'inline-flex' }: { href: string; title: string; children: React.ReactNode; className?: string }) {
   return (

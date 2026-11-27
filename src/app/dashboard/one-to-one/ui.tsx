@@ -246,7 +246,7 @@ export function PoundsInput({ name, defaultPence, className = '' }: { name: stri
   const pence = Math.max(0, Math.round((parseFloat(v) || 0) * 100))
   return (
     <div className="relative">
-      <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-[#5b6c86]">£</span>
+      <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-[#7d8ba3]">£</span>
       <input inputMode="decimal" value={v} onChange={(e) => setV(e.target.value.replace(/[^0-9.]/g, ''))} className={`${inputCls} !pl-7 tabular-nums ${className}`} />
       <input type="hidden" name={name} value={pence} />
     </div>
@@ -259,7 +259,7 @@ export function SignedPoundsInput({ name, className = '' }: { name: string; clas
   const pence = Math.round((parseFloat(v) || 0) * 100)
   return (
     <div className="relative">
-      <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-[#5b6c86]">£</span>
+      <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-[#7d8ba3]">£</span>
       <input inputMode="decimal" value={v} onChange={(e) => setV(e.target.value.replace(/[^0-9.\-]/g, ''))} placeholder="120" className={`${inputCls} !pl-7 tabular-nums ${className}`} />
       <input type="hidden" name={name} value={pence} />
     </div>
