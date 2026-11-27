@@ -320,7 +320,7 @@ export default async function PlayersPage({
       <div className="space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-white">Players</h1>
+            <h1 className="font-display text-[28px] font-extrabold tracking-[-0.02em] text-white sm:text-[32px]">Players</h1>
             {tableRows.length > 0 && (
               <p className="mt-1 text-sm text-[#93a2ba] tabular-nums">
                 {activeRows.length} active {activeRows.length === 1 ? 'player' : 'players'}

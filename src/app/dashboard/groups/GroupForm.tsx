@@ -264,9 +264,9 @@ export default function GroupForm({
     return (
       <button
         onClick={() => setOpen(true)}
-        className="px-5 py-2.5 bg-primary text-white rounded-xl text-sm font-semibold hover:bg-primary/90 transition-all hover:shadow-md flex items-center gap-2"
+        className="inline-flex h-11 items-center gap-2 rounded-[11px] bg-[#4ecde6] px-4 text-sm font-semibold text-[#04141a] transition hover:opacity-90"
       >
-        <span className="text-lg">+</span> Create Class
+        <span className="text-lg leading-none">+</span> Create class
       </button>
     )
   }

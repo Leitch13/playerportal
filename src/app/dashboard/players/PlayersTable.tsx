@@ -447,7 +447,7 @@ export default function PlayersTable({ rows, classes = [] }: { rows: PlayersTabl
       {/* ── Squad sheets: one block per class (everyday view) ── */}
       {squadView && (
         visibleRows.length === 0 ? (
-          <p className="rounded-[15px] border border-[#1d2c42] bg-[#0f1a2b] px-4 py-10 text-center text-sm text-[#93a2ba]">No players match this.</p>
+          <p className="rounded-[18px] border border-white/[0.06] bg-[#0f1a2b] shadow-[0_18px_40px_rgba(0,0,0,0.32)] px-4 py-10 text-center text-sm text-[#93a2ba]">No players match this.</p>
         ) : (
           <div className="space-y-3.5" data-testid="players-squads">
             {squads.map(sq => {
@@ -455,7 +455,7 @@ export default function PlayersTable({ rows, classes = [] }: { rows: PlayersTabl
               const pct = sq.capacity ? Math.min(100, Math.round((sq.total / sq.capacity) * 100)) : null
               const free = sq.capacity != null ? Math.max(0, sq.capacity - sq.total) : null
               return (
-                <section key={sq.name || 'none'} className="overflow-hidden rounded-[15px] border border-[#1d2c42] bg-[#0f1a2b]">
+                <section key={sq.name || 'none'} className="overflow-hidden rounded-[18px] border border-white/[0.06] bg-[#0f1a2b] shadow-[0_18px_40px_rgba(0,0,0,0.32)]">
                   <header className="border-b border-[#1d2c42] px-4 py-3.5 sm:px-5">
                     <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                       <h2 className="flex items-center gap-2.5 text-[15px] font-semibold text-white">
@@ -523,7 +523,7 @@ export default function PlayersTable({ rows, classes = [] }: { rows: PlayersTabl
 
       {/* ── List ── */}
       {!squadView && (
-      <div className="rounded-[15px] border border-[#1d2c42] bg-[#0f1a2b] overflow-hidden">
+      <div className="rounded-[18px] border border-white/[0.06] bg-[#0f1a2b] shadow-[0_18px_40px_rgba(0,0,0,0.32)] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
@@ -683,12 +683,12 @@ function PlayerRow({ r, showMore }: { r: PlayersTableRow; showMore: boolean }) {
       {showMore && (
         <td className="py-3 px-4 hidden sm:table-cell">
           {r.attendancePct === null ? (
-            <span className="text-white/40">—</span>
+            <span className="text-white/60">—</span>
           ) : (
             <div className="flex flex-col">
               <span className="font-medium tabular-nums">{r.attendancePct}%</span>
               {r.lastAttendanceDays !== null && (
-                <span className="text-[10px] text-white/40 tabular-nums">{r.lastAttendanceDays === 0 ? 'today' : `${r.lastAttendanceDays}d ago`}</span>
+                <span className="text-[10px] text-white/60 tabular-nums">{r.lastAttendanceDays === 0 ? 'today' : `${r.lastAttendanceDays}d ago`}</span>
               )}
             </div>
           )}
@@ -703,10 +703,10 @@ function PlayerRow({ r, showMore }: { r: PlayersTableRow; showMore: boolean }) {
             const cls =
               level === 'high'   ? 'text-rose-300 font-medium'
               : level === 'medium' ? 'text-amber-300 font-medium'
-              : level === 'not_applicable' ? 'text-white/40'
+              : level === 'not_applicable' ? 'text-white/60'
               : 'text-white/70'
             return <span className={`text-xs tabular-nums ${cls}`}>{label}</span>
-          })() : <span className="text-white/40">—</span>}
+          })() : <span className="text-white/60">—</span>}
         </td>
       )}
       <td className="py-3 px-4 hidden sm:table-cell">

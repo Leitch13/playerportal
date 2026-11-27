@@ -63,6 +63,7 @@ export default function GroupCard({
   orgSlug = '',
   terms = [],
   noPrice = false,
+  variant = 'card',
 }: {
   group: GroupData
   coachName: string | null
@@ -76,6 +77,8 @@ export default function GroupCard({
   terms?: { id: string; name: string; start_date: string; end_date: string }[]
   /** No price fits this class: parents can't join or pay (src/lib/class-prices.ts). */
   noPrice?: boolean
+  /** 'row' = one line in the Classes week list (Nov 2026 premium look). */
+  variant?: 'card' | 'row'
 }) {
   const router = useRouter()
   const [editing, setEditing] = useState(false)
@@ -206,40 +209,12 @@ export default function GroupCard({
     )
   }
 
-  // One quiet chip. Nearly full is good news, so nothing here is red.
-  const chipBase = 'px-2 py-0.5 rounded-full text-[10px] font-semibold border'
-  const statusChip = waitlistOnly ? (
-    <span className={`${chipBase} border-[#d8a95a]/40 text-[#d8a95a]`} title="Capacity is 0 — parents can only join the waiting list">Waiting list only</span>
-  ) : isFull ? (
-    <span className={`${chipBase} border-[#293b58] text-[#93a2ba]`}>Full</span>
-  ) : isWarning || isNearFull ? (
-    <span className={`${chipBase} border-[#d8a95a]/40 text-[#d8a95a]`}>{spotsLeft} left</span>
-  ) : (
-    <span className={`${chipBase} border-[#67c79a]/40 text-[#67c79a]`}>Open</span>
-  )
-
-  return (
-    <div className="bg-[#0f1a2b] rounded-2xl border border-[#1d2c42] p-5 hover:border-[#293b58] transition-all relative flex flex-col ">
-      {/* Top row — badges + overflow menu */}
-      <div className="flex items-start justify-between mb-3 gap-2">
-        <div className="flex flex-wrap items-center gap-1.5">
-          {group.is_featured && (
-            <span className="inline-flex items-center gap-1 rounded-full border border-yellow-500/30 bg-yellow-500/15 px-2 py-0.5 text-[10px] font-bold text-yellow-400">
-              <svg className="h-2.5 w-2.5" fill="currentColor" viewBox="0 0 20 20"><path d="M10 1.5l2.47 5 5.53.8-4 3.9.94 5.5L10 14.1l-4.94 2.6.94-5.5-4-3.9 5.53-.8z"/></svg>
-              Featured
-            </span>
-          )}
-        </div>
-        <div className="flex items-center gap-1.5">
-          {!isPublished && (
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/10 text-white/60 border border-white/20">HIDDEN</span>
-          )}
-          {statusChip}
-          {isAdmin && (
+  // The ⋯ menu (edit, view players, QR, publish, delete) — shared by the card and the row.
+  const menu = (isAdmin && (
             <div ref={menuRef} className="relative">
               <button
                 onClick={() => setMenuOpen((v) => !v)}
-                className="w-7 h-7 flex items-center justify-center rounded-lg text-white/40 hover:text-white hover:bg-white/5 transition-colors"
+                className="w-9 h-9 flex items-center justify-center rounded-[9px] bg-[#142236] text-[#c4cfdf] hover:text-white hover:bg-[#1b2b44] transition-colors"
                 aria-label="Actions"
               >
                 <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
@@ -318,13 +293,108 @@ export default function GroupCard({
                 </div>
               )}
             </div>
+          ))
+
+  // One quiet chip. Nearly full is good news, so nothing here is red.
+  const chipBase = 'px-2 py-0.5 rounded-full text-[10px] font-semibold border'
+  const statusChip = waitlistOnly ? (
+    <span className={`${chipBase} border-[#d8a95a]/40 text-[#d8a95a]`} title="Capacity is 0 — parents can only join the waiting list">Waiting list only</span>
+  ) : isFull ? (
+    <span className={`${chipBase} border-[#293b58] text-[#93a2ba]`}>Full</span>
+  ) : isWarning || isNearFull ? (
+    <span className={`${chipBase} border-[#d8a95a]/40 text-[#d8a95a]`}>{spotsLeft} left</span>
+  ) : (
+    <span className={`${chipBase} border-[#67c79a]/40 text-[#67c79a]`}>Open</span>
+  )
+
+  if (variant === 'row') {
+    const [start, end] = (group.time_slot || '').split(/\s*[–-]\s*/)
+    const placesLabel = isFull ? 'Full' : waitlistOnly ? 'Waiting list only' : fillPercent >= 85 ? 'Nearly full' : `${spotsLeft} ${spotsLeft === 1 ? 'place' : 'places'} left`
+    const tone = isFull ? 'red' : waitlistOnly || fillPercent >= 85 ? 'gold' : 'cyan'
+    return (
+      <div className="grid grid-cols-[72px_minmax(0,1fr)] items-center gap-x-4 gap-y-3 border-t border-white/[0.05] py-4 first:border-t-0 lg:grid-cols-[84px_minmax(0,1fr)_150px_110px_170px_180px] lg:gap-x-5" data-testid="class-row">
+        <div className="flex flex-col">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#8c9ab0]">{(group.day_of_week || 'No day').slice(0, 3)}</span>
+          <span className="font-display text-[15px] font-bold tabular-nums text-white">{start || '—'}</span>
+          {end && <span className="text-xs tabular-nums text-[#8c9ab0]">to {end}</span>}
+        </div>
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <Link href={`/dashboard/groups/${group.id}`} className="truncate text-[15px] font-semibold text-white transition-colors hover:text-[#4ecde6]">{group.name}</Link>
+            {group.age_group && <span className="rounded-md bg-[#1b2b44] px-1.5 py-0.5 text-[11px] font-semibold text-[#c4cfdf]">{group.age_group}</span>}
+            {!isPublished && <span className="rounded-md bg-white/10 px-1.5 py-0.5 text-[11px] font-semibold text-white/70">Hidden</span>}
+            {group.is_featured && <span className="rounded-md bg-yellow-500/15 px-1.5 py-0.5 text-[11px] font-semibold text-yellow-300">Featured</span>}
+          </div>
+          <p className="mt-0.5 truncate text-[12.5px] text-[#8c9ab0]">
+            {group.location || (isAdmin ? <button type="button" onClick={() => setEditing(true)} className="font-semibold text-[#e2bc7a] hover:text-white">+ Add venue</button> : 'Venue to be confirmed')}
+            <span className="lg:hidden">{coachName ? ` · ${coachName}` : ''}</span>
+          </p>
+          {noPrice && (
+            <Link href={`/dashboard/groups/${group.id}/plans`} data-testid="class-card-no-price" className="mt-1.5 inline-block rounded-md border border-red-500/50 bg-red-500/15 px-2 py-0.5 text-[11px] font-bold text-red-300 hover:bg-red-500/25">
+              No price set — add one
+            </Link>
           )}
+        </div>
+        <div className="col-span-2 hidden truncate text-[13px] lg:col-span-1 lg:block">
+          {coachName
+            ? <span className="text-[#c4cfdf]">{coachName}</span>
+            : isAdmin
+              ? <button type="button" onClick={() => setEditing(true)} className="font-semibold text-[#e2bc7a] hover:text-white">+ Add coach</button>
+              : <span className="text-[#7d8ba3]">No coach yet</span>}
+        </div>
+        <div className="hidden font-display text-sm font-bold tabular-nums text-[#c4cfdf] lg:block">
+          {group.price_per_session != null && Number(group.price_per_session) > 0 ? <>&pound;{Number(group.price_per_session).toFixed(Number(group.price_per_session) % 1 ? 2 : 0)}<span className="font-sans text-xs font-medium text-[#8c9ab0]"> / session</span></> : <span className="font-sans font-medium text-[#7d8ba3]">—</span>}
+        </div>
+        <div className="col-span-2 flex flex-col gap-1.5 lg:col-span-1">
+          <div className="flex justify-between gap-3 text-[12.5px]">
+            <span className={`font-semibold ${tone === 'red' ? 'text-[#f3a29d]' : tone === 'gold' ? 'text-[#e2bc7a]' : 'text-[#8c9ab0]'}`}>
+              {placesLabel}{waitlistCount > 0 && <span className="ml-1 text-[#e2bc7a]">· {waitlistCount} waiting</span>}
+            </span>
+            <span className="font-display font-bold tabular-nums text-[#c4cfdf]">{enrolled} / {group.max_capacity}</span>
+          </div>
+          <div className="h-1.5 rounded-full bg-[#1b2b44]">
+            <div className={`h-1.5 rounded-full ${tone === 'red' ? 'bg-[#ef8a84]' : tone === 'gold' ? 'bg-[#d8a95a]' : 'bg-[#4ecde6]'}`} style={{ width: `${fillPercent}%` }} />
+          </div>
+        </div>
+        <div className="col-span-2 flex items-center justify-end gap-1.5 lg:col-span-1">
+          <Link href={`/dashboard/groups/${group.id}`} className="inline-flex h-9 items-center rounded-[9px] bg-[#142236] px-3 text-[13px] font-medium text-white transition-colors hover:bg-[#1b2b44]">Register</Link>
+          {isAdmin && orgSlug && (
+            <button type="button" onClick={handleCopyLink} aria-label="Copy booking link" title={linkCopied ? 'Link copied' : 'Copy booking link'} className={`inline-flex h-9 items-center justify-center rounded-[9px] bg-[#142236] px-2.5 text-[13px] font-medium transition-colors hover:bg-[#1b2b44] ${linkCopied ? 'text-[#7fd4ab]' : 'text-[#c4cfdf]'}`}>
+              {linkCopied ? 'Copied' : (
+                <svg className="h-[15px] w-[15px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" aria-hidden><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></svg>
+              )}
+            </button>
+          )}
+          {menu}
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="rounded-[18px] border border-white/[0.06] bg-[#0f1a2b] shadow-[0_18px_40px_rgba(0,0,0,0.32)] p-5 hover:border-[#293b58] transition-all relative flex flex-col ">
+      {/* Top row — badges + overflow menu */}
+      <div className="flex items-start justify-between mb-3 gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {group.is_featured && (
+            <span className="inline-flex items-center gap-1 rounded-full border border-yellow-500/30 bg-yellow-500/15 px-2 py-0.5 text-[10px] font-bold text-yellow-400">
+              <svg className="h-2.5 w-2.5" fill="currentColor" viewBox="0 0 20 20"><path d="M10 1.5l2.47 5 5.53.8-4 3.9.94 5.5L10 14.1l-4.94 2.6.94-5.5-4-3.9 5.53-.8z"/></svg>
+              Featured
+            </span>
+          )}
+        </div>
+        <div className="flex items-center gap-1.5">
+          {!isPublished && (
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/10 text-white/60 border border-white/20">HIDDEN</span>
+          )}
+          {statusChip}
+          {menu}
         </div>
       </div>
 
       {/* Title + description */}
       <Link href={`/dashboard/groups/${group.id}`} className="block group/title">
-        <h3 className="text-base font-bold text-white group-hover/title:text-[#4ecde6] transition-colors leading-tight">
+        <h3 className="font-display text-[17px] font-bold text-white group-hover/title:text-[#4ecde6] transition-colors leading-tight">
           {group.name}
         </h3>
       </Link>
@@ -333,12 +403,12 @@ export default function GroupCard({
           No price set — add one
         </Link>
       )}
-      <p className="mt-0.5 text-[11px] font-semibold uppercase tracking-wide text-white/35">
+      <p className="mt-0.5 text-[11px] font-semibold uppercase tracking-wide text-white/55">
         {typeBadge.label}{group.age_group ? ` · ${group.age_group}` : ''}
       </p>
-      <p className="text-xs text-white/40 mt-1 line-clamp-2 min-h-[32px]">
+      <p className="text-xs text-white/60 mt-1 line-clamp-2 min-h-[32px]">
         {group.short_description || group.description || (
-          <span className="italic text-white/25">No description yet — add one to help parents choose this class.</span>
+          <span className="italic text-white/45">No description yet — add one to help parents choose this class.</span>
         )}
       </p>
 
@@ -346,7 +416,7 @@ export default function GroupCard({
       <div className="mt-3 space-y-1.5 text-sm">
         {group.time_slot && (
           <div className="flex items-center gap-2 text-white/70">
-            <svg className="w-3.5 h-3.5 text-white/30 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <svg className="w-3.5 h-3.5 text-white/50 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" />
             </svg>
             <span>{group.time_slot}</span>
@@ -354,7 +424,7 @@ export default function GroupCard({
         )}
         {group.location && (
           <div className="flex items-center gap-2 text-white/70">
-            <svg className="w-3.5 h-3.5 text-white/30 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <svg className="w-3.5 h-3.5 text-white/50 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z" />
               <path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
             </svg>
@@ -363,7 +433,7 @@ export default function GroupCard({
         )}
         {coachName && (
           <div className="flex items-center gap-2 text-white/70">
-            <svg className="w-3.5 h-3.5 text-white/30 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <svg className="w-3.5 h-3.5 text-white/50 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
             </svg>
             <span>{coachName}</span>
@@ -379,7 +449,7 @@ export default function GroupCard({
         )}
         {group.price_per_session != null && Number(group.price_per_session) > 0 && (
           <div className="flex items-center gap-2 text-white/70">
-            <svg className="w-3.5 h-3.5 text-white/30 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <svg className="w-3.5 h-3.5 text-white/50 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
             </svg>
             <span>&pound;{Number(group.price_per_session).toFixed(2)} / session</span>
@@ -390,14 +460,16 @@ export default function GroupCard({
       {/* Capacity bar */}
       <div className="mt-auto pt-4">
         <div className="flex items-center justify-between mb-1.5">
-          <span className="text-[11px] font-medium uppercase tracking-wider text-white/40">Places</span>
-          <span className="text-xs font-semibold tabular-nums text-[#eef2f9]">
-            {enrolled} of {group.max_capacity}
+          <span className={`text-[12.5px] font-semibold ${isFull ? 'text-[#f3a29d]' : fillPercent >= 85 ? 'text-[#e2bc7a]' : 'text-[#8c9ab0]'}`}>
+            {isFull ? 'Full' : waitlistOnly ? 'Waiting list only' : fillPercent >= 85 ? 'Nearly full' : `${Math.max(0, (group.max_capacity || 0) - enrolled)} places left`}
+          </span>
+          <span className="font-display text-[13px] font-bold tabular-nums text-[#eef2f9]">
+            {enrolled} / {group.max_capacity}
           </span>
         </div>
-        <div className="w-full bg-[#080e18] rounded-full h-2">
+        <div className="w-full bg-[#1b2b44] rounded-full h-1.5">
           <div
-            className="h-2 rounded-full bg-[#4ecde6] transition-all duration-500"
+            className={`h-1.5 rounded-full transition-all duration-500 ${isFull ? 'bg-[#ef8a84]' : fillPercent >= 85 ? 'bg-[#d8a95a]' : 'bg-[#4ecde6]'}`}
             style={{ width: `${fillPercent}%` }}
           />
         </div>

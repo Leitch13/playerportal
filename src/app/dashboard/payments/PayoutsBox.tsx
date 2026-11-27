@@ -19,7 +19,7 @@ export default function PayoutsBox({ snapshot }: { snapshot: PayoutSnapshot | nu
   return (
     <section
       aria-label="Payouts"
-      className="rounded-[15px] border border-[#1d2c42] bg-[#0f1a2b] p-5"
+      className="rounded-[18px] border border-white/[0.06] bg-[#0f1a2b] shadow-[0_18px_40px_rgba(0,0,0,0.32)] p-5"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
@@ -44,15 +44,15 @@ export default function PayoutsBox({ snapshot }: { snapshot: PayoutSnapshot | nu
           <div className="text-[11px] uppercase tracking-wide text-white/45">Next payout</div>
           {manual ? (
             <>
-              <div className="mt-1 text-2xl font-bold text-[#eef2f9]">{gbp(snapshot.availablePence)}</div>
+              <div className="mt-1 font-display text-[30px] font-extrabold tracking-[-0.02em] tabular-nums text-white">{gbp(snapshot.availablePence)}</div>
               <div className="mt-0.5 text-xs text-white/60">Ready to send to your bank from Stripe</div>
               {snapshot.pendingPence > 0 && (
-                <div className="mt-2 text-[11px] text-white/40">Plus {gbp(snapshot.pendingPence)} still settling</div>
+                <div className="mt-2 text-[11px] text-white/60">Plus {gbp(snapshot.pendingPence)} still settling</div>
               )}
             </>
           ) : next ? (
             <>
-              <div className="mt-1 text-2xl font-bold text-[#eef2f9]">{gbp(next.amountPence)}</div>
+              <div className="mt-1 font-display text-[30px] font-extrabold tracking-[-0.02em] tabular-nums text-white">{gbp(next.amountPence)}</div>
               <div className="mt-0.5 text-xs text-white/60">
                 {next.status === 'in_transit' ? 'On its way, arrives ' : 'Expected '}
                 {day(next.arrivalDate)}
@@ -60,7 +60,7 @@ export default function PayoutsBox({ snapshot }: { snapshot: PayoutSnapshot | nu
             </>
           ) : onItsWay > 0 ? (
             <>
-              <div className="mt-1 text-2xl font-bold text-[#eef2f9]">{gbp(onItsWay)}</div>
+              <div className="mt-1 font-display text-[30px] font-extrabold tracking-[-0.02em] tabular-nums text-white">{gbp(onItsWay)}</div>
               <div className="mt-0.5 text-xs text-white/60">
                 In the {schedule.delayDays || 0}-day settlement wait, then it goes out
               </div>
@@ -72,7 +72,7 @@ export default function PayoutsBox({ snapshot }: { snapshot: PayoutSnapshot | nu
             </>
           )}
           {!manual && next && onItsWay > 0 && (
-            <div className="mt-2 text-[11px] text-white/40">Plus {gbp(onItsWay)} still settling</div>
+            <div className="mt-2 text-[11px] text-white/60">Plus {gbp(onItsWay)} still settling</div>
           )}
         </div>
 

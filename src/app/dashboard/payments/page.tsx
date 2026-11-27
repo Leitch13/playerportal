@@ -434,13 +434,13 @@ async function ParentPayments({
     )
 
     const paymentMethodPanel = (
-      <div className="rounded-2xl border border-white/10 bg-[#0f1a2b] p-5">
-        <p className="mb-2 text-xs font-medium uppercase tracking-wider text-white/40">Payment Method</p>
+      <div className="rounded-[18px] border border-white/[0.06] bg-[#0f1a2b] shadow-[0_18px_40px_rgba(0,0,0,0.32)] p-5">
+        <p className="mb-2 text-xs font-medium uppercase tracking-wider text-white/60">Payment Method</p>
         <p className="text-sm text-white/70">Your payment method is managed securely via Stripe.</p>
         {hasStripeCustomer ? (
           <div className="mt-3"><ManageBillingButton /></div>
         ) : (
-          <p className="mt-2 text-xs text-white/40">No card on file yet — it&rsquo;s added when you subscribe.</p>
+          <p className="mt-2 text-xs text-white/60">No card on file yet — it&rsquo;s added when you subscribe.</p>
         )}
       </div>
     )
@@ -464,7 +464,7 @@ async function ParentPayments({
     )
 
     const trustBar = (
-      <div className="grid grid-cols-2 gap-3 rounded-2xl border border-white/10 bg-[#0f1a2b] p-4 text-xs text-white/60 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 rounded-[18px] border border-white/[0.06] bg-[#0f1a2b] shadow-[0_18px_40px_rgba(0,0,0,0.32)] p-4 text-xs text-white/60 sm:grid-cols-4">
         <div><span className="block font-semibold text-white"> Cancel anytime</span>No long-term contracts</div>
         <div><span className="block font-semibold text-white"> Secure payments</span>Powered by Stripe</div>
         <div><span className="block font-semibold text-white"> Save with longer plans</span>Ask about quarterly billing</div>
@@ -483,15 +483,15 @@ async function ParentPayments({
             {quarterlyExplainer}
           </div>
           <div className="space-y-6">
-            <div className="rounded-2xl border border-white/10 bg-[#0f1a2b] p-5">
-              <p className="mb-3 text-xs font-medium uppercase tracking-wider text-white/40">What you get</p>
+            <div className="rounded-[18px] border border-white/[0.06] bg-[#0f1a2b] shadow-[0_18px_40px_rgba(0,0,0,0.32)] p-5">
+              <p className="mb-3 text-xs font-medium uppercase tracking-wider text-white/60">What you get</p>
               <ul className="space-y-2 text-sm text-white/80">
                 {whatYouGet.map((f) => (
                   <li key={f} className="flex items-center gap-2"><span className="text-emerald-400" aria-hidden></span>{f}</li>
                 ))}
               </ul>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-[#0f1a2b] p-5">
+            <div className="rounded-[18px] border border-white/[0.06] bg-[#0f1a2b] shadow-[0_18px_40px_rgba(0,0,0,0.32)] p-5">
               <p className="mb-1 text-sm font-semibold text-white">Need help?</p>
               <p className="mb-3 text-xs text-white/50">Contact the academy about your membership.</p>
               <Link href="/dashboard/messages" className="inline-flex items-center gap-2 rounded-lg bg-[#4ecde6] px-4 py-2 text-sm font-semibold text-[#0a0a0a] transition hover:opacity-90"> Message Academy</Link>
@@ -522,8 +522,8 @@ async function ParentPayments({
     }
     const billingHistoryPanel = (
       <div className="space-y-4">
-        <div className="rounded-2xl border border-white/10 bg-[#0f1a2b] p-5">
-          <p className="mb-4 text-xs font-medium uppercase tracking-wider text-white/40">Billing summary</p>
+        <div className="rounded-[18px] border border-white/[0.06] bg-[#0f1a2b] shadow-[0_18px_40px_rgba(0,0,0,0.32)] p-5">
+          <p className="mb-4 text-xs font-medium uppercase tracking-wider text-white/60">Billing summary</p>
           <dl className="space-y-2 text-sm">
             <div className="flex justify-between"><dt className="text-white/60">Last payment</dt><dd className="font-semibold text-white">{fmtGBP(billingFacts.lastPaymentAmount)} · {fmtDate(billingFacts.lastPaymentDate)}</dd></div>
             <div className="flex justify-between"><dt className="text-white/60">Next payment</dt><dd className="font-semibold text-white">{fmtGBP(billingFacts.nextPaymentAmount)} · {fmtDate(billingFacts.nextPaymentDate)}</dd></div>
@@ -1174,7 +1174,7 @@ async function AdminPayments({
     <div className="bg-[#080e18] -m-6 lg:-m-8 p-6 lg:p-8 min-h-screen text-white">
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-[#eef2f9]">Payments</h1>
+        <h1 className="font-display text-[28px] font-extrabold tracking-[-0.02em] text-white sm:text-[32px]">Payments</h1>
         <p className="mt-1 text-sm text-[#93a2ba]">
           <span className="tabular-nums text-[#eef2f9]">&pound;{stats.monthlyRevenue.toFixed(0)}</span> a month from {stats.activeSubs} membership{stats.activeSubs === 1 ? '' : 's'}
           {monthLabel && <> · <span className="tabular-nums text-[#eef2f9]">&pound;{monthCollected.toFixed(0)}</span> taken in {monthLabel}</>}
@@ -1309,7 +1309,7 @@ async function AdminPayments({
                 data-testid="payments-search"
                 placeholder="Search a parent or child"
                 aria-label="Search payments by parent or child name"
-                className="w-full max-w-xs rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-sm text-white placeholder:text-white/35 focus:border-[#4ecde6] focus:outline-none"
+                className="w-full max-w-xs rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-sm text-white placeholder:text-white/55 focus:border-[#4ecde6] focus:outline-none"
               />
               <button type="submit" className="rounded-lg bg-white/[0.08] px-3 py-2 text-xs font-bold text-white hover:bg-white/[0.12]">Search</button>
               {searching && (
@@ -1338,7 +1338,7 @@ async function AdminPayments({
             {(payments || []).length === 0 ? (
               <EmptyState message={searching ? `No payments found for "${q}".` : filter === 'all' ? 'No payments recorded yet.' : `No ${filter} payments.`} />
             ) : (
-              <div className="rounded-[15px] border border-[#1d2c42] bg-[#0f1a2b] p-5">
+              <div className="rounded-[18px] border border-white/[0.06] bg-[#0f1a2b] shadow-[0_18px_40px_rgba(0,0,0,0.32)] p-5">
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead>

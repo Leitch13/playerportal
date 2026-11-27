@@ -19,7 +19,7 @@ export default function OneToOnePayments({ rows, waitingPence, waitingCount, fai
   if (!rows.length && !waitingCount && !failedCount) return null
   const paidHere = rows.filter((r) => r.status === 'paid' || r.status === 'paid_cash').reduce((a, r) => a + r.amountPence, 0)
   return (
-    <div className="rounded-[15px] border border-[#1d2c42] bg-[#0f1a2b] p-5" data-testid="one-to-one-payments">
+    <div className="rounded-[18px] border border-white/[0.06] bg-[#0f1a2b] shadow-[0_18px_40px_rgba(0,0,0,0.32)] p-5" data-testid="one-to-one-payments">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
         <div>
           <h3 className="text-base font-bold">1-2-1 payments</h3>

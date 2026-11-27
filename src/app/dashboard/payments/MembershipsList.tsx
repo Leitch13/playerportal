@@ -79,7 +79,7 @@ export default function MembershipsList({ rows, plans }: { rows: MembershipRow[]
   ]
 
   return (
-    <section aria-label="Memberships" className="rounded-[15px] border border-[#1d2c42] bg-[#0f1a2b]" data-testid="memberships-list">
+    <section aria-label="Memberships" className="rounded-[18px] border border-white/[0.06] bg-[#0f1a2b] shadow-[0_18px_40px_rgba(0,0,0,0.32)]" data-testid="memberships-list">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1d2c42] p-4 sm:px-5">
         <h2 className="text-[15px] font-semibold text-[#eef2f9]">Memberships</h2>
         <input

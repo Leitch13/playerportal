@@ -196,23 +196,18 @@ export default async function GroupsPage({
   const sortedGroups = [...viewGroups].sort((a, b) => {
     const dayA = DAY_ORDER.indexOf(a.day_of_week || '')
     const dayB = DAY_ORDER.indexOf(b.day_of_week || '')
-    return (dayA === -1 ? 99 : dayA) - (dayB === -1 ? 99 : dayB)
+    return (dayA === -1 ? 99 : dayA) - (dayB === -1 ? 99 : dayB) || String(a.time_slot || '').localeCompare(String(b.time_slot || ''))
   })
-
-  // Group by day
-  const groupsByDay = new Map<string, typeof sortedGroups>()
-  for (const g of sortedGroups) {
-    const day = g.day_of_week || 'Unscheduled'
-    const list = groupsByDay.get(day) || []
-    list.push(g)
-    groupsByDay.set(day, list)
-  }
 
   // Stats
   const totalClasses = (groups || []).length
   const totalEnrolled = Array.from(countByGroup.values()).reduce((a, b) => a + b, 0)
   const totalCapacity = (groups || []).reduce((sum, g) => sum + ((g.max_capacity as number) ?? 20), 0)
   const fillRate = totalCapacity > 0 ? Math.round((totalEnrolled / totalCapacity) * 100) : 0
+  const placesToFill = (groups || []).reduce((sum, g) => sum + Math.max(0, ((g.max_capacity as number) ?? 20) - (countByGroup.get(g.id) || 0)), 0)
+  const needsSetup = (groups || []).filter((g) => !g.coach_id || !g.time_slot || !g.location || noPriceIds.has(g.id as string)).length
+  const venueCount = new Set((groups || []).map((g) => (g.location as string | null)?.trim()).filter(Boolean)).size
+  const statCard = 'flex flex-col gap-2.5 rounded-[18px] border border-white/[0.06] bg-[#0f1a2b] px-5 py-[18px] shadow-[0_18px_40px_rgba(0,0,0,0.32)]'
 
   return (
     <div className="bg-[#080e18] -m-6 lg:-m-8 p-6 lg:p-8 min-h-screen text-white">
@@ -220,9 +215,9 @@ export default async function GroupsPage({
       {/* Header — counts live here as one quiet line, not a band of stat tiles */}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-white">Classes</h1>
-          <p className="mt-1 text-[13px] text-white/40">
-            {totalClasses} class{totalClasses === 1 ? '' : 'es'} · {totalEnrolled} enrolled · {totalCapacity} capacity · {fillRate}% full
+          <h1 className="font-display text-[28px] font-extrabold tracking-[-0.02em] text-white sm:text-[32px]">Classes</h1>
+          <p className="mt-1 text-sm text-[#a9b6ca]">
+            {totalClasses} class{totalClasses === 1 ? '' : 'es'}{venueCount > 0 ? ` across ${venueCount} ${venueCount === 1 ? 'venue' : 'venues'}` : ''}
             {view && classIntelById.size > 0 && (
               <>
                 {' '}· showing <span className="font-semibold text-white/80">{sortedGroups.length}</span> {VIEW_LABEL[view]}
@@ -231,8 +226,9 @@ export default async function GroupsPage({
             )}
           </p>
         </div>
+        <div className="flex flex-wrap items-center gap-2.5">
         <form method="GET" className="relative">
-          <svg className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/30" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <svg className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/50" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <circle cx="11" cy="11" r="7" /><path strokeLinecap="round" d="M21 21l-4.3-4.3" />
           </svg>
           <input
@@ -240,10 +236,38 @@ export default async function GroupsPage({
             name="q"
             defaultValue={q}
             placeholder="Search classes, venues, coaches…"
-            className="w-64 rounded-xl border border-[#1d2c42] bg-[#0f1a2b] py-2.5 pl-9 pr-3 text-sm text-white placeholder:text-white/30 outline-none transition-colors focus:border-[#4ecde6]/50 sm:w-72"
+            className="h-11 w-64 rounded-[11px] border border-white/[0.08] bg-[#0f1a2b] pl-9 pr-3 text-sm text-white placeholder:text-white/50 outline-none transition-colors focus:border-[#4ecde6]/50 sm:w-72"
           />
         </form>
+        <Link href="/dashboard/calendar" className="inline-flex h-11 items-center rounded-[11px] border border-white/[0.12] px-4 text-sm font-medium text-white transition-colors hover:border-[#4ecde6]">Timetable</Link>
+        </div>
       </div>
+
+      {/* Nov 2026 — the premium look: four numbers that matter, then the week as one list. */}
+      {totalClasses > 0 && (
+        <section aria-label="Your classes at a glance" className="grid grid-cols-2 gap-4 xl:grid-cols-4" data-testid="classes-summary">
+          <div className={statCard}>
+            <p className="text-[13px] font-medium text-[#a9b6ca]">Players in classes</p>
+            <p className="font-display text-[30px] font-extrabold leading-none tracking-[-0.02em] tabular-nums">{totalEnrolled}</p>
+            <p className="text-[12.5px] text-[#8c9ab0]">across {totalClasses} {totalClasses === 1 ? 'class' : 'classes'}</p>
+          </div>
+          <div className={statCard}>
+            <p className="text-[13px] font-medium text-[#a9b6ca]">How full you are</p>
+            <p className="font-display text-[30px] font-extrabold leading-none tracking-[-0.02em] tabular-nums">{fillRate}%</p>
+            <div className="h-1.5 rounded-full bg-[#1b2b44]"><div className="h-1.5 rounded-full bg-[#4ecde6]" style={{ width: `${Math.min(100, fillRate)}%` }} /></div>
+          </div>
+          <Link href={CLASSES_REVOPS_ENABLED ? '/dashboard/groups?view=open' : '/dashboard/groups'} className={`${statCard} transition-colors hover:border-[#4ecde6]/30`}>
+            <p className="text-[13px] font-medium text-[#a9b6ca]">Places to fill</p>
+            <p className="font-display text-[30px] font-extrabold leading-none tracking-[-0.02em] tabular-nums text-[#7fd4ab]">{placesToFill}</p>
+            <p className="text-[12.5px] text-[#8c9ab0]">of {totalCapacity} places</p>
+          </Link>
+          <div className={statCard}>
+            <p className="text-[13px] font-medium text-[#a9b6ca]">Finish setting up</p>
+            <p className={`font-display text-[30px] font-extrabold leading-none tracking-[-0.02em] tabular-nums ${needsSetup > 0 ? 'text-[#e2bc7a]' : 'text-white'}`}>{needsSetup}</p>
+            <p className="text-[12.5px] text-[#8c9ab0]">{needsSetup > 0 ? `${needsSetup === 1 ? 'class needs' : 'classes need'} a coach, time, venue or price` : 'Every class is ready'}</p>
+          </div>
+        </section>
+      )}
 
       {/* Oct 2026 — the calm page. The big "Revenue & capacity" band (classes at
           risk, below viable) is gone from the top. The same four filters are
@@ -283,7 +307,7 @@ export default async function GroupsPage({
 
       {/* Classes by day */}
       {(groups || []).length === 0 ? (
-        <div className="rounded-2xl border border-[#1d2c42] bg-[#0f1a2b] p-12 text-center">
+        <div className="rounded-[18px] border border-white/[0.06] bg-[#0f1a2b] shadow-[0_18px_40px_rgba(0,0,0,0.32)] p-12 text-center">
           <svg className="mx-auto mb-4 h-10 w-10 text-white/20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
             <rect x="3" y="5" width="18" height="16" rx="3" /><path d="M8 3v4M16 3v4M3 10h18" strokeLinecap="round" />
           </svg>
@@ -291,7 +315,7 @@ export default async function GroupsPage({
           <p className="text-sm text-white/50">Create your first class to start enrolling players</p>
         </div>
       ) : sortedGroups.length === 0 ? (
-        <div className="rounded-2xl border border-[#1d2c42] bg-[#0f1a2b] p-10 text-center">
+        <div className="rounded-[18px] border border-white/[0.06] bg-[#0f1a2b] shadow-[0_18px_40px_rgba(0,0,0,0.32)] p-10 text-center">
           {q ? (
             <p className="text-sm text-white/60">Nothing matches <span className="font-semibold text-white">&ldquo;{q}&rdquo;</span></p>
           ) : (
@@ -300,16 +324,11 @@ export default async function GroupsPage({
           <a href="/dashboard/groups" className="mt-2 inline-block text-xs font-semibold text-[#4ecde6] hover:underline">{q ? 'Clear search' : 'Show all classes'}</a>
         </div>
       ) : (
-        <div className="space-y-8">
-          {Array.from(groupsByDay.entries()).map(([day, dayGroups]) => (
-            <div key={day}>
-              <div className="flex items-center gap-3 mb-4">
-                <h2 className="text-lg font-bold text-white">{day}</h2>
-                <div className="h-px flex-1 bg-white/[0.07]" />
-                <span className="text-xs text-white/60 font-medium">{dayGroups.length} class{dayGroups.length !== 1 ? 'es' : ''}</span>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {dayGroups.map((g) => {
+        <section aria-label="This week's classes" className="rounded-[18px] border border-white/[0.06] bg-[#0f1a2b] px-4 pb-2 pt-1 shadow-[0_18px_40px_rgba(0,0,0,0.32)] sm:px-6">
+          <div className="hidden grid-cols-[84px_minmax(0,1fr)_150px_110px_170px_auto] gap-x-5 py-3 text-xs font-semibold uppercase tracking-[0.07em] text-[#7d8ba3] lg:grid">
+            <span>When</span><span>Class</span><span>Coach</span><span>Price</span><span>Places</span><span />
+          </div>
+          {sortedGroups.map((g) => {
                   const enrolled = countByGroup.get(g.id) || 0
                   const capacity = (g.max_capacity as number) ?? 20
                   const coach = g.coach as unknown as { full_name: string } | null
@@ -353,13 +372,11 @@ export default async function GroupsPage({
                       orgId={orgId}
                       orgSlug={orgSlug}
                       terms={termsForDropdown || []}
+                      variant="row"
                     />
                   )
                 })}
-              </div>
-            </div>
-          ))}
-        </div>
+        </section>
       )}
     </div>
     </div>
