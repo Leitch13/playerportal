@@ -127,6 +127,8 @@ const FEATURES = [
   ['Trials: the pre-fill gives nothing once a family has joined', `${A}/api/trials/join-details/route.ts`, ['t.converted', 'splitChildName(']],
   ['Trials: the day-1 follow-up email uses the joining link', `${A}/api/cron/trial-followup/route.ts`, ['trialJoinPath(org.slug, trial.id)']],
   ['Trials: the day-3 offer email uses the joining link', `${A}/api/cron/trial-conversion/route.ts`, ['trialJoinPath(org.slug, trial.id)']],
+  ['Trials: the day-1 follow-up never goes to a family who has already joined', `${A}/api/cron/trial-followup/route.ts`, ["import { trialFamilyHasJoined } from '@/lib/trial-joined'", 'await trialFamilyHasJoined(supabase, trial)', ".not('converted', 'is', true)"]],
+  ['Trials: the day-3 offer never goes to a family who has already joined', `${A}/api/cron/trial-conversion/route.ts`, ["import { trialFamilyHasJoined } from '@/lib/trial-joined'", 'await trialFamilyHasJoined(supabase, trial)', ".not('converted', 'is', true)"]],
   ['Classes: filter by day, age group, venue and coach', `${D}/groups/page.tsx`, ['<ClassFilters', 'matchesClassFilters(', 'classFilterOptions(']],
   ['Classes: the filter row', `${D}/groups/ClassFilters.tsx`, ['class-filter-${key}', 'class-filters-clear', 'Any age group']],
   ['Terms: calm page', `${D}/terms/TermManager.tsx`, ['terms-headline', 'term-card']],

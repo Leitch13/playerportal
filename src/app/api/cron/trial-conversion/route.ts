@@ -1,3 +1,4 @@
+import { trialFamilyHasJoined } from '@/lib/trial-joined'
 import { trialJoinPath } from '@/lib/trial-join'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
@@ -44,10 +45,11 @@ export async function GET(request: NextRequest) {
   const { data: trials, error: trialsError } = await supabase
     .from('trial_bookings')
     .select(
-      'id, parent_name, parent_email, child_name, organisation_id, training_group:training_groups(name), organisation:organisations(name, slug)'
+      'id, parent_name, parent_email, child_name, organisation_id, converted, training_group:training_groups(name), organisation:organisations(name, slug)'
     )
     .eq('status', 'attended')
     .eq('conversion_offer_sent', false)
+    .not('converted', 'is', true)
     .gte('updated_at', lookbackStart)
     .lte('updated_at', upperBound)
 
@@ -60,12 +62,20 @@ export async function GET(request: NextRequest) {
   // One offer per parent even when a child has duplicate attended rows
   // (real case in prod: the same trial recorded twice).
   const seenEmails = new Set<string>()
+  let skippedJoined = 0
 
   for (const trial of trials || []) {
     if (!trial.parent_email) continue
     const emailKey = trial.parent_email.toLowerCase()
     if (seenEmails.has(emailKey)) continue
     seenEmails.add(emailKey)
+
+    // Never ask a family to join when they already have (29 Nov 2026 incident).
+    if (await trialFamilyHasJoined(supabase, trial)) {
+      await supabase.from('trial_bookings').update({ conversion_offer_sent: true }).eq('id', trial.id)
+      skippedJoined++
+      continue
+    }
 
     const group = trial.training_group as unknown as { name: string } | null
     const org = trial.organisation as unknown as { name: string; slug: string | null } | null
@@ -106,5 +116,6 @@ export async function GET(request: NextRequest) {
     sent,
     errors,
     trialsChecked: (trials || []).length,
+    skippedJoined,
   })
 }

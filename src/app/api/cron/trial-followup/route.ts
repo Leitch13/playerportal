@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js'
 import { sendEmail } from '@/lib/email'
 import { trialFollowUpEmail } from '@/lib/email-templates'
 import { trialJoinPath } from '@/lib/trial-join'
+import { trialFamilyHasJoined } from '@/lib/trial-joined'
 
 export const maxDuration = 300
 export const dynamic = 'force-dynamic'
@@ -47,9 +48,10 @@ export async function GET(request: NextRequest) {
 
   const { data: trials, error: trialsError } = await supabase
     .from('trial_bookings')
-    .select('id, parent_name, parent_email, child_name, followup_sent, training_group:training_groups(name), organisation:organisations(name, slug)')
+    .select('id, parent_name, parent_email, child_name, followup_sent, organisation_id, converted, training_group:training_groups(name), organisation:organisations(name, slug)')
     .eq('status', 'attended')
     .eq('followup_sent', false)
+    .not('converted', 'is', true)
     .gte('updated_at', lookbackStart)
 
   if (trialsError) {
@@ -59,9 +61,17 @@ export async function GET(request: NextRequest) {
   let sent = 0
   let failed = 0
   let flagged = 0
+  let skippedJoined = 0
 
   for (const trial of trials || []) {
     if (!trial.parent_email) continue
+
+    // Never ask a family to join when they already have (29 Nov 2026 incident).
+    if (await trialFamilyHasJoined(supabase, trial)) {
+      await supabase.from('trial_bookings').update({ followup_sent: true }).eq('id', trial.id)
+      skippedJoined++
+      continue
+    }
 
     const group = trial.training_group as unknown as { name: string } | null
     // P1.4 — booking page is routed by slug, not UUID.  Before this fix
@@ -105,6 +115,7 @@ export async function GET(request: NextRequest) {
     sent,
     failed,
     flagged,
+    skippedJoined,
     trialsChecked: (trials || []).length,
   })
 }
