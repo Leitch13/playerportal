@@ -258,3 +258,7 @@ Not backfilled. This file starts as the source of truth on 2026-07-03. Prior pro
 ## 2026-12-04 · c6e1fa0 · dpl_EhKH78XFigzwd17aVg8J3xgtYEim
 Premium look for the academy dashboard (John's same-day go, was planned for Tue 8 Dec): dashboard home, Classes, Players, Payments, Camps, Trials, Attendance (376b3a5, a90edd7, c6e1fa0). Look only: no billing, auth, webhook or migration code. Manrope display font. Checked live on Granite at 1440px: all 7 pages 200, no console errors.
 Rollback: `git revert c6e1fa0 a90edd7 376b3a5` and push to main.
+
+## 2026-12-04 · d621163 · dpl_ETknKbT2YiemEXBSyJkLRiNyne6R
+Classes page fixes (John: "this class page aint great", same-day go): heading row and class rows share one column template (headings were shifted one column), Price column shows the lowest on-sale plan a parent is offered (was '—'), unfinished classes show "Needs …" + one Finish set-up / Add a price button, 'No day set' instead of 'NO', larger places count/bar, dashboard max width 1400→1920px. Look only. Checked live on JSL: 11 rows, 7 Finish set-up, editor opens, no page errors.
+Rollback: `git revert d621163` and push to main.
