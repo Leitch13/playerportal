@@ -18,6 +18,8 @@ import CampBookingForm from './CampBookingForm'
 import CampFlexibleDayPicker from './CampFlexibleDayPicker'
 import { BOOKING_MODE_FLEXIBLE_DAYS, FLEXIBLE_CAMPS_ENABLED, sellsSingleDays, wholeCampSeatsLeft, formatCampDays } from '@/lib/flexible-camps'
 import { loadCampSeats } from '@/lib/camp-seats'
+import { campExtrasOffered } from '@/lib/camp-extras'
+import { campDayCount as getCampDayCount } from '@/lib/camps-edit'
 
 type ScheduleDay = {
   day: string
@@ -27,6 +29,11 @@ type ScheduleDay = {
 
 type Camp = {
   id: string
+  // Camp extras (migration 130); absent before it is applied.
+  early_dropoff_time?: string | null
+  early_dropoff_price?: number | string | null
+  late_pickup_time?: string | null
+  late_pickup_price?: number | string | null
   organisation_id: string
   name: string
   description: string | null
@@ -192,6 +199,25 @@ export default async function CampDetailPage({
   const days = onDates.length ? onDates.length : getDurationDays(c.start_date, c.end_date)
   const datesLabel = onDates.length ? formatCampDays(onDates) : formatDateRange(c.start_date, c.end_date)
   const schedule: ScheduleDay[] = Array.isArray(c.schedule) ? c.schedule : []
+
+  // Camp extras (src/lib/camp-extras.ts): early drop-off / stay later, price per day.
+  // A full-camp place pays for the camp's days that are on (same count as the checkout route).
+  const campExtras = {
+    early_dropoff_time: c.early_dropoff_time ?? null,
+    early_dropoff_price: c.early_dropoff_price ?? null,
+    late_pickup_time: c.late_pickup_time ?? null,
+    late_pickup_price: c.late_pickup_price ?? null,
+  }
+  let extrasDayCount = getCampDayCount(c.start_date, c.end_date)
+  {
+    const offered = campExtrasOffered(campExtras)
+    if (offered.early || offered.late) {
+      const onDayRows = campDays.length
+        ? campDays.filter((d) => d.is_available).length
+        : ((await publicSupabase.from('camp_days').select('id', { count: 'exact', head: true }).eq('camp_id', c.id).eq('is_available', true)).count ?? 0)
+      if (onDayRows > 0) extrasDayCount = onDayRows
+    }
+  }
 
   // Get booking count for spots left. Service role on purpose: camp_bookings
   // is locked to staff and the booking parent (077b), so a logged-out parent
@@ -446,6 +472,7 @@ export default async function CampDetailPage({
                   siblingDiscountPercent={c.sibling_discount_percent ?? null}
                   bookingId={bookedParam ? bookingIdParam : null}
                   cancelled={cancelledParam}
+                  extras={campExtras}
                 />
               ) : (
                 <>
@@ -469,6 +496,7 @@ export default async function CampDetailPage({
                       collect_medical_info: c.collect_medical_info ?? false,
                       require_consent: c.require_consent ?? false,
                       max_capacity: c.max_capacity,
+                      ...campExtras,
                     }}
                     slug={slug}
                     spotsLeft={spotsLeft}
@@ -477,6 +505,7 @@ export default async function CampDetailPage({
                     loggedInParent={loggedInParent}
                     existingChildren={existingChildren}
                     signInUrl={signInUrl}
+                    extrasDayCount={extrasDayCount}
                   />
               {sellsDaysToo && (
                 <div className="mt-6 rounded-xl border border-white/10 bg-white/[0.03] p-4">
@@ -502,6 +531,7 @@ export default async function CampDetailPage({
                       siblingDiscountPercent={c.sibling_discount_percent ?? null}
                       bookingId={bookedParam ? bookingIdParam : null}
                       cancelled={cancelledParam}
+                      extras={campExtras}
                     />
                   </div>
                 </div>

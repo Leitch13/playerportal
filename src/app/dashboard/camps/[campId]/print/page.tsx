@@ -18,6 +18,7 @@
  */
 import { hasMedicalNote } from '@/lib/camp-booking-details'
 import { outstanding } from '@/lib/camp-payment-display'
+import { formatExtraTime } from '@/lib/camp-extras'
 import { redirect } from 'next/navigation'
 import { sellsSingleDays } from '@/lib/flexible-camps'
 import { createClient } from '@/lib/supabase/server'
@@ -60,7 +61,7 @@ export default async function CampPrintRegisterPage({
   // read of camps.* stays functionally identical (extra column ignored).
   const { data: camp } = await supabase
     .from('camps')
-    .select('id, organisation_id, name, start_date, end_date, location, booking_mode, flex_price_per_day')
+    .select('*')
     .eq('id', campId)
     .maybeSingle()
   if (!camp || camp.organisation_id !== orgId) redirect('/dashboard/camps')
@@ -74,6 +75,9 @@ export default async function CampPrintRegisterPage({
     .maybeSingle()
   const academyName = (orgRow as { name?: string | null } | null)?.name || ''
 
+  // Camp extras times for the tags ("Early 8am", "Late 5pm").
+  const extraEarly = formatExtraTime((camp as { early_dropoff_time?: string | null }).early_dropoff_time) || ''
+  const extraLate = formatExtraTime((camp as { late_pickup_time?: string | null }).late_pickup_time) || ''
   type Row = {
     id: string
     child_name: string | null
@@ -84,12 +88,22 @@ export default async function CampPrintRegisterPage({
     photo_consent: boolean | null
     payment_status: string
     amount_paid?: number | null
+    early_dropoff?: boolean | null
+    late_pickup?: boolean | null
   }
   // Photo & video consent (migration 111) is selected first; if the column
   // is not there yet (42703) fall back to the pre-111 select so the print
   // register never 500s.
   let bookingsRaw: unknown[] | null = null
-  const withPhoto = await supabase
+  // Early drop-off / stay later (migration 130) first; without it, exactly the select below.
+  let withPhoto: { data: unknown[] | null; error: unknown } = await supabase
+    .from('camp_bookings')
+    .select('id, child_name, child_age, parent_name, parent_phone, medical_info, photo_consent, payment_status, booking_mode, amount_paid, early_dropoff, late_pickup')
+    .eq('camp_id', campId)
+    .eq('organisation_id', orgId)
+    .in('payment_status', ['paid', 'pending'])
+    .order('child_name', { ascending: true })
+  if (withPhoto.error && (withPhoto.error as { code?: string }).code === '42703') withPhoto = await supabase
     .from('camp_bookings')
     .select('id, child_name, child_age, parent_name, parent_phone, medical_info, photo_consent, payment_status, booking_mode, amount_paid')
     .eq('camp_id', campId)
@@ -185,6 +199,7 @@ export default async function CampPrintRegisterPage({
         .print-register td { padding: 8px; border: 1px solid #ccc; vertical-align: top; }
         .print-register td.signature { width: 22%; }
         .print-register td.medical { color: #b00020; font-weight: 600; }
+        .print-register .extra-tag { display: inline-block; margin: 2px 0 0 4px; border: 1.5px solid #333; border-radius: 3px; padding: 0 4px; font-weight: 700; font-size: 10px; }
         .print-register .not-paid { display: inline-block; margin-top: 2px; border: 1.5px solid #b00020; border-radius: 3px; padding: 0 4px; color: #b00020; font-weight: 800; font-size: 10px; }
         .print-register .medical-empty { color: #999; font-weight: 400; }
         .print-register td.no-photos { color: #b00020; font-weight: 800; letter-spacing: 0.04em; }
@@ -242,7 +257,7 @@ export default async function CampPrintRegisterPage({
                         return (
                           <tr key={r.id}>
                             <td>{i + 1}</td>
-                            <td>{r.child_name || '—'}{outstanding(r.payment_status, r.amount_paid) && <span className="not-paid" data-testid="print-outstanding">{outstanding(r.payment_status, r.amount_paid)}</span>}</td>
+                            <td>{r.child_name || '—'}{outstanding(r.payment_status, r.amount_paid) && <span className="not-paid" data-testid="print-outstanding">{outstanding(r.payment_status, r.amount_paid)}</span>}{(r.early_dropoff || r.late_pickup) && <span className="extra-tag" data-testid="print-extras">{[r.early_dropoff ? `Early${extraEarly ? ' ' + extraEarly : ''}` : '', r.late_pickup ? `Late${extraLate ? ' ' + extraLate : ''}` : ''].filter(Boolean).join(' · ')}</span>}</td>
                             <td>{r.child_age != null ? r.child_age : '—'}</td>
                             <td>{r.parent_name || '—'}</td>
                             <td>{r.parent_phone || '—'}</td>
@@ -284,7 +299,7 @@ export default async function CampPrintRegisterPage({
                 return (
                   <tr key={r.id}>
                     <td>{i + 1}</td>
-                    <td>{r.child_name || '—'}{outstanding(r.payment_status, r.amount_paid) && <span className="not-paid" data-testid="print-outstanding">{outstanding(r.payment_status, r.amount_paid)}</span>}</td>
+                    <td>{r.child_name || '—'}{outstanding(r.payment_status, r.amount_paid) && <span className="not-paid" data-testid="print-outstanding">{outstanding(r.payment_status, r.amount_paid)}</span>}{(r.early_dropoff || r.late_pickup) && <span className="extra-tag" data-testid="print-extras">{[r.early_dropoff ? `Early${extraEarly ? ' ' + extraEarly : ''}` : '', r.late_pickup ? `Late${extraLate ? ' ' + extraLate : ''}` : ''].filter(Boolean).join(' · ')}</span>}</td>
                     <td>{r.child_age != null ? r.child_age : '—'}</td>
                     <td>{r.parent_name || '—'}</td>
                     <td>{r.parent_phone || '—'}</td>

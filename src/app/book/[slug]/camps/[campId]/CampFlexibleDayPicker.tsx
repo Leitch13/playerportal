@@ -33,6 +33,8 @@ import { useMemo, useState } from 'react'
 import { applyPromoPence, type PromoRow } from '@/lib/promo'
 import { postJson } from '@/lib/post-json'
 import { wholeCampDiscount } from '@/lib/flexible-camps'
+import CampExtrasPicker, { extrasTotal, type ExtrasChoice } from './CampExtrasPicker'
+import type { CampExtrasFields } from '@/lib/camp-extras'
 
 type CampDay = {
   id: string
@@ -61,6 +63,8 @@ type Props = {
   wholeCampPrice?: number | null
   /** Days that are on but already full (shown as full, not hidden). */
   fullDayIds?: string[]
+  /** Early drop-off / stay later the camp offers (price per day picked). */
+  extras?: CampExtrasFields
   // Return-URL state passed by the parent page.tsx after Stripe redirect.
   bookingId?: string | null   // present when ?booked=1&booking=<id>
   cancelled?: boolean         // present when ?cancelled=1
@@ -93,6 +97,7 @@ export default function CampFlexibleDayPicker({
   siblingDiscountPercent,
   wholeCampPrice = null,
   fullDayIds = [],
+  extras: campExtras = {},
   bookingId,
   cancelled,
 }: Props) {
@@ -120,6 +125,7 @@ export default function CampFlexibleDayPicker({
   // 'yes' / 'no' are sent as a boolean. Never defaulted.
   const [photoConsent, setPhotoConsent] = useState<'' | 'yes' | 'no'>('')
   const [siblingDiscount, setSiblingDiscount] = useState(false)
+  const [extrasChoice, setExtrasChoice] = useState<ExtrasChoice>({ early: false, late: false })
   const [promoInput, setPromoInput] = useState('')
   const [promoApplied, setPromoApplied] = useState<{ code: string; discount_type: 'percentage' | 'fixed'; discount_value: number } | null>(null)
   const [promoMsg, setPromoMsg] = useState('')
@@ -192,6 +198,8 @@ export default function CampFlexibleDayPicker({
         discount_value: promoApplied.discount_value,
       } as PromoRow) / 100
     : displayTotal
+  // Early drop-off / stay later: full price x days picked, on top (server works it out again).
+  const payTotal = Math.round((finalTotal + extrasTotal(campExtras, extrasChoice, selectedCount)) * 100) / 100
 
   const applyPromo = async () => {
     const code = promoInput.trim()
@@ -287,6 +295,8 @@ export default function CampFlexibleDayPicker({
         promoCode: promoApplied?.code,
         slug,
         selectedCampDayIds: Array.from(selected),
+        earlyDropoff: extrasChoice.early,
+        latePickup: extrasChoice.late,
       })
       const data = res.data
 
@@ -461,7 +471,7 @@ export default function CampFlexibleDayPicker({
           <div className="text-[10px] uppercase tracking-wider text-white/40">Total</div>
           {weekCap > 0 && <div className="text-[11px] text-emerald-300">Every day picked, so the all-days price applies: you save {formatGBP(weekCap)}</div>}
           <div className="text-lg font-bold text-white">
-            {formatGBP(finalTotal)}
+            {formatGBP(payTotal)}
           </div>
         </div>
       </div>
@@ -626,6 +636,9 @@ export default function CampFlexibleDayPicker({
         )}
       </div>
 
+      {/* Early drop-off / stay later (only when the academy offers them) */}
+      <CampExtrasPicker camp={campExtras} dayCount={selectedCount} value={extrasChoice} onChange={setExtrasChoice} primaryColor={primaryColor} />
+
       {/* Promo code */}
       <div>
         {!promoApplied ? (
@@ -670,7 +683,7 @@ export default function CampFlexibleDayPicker({
           color: canContinue ? '#0a0a0a' : undefined,
         }}
       >
-        {loading ? 'Redirecting to payment…' : finalTotal > 0 ? `Continue to Payment · ${formatGBP(finalTotal)}` : 'Continue'}
+        {loading ? 'Redirecting to payment…' : payTotal > 0 ? `Continue to Payment · ${formatGBP(payTotal)}` : 'Continue'}
       </button>
 
       <p className="text-[10px] text-white/30 text-center leading-relaxed">

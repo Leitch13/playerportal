@@ -23,6 +23,7 @@ import { hasMedicalNote } from '@/lib/camp-booking-details'
 import { backupContactPath } from '@/lib/camp-backup-contact'
 import { isDateDay } from '@/lib/camp-checkin'
 import { outstanding, paidAmount } from '@/lib/camp-payment-display'
+import { formatExtraTime } from '@/lib/camp-extras'
 import { sortRoster, agesPresent, onlyAge, type RosterSort } from '@/lib/roster-sort'
 import SortBar from '@/components/SortBar'
 import { useState, useMemo } from 'react'
@@ -53,6 +54,9 @@ export interface CampRosterBooking {
   // for flexible bookings ("Mon 8 Jul", ...). Null/undefined for
   // whole-camp bookings. Server-side ordered by camp_days sort order.
   selected_day_labels?: string[] | null
+  // Camp extras (4 Dec 2026): paid for early drop-off / stay later.
+  early_dropoff?: boolean
+  late_pickup?: boolean
 }
 
 // Flexible Camps (Phase 3E). Per-day roster grouping — one entry per
@@ -90,6 +94,8 @@ export default function RosterClient({
   // existing call sites remain byte-identical.
   isFlexibleCamp = false,
   perDayGroups = [],
+  earlyDropoffTime = null,
+  latePickupTime = null,
 }: {
   campId: string
   campName: string
@@ -103,8 +109,16 @@ export default function RosterClient({
   missingDetailsCount?: number
   isFlexibleCamp?: boolean
   perDayGroups?: CampPerDayGroup[]
+  /** Camp extras: the times, so the register can say "Early 8am" / "Late 5pm". */
+  earlyDropoffTime?: string | null
+  latePickupTime?: string | null
 }) {
   const [search, setSearch] = useState('')
+  // Camp extras: show only the children coming early / staying late (the 8am coach's list).
+  const [extraOnly, setExtraOnly] = useState<'all' | 'early' | 'late'>('all')
+  const liveBookings = bookings.filter((b) => b.payment_status === 'pending' || b.payment_status === 'paid')
+  const earlyCount = liveBookings.filter((b) => b.early_dropoff).length
+  const lateCount = liveBookings.filter((b) => b.late_pickup).length
   // Order and age filter for the bookings table. 'booked' is the order they came in.
   const [sort, setSort] = useState<RosterSort>('booked')
   const [ageOnly, setAgeOnly] = useState<number | 'all'>('all')
@@ -179,8 +193,9 @@ export default function RosterClient({
       ].join(' ').toLowerCase()
       return hay.includes(q)
     })
-    return sortRoster(onlyAge(found, ageOnly, (b) => b.child_age), sort, (b) => b.child_name, (b) => b.child_age)
-  }, [search, bookings, sort, ageOnly])
+    const byExtra = extraOnly === 'early' ? found.filter((b) => b.early_dropoff) : extraOnly === 'late' ? found.filter((b) => b.late_pickup) : found
+    return sortRoster(onlyAge(byExtra, ageOnly, (b) => b.child_age), sort, (b) => b.child_name, (b) => b.child_age)
+  }, [search, bookings, sort, ageOnly, extraOnly])
   const tableAges = useMemo(() => agesPresent(bookings, (b) => b.child_age), [bookings])
 
   // ─── Send-to-all deep-link ───
@@ -213,9 +228,11 @@ export default function RosterClient({
   // the current camp is flexible. Whole-camp exports are byte-identical
   // to today's CSV format.
   function downloadCsv() {
-    const headers = isFlexibleCamp
+    const withExtras = earlyCount + lateCount > 0
+    const headers0 = isFlexibleCamp
       ? ['Child', 'Age', 'Parent', 'Email', 'Phone', 'Backup contact', 'Backup phone', 'Medical info', 'Photo consent', 'Booked at', 'Booked days', 'Amount paid (£)', 'Payment status', 'Source']
       : ['Child', 'Age', 'Parent', 'Email', 'Phone', 'Backup contact', 'Backup phone', 'Medical info', 'Photo consent', 'Booked at', 'Amount paid (£)', 'Payment status', 'Source']
+    const headers = withExtras ? [...headers0, 'Early drop-off', 'Stay later'] : headers0
     const rows = filtered.map((b) => {
       const base = [
         b.child_name || '',
@@ -238,7 +255,8 @@ export default function RosterClient({
         b.payment_status === 'pending' ? `not paid (${outstanding(b.payment_status, b.amount_paid)})` : b.payment_status,
         b.booking_source === 'admin_created' ? 'Added by admin' : 'Online booking',
       ]
-      return [...base, ...daysCol, ...tail]
+      const extrasCols = withExtras ? [b.early_dropoff ? 'Yes' : '', b.late_pickup ? 'Yes' : ''] : []
+      return [...base, ...daysCol, ...tail, ...extrasCols]
     })
     const escape = (v: string) => `"${v.replace(/"/g, '""').replace(/\r?\n/g, ' ')}"`
     const csv = [headers, ...rows].map((r) => r.map(escape).join(',')).join('\r\n')
@@ -427,6 +445,26 @@ export default function RosterClient({
         </div>
       </div>
 
+      {/* ─── Early drop-off / stay later lists ─── */}
+      {earlyCount + lateCount > 0 && (
+        <div className="flex flex-wrap items-center gap-2" data-testid="camp-extras-filter">
+          <span className="text-xs text-white/50">Show:</span>
+          {([['all', `Everyone (${bookings.length})`], ['early', `Early drop-off${earlyDropoffTime ? ` ${formatExtraTime(earlyDropoffTime)}` : ''} (${earlyCount})`], ['late', `Stay later${latePickupTime ? ` ${formatExtraTime(latePickupTime)}` : ''} (${lateCount})`]] as const)
+            .filter(([k]) => k === 'all' || (k === 'early' ? earlyCount > 0 : lateCount > 0))
+            .map(([k, label]) => (
+              <button
+                key={k}
+                type="button"
+                onClick={() => setExtraOnly(k)}
+                aria-pressed={extraOnly === k}
+                className={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${extraOnly === k ? 'border-[#4ecde6] bg-[#4ecde6]/15 text-white' : 'border-white/15 text-white/60 hover:text-white'}`}
+              >
+                {label}
+              </button>
+            ))}
+        </div>
+      )}
+
       {/* ─── TABLE ─── */}
       <div className="rounded-xl border border-white/[0.08] bg-[#0f1a2b] overflow-hidden" data-testid="camp-roster">
         <div className="px-6 py-4 border-b border-white/[0.08] flex items-center justify-between">
@@ -495,6 +533,7 @@ export default function RosterClient({
                         {/* Unpaid: red box with what's outstanding — src/lib/camp-payment-display.ts */}
                         {b.child_age == null && <span data-testid="camp-roster-age-missing" className="ml-2 inline-block rounded-md border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[11px] font-semibold text-amber-300 whitespace-nowrap">Age missing</span>}
                         {outstanding(b.payment_status, b.amount_paid) && <span data-testid="camp-roster-outstanding" className="ml-2 inline-block rounded-md border border-red-500/50 bg-red-500/15 px-2 py-0.5 text-[11px] font-bold text-red-300 whitespace-nowrap">{outstanding(b.payment_status, b.amount_paid)}</span>}
+                        <ExtrasTags b={b} earlyTime={earlyDropoffTime} lateTime={latePickupTime} />
                       </td>
                       <td className="px-3 py-3 text-white/70 text-xs">{b.child_age != null ? `${b.child_age}` : '—'}</td>
                       <td className="px-6 py-3 text-white/70">{b.parent_name || '—'}</td>
@@ -1034,6 +1073,7 @@ function PerDayRegister({ groups, bookings, campId, flexible, academySlug }: { g
                       <span className="min-w-0">
                         <span className={`block truncate text-sm ${isIn ? 'text-white' : 'text-white/85'}`}>{c.name}</span>
                         {hasMedicalNote(b?.medical_info) && <span className="block truncate text-[11px] text-amber-300/90">Medical note</span>}
+                        {b && (b.early_dropoff || b.late_pickup) && <span className="block truncate text-[11px] text-sky-300/90" data-testid="camp-perday-extras">{[b.early_dropoff ? 'Early drop-off' : '', b.late_pickup ? 'Stay later' : ''].filter(Boolean).join(' · ')}</span>}
                         {b && outstanding(b.payment_status, b.amount_paid) && <span className="mt-0.5 inline-block rounded-md border border-red-500/50 bg-red-500/15 px-1.5 py-0.5 text-[11px] font-bold text-red-300" data-testid="camp-perday-outstanding">{outstanding(b.payment_status, b.amount_paid)}</span>}
                       </span>
                       <span className="flex shrink-0 items-center gap-2">
@@ -1066,5 +1106,16 @@ function PerDayRegister({ groups, bookings, campId, flexible, academySlug }: { g
         )}
       </div>
     </div>
+  )
+}
+
+// Camp extras (4 Dec 2026): small tags beside the child's name.
+function ExtrasTags({ b, earlyTime, lateTime }: { b: CampRosterBooking; earlyTime: string | null; lateTime: string | null }) {
+  if (!b.early_dropoff && !b.late_pickup) return null
+  return (
+    <>
+      {b.early_dropoff && <span data-testid="camp-roster-early" className="ml-2 inline-block rounded-md border border-amber-400/40 bg-amber-400/10 px-2 py-0.5 text-[11px] font-semibold text-amber-200 whitespace-nowrap">Early{earlyTime ? ` ${formatExtraTime(earlyTime)}` : ''}</span>}
+      {b.late_pickup && <span data-testid="camp-roster-late" className="ml-2 inline-block rounded-md border border-violet-400/40 bg-violet-400/10 px-2 py-0.5 text-[11px] font-semibold text-violet-200 whitespace-nowrap">Late{lateTime ? ` ${formatExtraTime(lateTime)}` : ''}</span>}
+    </>
   )
 }

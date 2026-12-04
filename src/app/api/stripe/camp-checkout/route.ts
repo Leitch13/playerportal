@@ -10,6 +10,8 @@ import { sellsSingleDays, wholeCampSeatsLeft } from '@/lib/flexible-camps'
 import { loadCampSeats } from '@/lib/camp-seats'
 import { checkBookingDetails, cleanContactFields } from '@/lib/booking-guard'
 import { checkLeadEmail } from '@/lib/lead-email-checks'
+import { campExtrasCharge, campExtrasOffered, earlyDropoffLabel, latePickupLabel, bookingExtrasLine } from '@/lib/camp-extras'
+import { campDayCount } from '@/lib/camps-edit'
 
 // Parent-facing money route: give it real headroom instead of the platform
 // default. A timeout here surfaces to the parent as a mislabelled network
@@ -43,6 +45,8 @@ export async function POST(request: NextRequest) {
       siblingDiscount,
       promoCode,
       slug,
+      earlyDropoff,
+      latePickup,
     } = body
 
     // Derive age from DOB so existing age-based logic keeps working.
@@ -159,12 +163,12 @@ export async function POST(request: NextRequest) {
     // compare in code after trimming rather than with a DB equality filter.
     const { data: parentRows } = await supabase
       .from('camp_bookings')
-      .select('id, child_name, payment_status, stripe_session_id, created_at')
+      .select('id, child_name, payment_status, stripe_session_id, created_at, early_dropoff, late_pickup')
       .eq('camp_id', campId)
       .ilike('parent_email', parentEmailNorm)
       .in('payment_status', ['pending', 'paid'])
       .order('created_at', { ascending: false })
-    const rows = (parentRows || []) as { id: string; child_name: string | null; payment_status: string; stripe_session_id: string | null }[]
+    const rows = (parentRows || []) as { id: string; child_name: string | null; payment_status: string; stripe_session_id: string | null; early_dropoff?: boolean | null; late_pickup?: boolean | null }[]
     const prior = rows.find((r) => sameKid(r.child_name))
     if (prior?.payment_status === 'paid') {
       return NextResponse.json(
@@ -172,7 +176,19 @@ export async function POST(request: NextRequest) {
         { status: 409 },
       )
     }
-    if (prior?.payment_status === 'pending' && prior.stripe_session_id) {
+    // Same child, unpaid, but the parent has now changed early drop-off / stay later: the old
+    // Stripe page has the old total, so close it and drop that unpaid row (as the academy's Remove
+    // does), then book afresh below with the new total. Never two rows for one child.
+    const offeredForResume = campExtrasOffered(camp)
+    const wantEarly = earlyDropoff === true && !!offeredForResume.early
+    const wantLate = latePickup === true && !!offeredForResume.late
+    if (prior?.payment_status === 'pending' && (!!prior.early_dropoff !== wantEarly || !!prior.late_pickup !== wantLate)) {
+      // Row first, then the page: so the "walked away from paying" alert finds nothing to report.
+      await supabase.from('camp_bookings').delete().eq('id', prior.id).eq('payment_status', 'pending')
+      if (prior.stripe_session_id) {
+        try { await stripe.checkout.sessions.expire(prior.stripe_session_id) } catch { /* already closed */ }
+      }
+    } else if (prior?.payment_status === 'pending' && prior.stripe_session_id) {
       try {
         const existing = await stripe.checkout.sessions.retrieve(prior.stripe_session_id)
         if (existing.status === 'open' && existing.url) {
@@ -229,6 +245,18 @@ export async function POST(request: NextRequest) {
 
     price = Math.round(price * 100) / 100 // round to 2 decimal places
 
+    // Camp extras (src/lib/camp-extras.ts): early drop-off / stay later, price per day x the camp's days,
+    // full price (discounts above apply to the camp only). Days = the camp's days that are on, else every date.
+    let campDays = campDayCount(String(camp.start_date || ''), String(camp.end_date || camp.start_date || ''))
+    const offeredExtras = campExtrasOffered(camp)
+    if (offeredExtras.early || offeredExtras.late) {
+      const { count: onDays } = await supabase.from('camp_days').select('*', { count: 'exact', head: true }).eq('camp_id', campId).eq('is_available', true)
+      if (onDays && onDays > 0) campDays = onDays
+    }
+    const extras = campExtrasCharge(camp, { early: earlyDropoff, late: latePickup }, campDays)
+    const campPrice = price
+    price = Math.round((campPrice + extras.amount) * 100) / 100
+
     // Compute terms_version_hash so we have an audit trail of which version
     // of the academy's T&Cs the parent agreed to (consent_given tickbox).
     let termsVersionHash: string | null = null
@@ -260,6 +288,7 @@ export async function POST(request: NextRequest) {
         consent_given: consentGiven || false,
         amount_paid: price,
         payment_status: 'pending',
+        ...(extras.early || extras.late ? { early_dropoff: extras.early, late_pickup: extras.late, extras_amount: extras.amount } : {}),
         terms_accepted_at: consentGiven ? new Date().toISOString() : null,
         terms_version_hash: termsVersionHash,
       })
@@ -372,6 +401,7 @@ export async function POST(request: NextRequest) {
             academyContactPhone: academyPhone,
             whatsappUrl,
             bookingReference: booking.id,
+            extras: bookingExtrasLine(camp, { early_dropoff: extras.early, late_pickup: extras.late }),
           })
           await sendEmail({
             to: parentEmail,
@@ -402,6 +432,7 @@ export async function POST(request: NextRequest) {
             campDates: datesLabel,
             amountPaid: 'Free',
             dashboardUrl,
+            extras: bookingExtrasLine(camp, { early_dropoff: extras.early, late_pickup: extras.late }),
           })
           await sendEmail({
             to: recipient,
@@ -478,10 +509,19 @@ export async function POST(request: NextRequest) {
               name: camp.name,
               description: `${childName} - ${camp.name}`,
             },
-            unit_amount: amountPence,
+            unit_amount: Math.round(campPrice * 100),
           },
           quantity: 1,
         },
+        // Extras: one line each, price per day x days. Lines add up to amountPence exactly.
+        ...(extras.early && offeredExtras.early ? [{
+          price_data: { currency: 'gbp', product_data: { name: earlyDropoffLabel(offeredExtras.early.time), description: `${childName} - ${campDays} day${campDays === 1 ? '' : 's'}` }, unit_amount: Math.round(offeredExtras.early.price * 100) },
+          quantity: campDays,
+        }] : []),
+        ...(extras.late && offeredExtras.late ? [{
+          price_data: { currency: 'gbp', product_data: { name: latePickupLabel(offeredExtras.late.time), description: `${childName} - ${campDays} day${campDays === 1 ? '' : 's'}` }, unit_amount: Math.round(offeredExtras.late.price * 100) },
+          quantity: campDays,
+        }] : []),
       ],
       mode: 'payment',
       payment_intent_data: {

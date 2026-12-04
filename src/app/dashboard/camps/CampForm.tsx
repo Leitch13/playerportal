@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import FileUpload from '@/components/FileUpload'
+import CampExtrasFields, { campExtrasStateFrom, campExtrasError, campExtrasPayload, type CampExtrasState } from './CampExtrasFields'
 // Flexible Camps — Phase 1. When flexibleCampsEnabled is false, none of
 // the flexible-mode UI renders and every save takes the byte-identical
 // whole-camp path (no camp_days rows written, no new columns set on the
@@ -42,6 +43,10 @@ type CampData = {
   early_bird_deadline: string | null
   sibling_discount_enabled: boolean
   sibling_discount_percent: number | null
+  early_dropoff_time?: string | null
+  early_dropoff_price?: number | string | null
+  late_pickup_time?: string | null
+  late_pickup_price?: number | string | null
   collect_medical_info: boolean
   require_consent: boolean
 }
@@ -127,6 +132,7 @@ export default function CampForm({ orgId, orgSlug, trainingGroups, existingCamps
   const [siblingDiscountPercent, setSiblingDiscountPercent] = useState('10')
   const [collectMedicalInfo, setCollectMedicalInfo] = useState(false)
   const [requireConsent, setRequireConsent] = useState(false)
+  const [extras, setExtras] = useState<CampExtrasState>(() => campExtrasStateFrom(null))
 
   // Flexible Camps (Phase 1). All state defaults leave the form in
   // whole-camp shape. Only consumed when flexibleCampsEnabled === true.
@@ -210,6 +216,7 @@ export default function CampForm({ orgId, orgSlug, trainingGroups, existingCamps
     setSiblingDiscountPercent(camp.sibling_discount_percent != null ? String(camp.sibling_discount_percent) : '10')
     setCollectMedicalInfo(camp.collect_medical_info || false)
     setRequireConsent(camp.require_consent || false)
+    setExtras(campExtrasStateFrom(camp))
     if (Array.isArray(camp.schedule) && camp.schedule.length > 0) {
       setSchedule(camp.schedule)
     }
@@ -229,6 +236,10 @@ export default function CampForm({ orgId, orgSlug, trainingGroups, existingCamps
     if (useFlexibleMode && !flexPricePerDay) {
       alert('Please enter a price per day for the flexible camp.')
       return
+    }
+    {
+      const extrasErr = campExtrasError(extras)
+      if (extrasErr) { alert(extrasErr); return }
     }
     // Publish-lock guard: flexible camps cannot be published unless the
     // academy's org id is in FLEXIBLE_CAMPS_PUBLISH_ALLOWLIST. Belt-and-
@@ -266,6 +277,8 @@ export default function CampForm({ orgId, orgSlug, trainingGroups, existingCamps
         early_bird_deadline: earlyBirdDeadline || null,
         sibling_discount_enabled: siblingDiscountEnabled,
         sibling_discount_percent: siblingDiscountEnabled ? parseInt(siblingDiscountPercent) : null,
+        // Early drop-off / stay later: only written when switched on, so a camp without them saves exactly as before.
+        ...(extras.earlyOn || extras.lateOn ? campExtrasPayload(extras) : {}),
         collect_medical_info: collectMedicalInfo,
         require_consent: requireConsent,
       }
@@ -683,6 +696,8 @@ export default function CampForm({ orgId, orgSlug, trainingGroups, existingCamps
                   </div>
                 )}
               </div>
+
+              <CampExtrasFields value={extras} onChange={setExtras} campStartTime={dailyStartTime} campEndTime={dailyEndTime} />
             </div>
 
             {/* Data Collection */}

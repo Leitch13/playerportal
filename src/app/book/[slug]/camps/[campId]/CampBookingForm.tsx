@@ -3,6 +3,7 @@
 import { campDetailsProblem, NOTHING_TO_REPORT } from '@/lib/camp-booking-details'
 import { backupContactProblem } from '@/lib/camp-backup-contact'
 import CampWaitlistForm from './CampWaitlistForm'
+import CampExtrasPicker, { extrasTotal, type ExtrasChoice } from './CampExtrasPicker'
 import { useState } from 'react'
 import { applyPromoPence, type PromoRow } from '@/lib/promo'
 import { postJson } from '@/lib/post-json'
@@ -25,6 +26,10 @@ type Camp = {
   collect_medical_info: boolean
   require_consent: boolean
   max_capacity: number | null
+  early_dropoff_time?: string | null
+  early_dropoff_price?: number | string | null
+  late_pickup_time?: string | null
+  late_pickup_price?: number | string | null
 }
 
 type Props = {
@@ -36,6 +41,8 @@ type Props = {
   loggedInParent?: { name: string; email: string } | null
   existingChildren?: { id: string; firstName: string; lastName: string; dob: string | null }[]
   signInUrl?: string
+  /** Days the extras are charged for (the camp's days that are on). */
+  extrasDayCount?: number
 }
 
 function getCalendarLinks(camp: Camp) {
@@ -66,7 +73,7 @@ function getCalendarLinks(camp: Camp) {
   return { googleUrl, icsUrl }
 }
 
-export default function CampBookingForm({ camp, slug, spotsLeft, primaryColor, bookingId, loggedInParent, existingChildren = [], signInUrl }: Props) {
+export default function CampBookingForm({ camp, slug, spotsLeft, primaryColor, bookingId, loggedInParent, existingChildren = [], signInUrl, extrasDayCount = 0 }: Props) {
   const [parentName, setParentName] = useState(loggedInParent?.name || '')
   const [parentEmail, setParentEmail] = useState(loggedInParent?.email || '')
   const [parentPhone, setParentPhone] = useState('')
@@ -84,6 +91,7 @@ export default function CampBookingForm({ camp, slug, spotsLeft, primaryColor, b
   // 'yes' / 'no' are sent as a boolean. Never defaulted.
   const [photoConsent, setPhotoConsent] = useState<'' | 'yes' | 'no'>('')
   const [siblingDiscount, setSiblingDiscount] = useState(false)
+  const [extras, setExtras] = useState<ExtrasChoice>({ early: false, late: false })
   const [promoInput, setPromoInput] = useState('')
   const [promoApplied, setPromoApplied] = useState<{ code: string; discount_type: 'percentage' | 'fixed'; discount_value: number } | null>(null)
   const [promoMsg, setPromoMsg] = useState('')
@@ -122,6 +130,8 @@ export default function CampBookingForm({ camp, slug, spotsLeft, primaryColor, b
         discount_value: promoApplied.discount_value,
       } as PromoRow) / 100
     : currentPrice
+  // Early drop-off / stay later, full price on top (the checkout route works it out again).
+  const totalPrice = Math.round((finalPrice + extrasTotal(camp, extras, extrasDayCount)) * 100) / 100
 
   const isFull = spotsLeft !== null && spotsLeft <= 0
 
@@ -198,6 +208,8 @@ export default function CampBookingForm({ camp, slug, spotsLeft, primaryColor, b
         siblingDiscount,
         promoCode: promoApplied?.code,
         slug,
+        earlyDropoff: extras.early,
+        latePickup: extras.late,
       })
 
       if (!res.ok) {
@@ -462,6 +474,9 @@ export default function CampBookingForm({ camp, slug, spotsLeft, primaryColor, b
         </label>
       )}
 
+      {/* Early drop-off / stay later (only when the academy offers them) */}
+      <CampExtrasPicker camp={camp} dayCount={extrasDayCount} value={extras} onChange={setExtras} primaryColor={primaryColor} />
+
       {/* Promo code */}
       <div>
         {!promoApplied ? (
@@ -557,7 +572,7 @@ export default function CampBookingForm({ camp, slug, spotsLeft, primaryColor, b
         className="w-full py-4 rounded-xl text-base font-bold transition-all hover:scale-[1.02] disabled:opacity-50 disabled:hover:scale-100"
         style={{ backgroundColor: primaryColor, color: '#0a0a0a' }}
       >
-        {loading ? 'Processing...' : isFull ? 'Camp Full' : `Book Camp${finalPrice > 0 ? ` \u2014 \u00A3${finalPrice.toFixed(0)}` : ''}`}
+        {loading ? 'Processing...' : isFull ? 'Camp Full' : `Book Camp${totalPrice > 0 ? ` \u2014 \u00A3${(extras.early || extras.late) && totalPrice % 1 !== 0 ? totalPrice.toFixed(2) : totalPrice.toFixed(0)}` : ''}`}
       </button>
     </form>
   )

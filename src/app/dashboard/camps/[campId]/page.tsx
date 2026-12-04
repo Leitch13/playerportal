@@ -65,7 +65,7 @@ export default async function CampDetailPage({
   // via Phase 0 migration 095) so whole-camp reads remain unaffected.
   const { data: camp } = await supabase
     .from('camps')
-    .select('id, organisation_id, name, start_date, end_date, location, max_capacity, price, is_published, booking_mode, flex_price_per_day')
+    .select('*')
     .eq('id', campId)
     .maybeSingle()
   if (!camp || camp.organisation_id !== orgId) {
@@ -91,9 +91,18 @@ export default async function CampDetailPage({
     booking_source: string | null
     photo_consent: boolean | null
     created_at: string
+    early_dropoff?: boolean | null
+    late_pickup?: boolean | null
   }
   let bookingsRaw: unknown[] | null = null
-  const firstAttempt = await supabase
+  // Early drop-off / stay later (migration 130). Tried first; without it the register reads as before.
+  let firstAttempt: { data: unknown[] | null; error: unknown } = await supabase
+    .from('camp_bookings')
+    .select('id, child_name, child_age, parent_name, parent_email, parent_phone, medical_info, amount_paid, payment_status, booking_source, photo_consent, created_at, booking_mode, early_dropoff, late_pickup')
+    .eq('camp_id', campId)
+    .eq('organisation_id', orgId)
+    .order('created_at', { ascending: false })
+  if (firstAttempt.error && (firstAttempt.error as { code?: string }).code === '42703') firstAttempt = await supabase
     .from('camp_bookings')
     .select('id, child_name, child_age, parent_name, parent_email, parent_phone, medical_info, amount_paid, payment_status, booking_source, photo_consent, created_at, booking_mode')
     .eq('camp_id', campId)
@@ -296,6 +305,8 @@ export default async function CampDetailPage({
     booking_source: b.booking_source,
     photo_consent: b.photo_consent ?? null,
     created_at: b.created_at,
+    early_dropoff: b.early_dropoff === true,
+    late_pickup: b.late_pickup === true,
     // Flexible Camps (Phase 3E) — day list for flexible bookings.
     // Undefined for whole-camp bookings; RosterClient renders "—".
     selected_day_labels: bookingDayLabels.get(b.id) || null,
@@ -477,6 +488,8 @@ export default async function CampDetailPage({
         // false (whole-camp), RosterClient renders exactly as before.
         isFlexibleCamp={isFlexibleCamp}
         perDayGroups={perDayGroups}
+        earlyDropoffTime={(camp as { early_dropoff_time?: string | null }).early_dropoff_time ?? null}
+        latePickupTime={(camp as { late_pickup_time?: string | null }).late_pickup_time ?? null}
       />
     </div>
   )

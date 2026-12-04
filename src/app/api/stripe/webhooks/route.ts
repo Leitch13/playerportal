@@ -408,7 +408,7 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
         .from('camp_bookings')
         .update({ payment_status: 'paid', stripe_session_id: session.id })
         .eq('id', session.metadata.camp_booking_id)
-        .select('id, organisation_id, parent_email, parent_name, parent_phone, child_name, child_dob, medical_info, photo_consent, player_id, amount_paid, camp_id, booking_mode')
+        .select('id, organisation_id, parent_email, parent_name, parent_phone, child_name, child_dob, medical_info, photo_consent, player_id, amount_paid, camp_id, booking_mode, early_dropoff, late_pickup')
         .maybeSingle()
       if (campUpdErr) throw new Error(`camp_bookings.update failed: ${campUpdErr.message}`)
 
@@ -481,15 +481,21 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
       let campName = 'Camp'
       let campStartDate: string | null = null
       let campEndDate: string | null = null
+      let campExtrasLine: string | null = null
       if (booking?.camp_id) {
         const { data: camp } = await supabase
           .from('camps')
-          .select('name, start_date, end_date')
+          .select('name, start_date, end_date, early_dropoff_time, late_pickup_time')
           .eq('id', booking.camp_id)
           .maybeSingle()
         if (camp?.name) campName = camp.name as string
         campStartDate = (camp as { start_date?: string | null } | null)?.start_date || null
         campEndDate = (camp as { end_date?: string | null } | null)?.end_date || null
+        // Early drop-off / stay later the parent paid for (src/lib/camp-extras.ts).
+        if (camp && booking) {
+          const { bookingExtrasLine } = await import('@/lib/camp-extras')
+          campExtrasLine = bookingExtrasLine(camp as { early_dropoff_time?: string | null; late_pickup_time?: string | null }, booking as { early_dropoff?: boolean | null; late_pickup?: boolean | null })
+        }
       }
 
       // ─── Payments row (Sprint 9: relaxed — fires for anon bookers too) ───
@@ -523,7 +529,7 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
           // for flexible bookings so the payments dashboard row makes it
           // obvious this booking is per-day. Whole-camp bookings (mode !=
           // 'flexible_days' OR NULL) render byte-identically.
-          description: `Camp: ${campName}${booking.child_name ? ` — ${booking.child_name}` : ''}${flexibleSelectedDayLabels ? ` (${flexibleSelectedDayLabels.length} days)` : ''}`,
+          description: `Camp: ${campName}${booking.child_name ? ` — ${booking.child_name}` : ''}${flexibleSelectedDayLabels ? ` (${flexibleSelectedDayLabels.length} days)` : ''}${campExtrasLine ? ` + ${campExtrasLine}` : ''}`,
           due_date: new Date().toISOString().split('T')[0],
           paid_date: new Date().toISOString().split('T')[0],
           created_at: new Date().toISOString(),
@@ -618,6 +624,7 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
               // Flexible Camps (Phase 3B). Undefined for whole-camp
               // bookings ⇒ template renders byte-identically.
               selectedDays: flexibleSelectedDayLabels,
+              extras: campExtrasLine,
             })
 
             await sendEmail({
@@ -658,6 +665,7 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
               // Flexible Camps (Phase 3B). Undefined for whole-camp
               // bookings ⇒ template renders byte-identically.
               selectedDays: flexibleSelectedDayLabels,
+              extras: campExtrasLine,
             })
             await sendEmail({
               to: recipient,

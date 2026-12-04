@@ -32,6 +32,7 @@ import { loadCampSeats } from '@/lib/camp-seats'
 import { checkBookingDetails, cleanContactFields } from '@/lib/booking-guard'
 import { checkLeadEmail } from '@/lib/lead-email-checks'
 import { evaluatePromo, applyPromoPence, type PromoRow } from '@/lib/promo'
+import { campExtrasCharge, campExtrasOffered, earlyDropoffLabel, latePickupLabel, bookingExtrasLine } from '@/lib/camp-extras'
 
 // Parent-facing money route: give it real headroom instead of the platform
 // default. A timeout here surfaces to the parent as a mislabelled network
@@ -113,6 +114,8 @@ export async function POST(request: NextRequest) {
       promoCode,
       slug,
       selectedCampDayIds,
+      earlyDropoff,
+      latePickup,
     } = body
 
     if (!campId || !organisationId || !parentName || !parentEmail || !childName || !slug) {
@@ -375,6 +378,12 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Discount produced a negative total.' }, { status: 400 })
     }
 
+    // Camp extras (src/lib/camp-extras.ts): early drop-off / stay later, price per day x days picked,
+    // full price on top of the (discounted) days. payTotal is what the parent pays.
+    const offeredExtras = campExtrasOffered(camp)
+    const extras = campExtrasCharge(camp, { early: earlyDropoff, late: latePickup }, dedupedIds.length)
+    const payTotal = Math.round((netTotal + extras.amount) * 100) / 100
+
     // ─── 9. Terms version hash (T&C audit) ──────────────────────────
     let termsVersionHash: string | null = null
     if (consentGiven) {
@@ -405,7 +414,7 @@ export async function POST(request: NextRequest) {
       p_consent_given: !!consentGiven,
       p_terms_accepted_at: consentGiven ? new Date().toISOString() : null,
       p_terms_version_hash: termsVersionHash,
-      p_amount_total: netTotal,
+      p_amount_total: payTotal,
       p_selected_day_ids: dedupedIds,
       p_per_day_amounts: perDayGross,
       p_booking_source: 'public_checkout',
@@ -439,6 +448,20 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Booking could not be created. Please try again.' }, { status: 500 })
     }
 
+    // The extras ticked, on the booking (amount_paid already includes them via payTotal).
+    if (extras.early || extras.late) {
+      const { error: extrasErr } = await supabase
+        .from('camp_bookings')
+        .update({ early_dropoff: extras.early, late_pickup: extras.late, extras_amount: extras.amount })
+        .eq('id', bookingId)
+      if (extrasErr) {
+        // The charge would include extras the register can't show: refuse rather than take it.
+        await supabase.from('camp_bookings').delete().eq('id', bookingId)
+        console.error('[flexible-camp-checkout] extras not recorded', extrasErr.message)
+        return NextResponse.json({ error: 'Booking could not be created. Please try again.' }, { status: 500 })
+      }
+    }
+
     // The backup contact, now the booking exists. Never costs the parent their booking.
     if (hasBackup) await saveBackupContact(supabase, { organisationId: camp.organisation_id, bookingId, name: backupName, phone: backupPhone, source: 'booking' })
 
@@ -467,7 +490,7 @@ export async function POST(request: NextRequest) {
     //
     // Errors are logged (not thrown): the booking is already inserted
     // and marked paid, and a Resend failure must not roll back it.
-    if (netTotal <= 0) {
+    if (payTotal <= 0) {
       await supabase
         .from('camp_bookings')
         .update({ payment_status: 'paid' })
@@ -548,6 +571,7 @@ export async function POST(request: NextRequest) {
             whatsappUrl,
             bookingReference: bookingId,
             selectedDays: selectedDayLabels,
+            extras: bookingExtrasLine(camp, { early_dropoff: extras.early, late_pickup: extras.late }),
           })
           await sendEmail({
             to: parentEmail,
@@ -580,6 +604,7 @@ export async function POST(request: NextRequest) {
             amountPaid: 'Free',
             dashboardUrl,
             selectedDays: selectedDayLabels,
+            extras: bookingExtrasLine(camp, { early_dropoff: extras.early, late_pickup: extras.late }),
           })
           await sendEmail({
             to: recipient,
@@ -635,7 +660,8 @@ export async function POST(request: NextRequest) {
       }
     }
     const netTotalPence = Math.round(netTotal * 100)
-    const feeAmount = PLATFORM_FEE_RATE > 0 ? Math.round(netTotalPence * PLATFORM_FEE_RATE) : 0
+    const payTotalPence = Math.round(payTotal * 100)
+    const feeAmount = PLATFORM_FEE_RATE > 0 ? Math.round(payTotalPence * PLATFORM_FEE_RATE) : 0
 
     // ─── 14. Apportion any discount across days for Stripe line items ─
     // Stripe Checkout Sessions do NOT support negative line-item amounts,
@@ -679,6 +705,14 @@ export async function POST(request: NextRequest) {
       },
       quantity: 1,
     }))
+    // Extras: one line each, price per day x days picked. Days + extras add up to payTotalPence.
+    const dayCount = dedupedIds.length
+    if (extras.early && offeredExtras.early) {
+      lineItems.push({ price_data: { currency: 'gbp' as const, product_data: { name: earlyDropoffLabel(offeredExtras.early.time), description: `${childName} - ${dayCount} day${dayCount === 1 ? '' : 's'}` }, unit_amount: Math.round(offeredExtras.early.price * 100) }, quantity: dayCount })
+    }
+    if (extras.late && offeredExtras.late) {
+      lineItems.push({ price_data: { currency: 'gbp' as const, product_data: { name: latePickupLabel(offeredExtras.late.time), description: `${childName} - ${dayCount} day${dayCount === 1 ? '' : 's'}` }, unit_amount: Math.round(offeredExtras.late.price * 100) }, quantity: dayCount })
+    }
 
     let session
     try {

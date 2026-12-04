@@ -14,6 +14,7 @@
 // single camps.update(...).eq('id') — no Stripe, no booking rows touched.
 
 import { useState } from 'react'
+import CampExtrasFields, { campExtrasStateFrom, campExtrasError, campExtrasPayload, type CampExtrasState } from './CampExtrasFields'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import FileUpload from '@/components/FileUpload'
@@ -57,6 +58,10 @@ type EditableCamp = {
   early_bird_price: number | null
   sibling_discount_enabled: boolean
   sibling_discount_percent: number | null
+  early_dropoff_time?: string | null
+  early_dropoff_price?: number | string | null
+  late_pickup_time?: string | null
+  late_pickup_price?: number | string | null
   training_group_id: string | null
   schedule: ScheduleDay[] | null
   // Flexible Camps (Phase 1). Optional so callers that don't yet plumb it
@@ -125,6 +130,8 @@ export default function CampEditForm({ camp, bookedCount, trainingGroups, onClos
   const [trainingGroupId, setTrainingGroupId] = useState(camp.training_group_id || '')
   const [imageUrl, setImageUrl] = useState(camp.image_url || '')
   const [whatToBring, setWhatToBring] = useState(camp.what_to_bring || '')
+  const [extras, setExtras] = useState<CampExtrasState>(() => campExtrasStateFrom(camp))
+  const origExtras = JSON.stringify(campExtrasPayload(campExtrasStateFrom(camp)))
   const [maxCapacity, setMaxCapacity] = useState(camp.max_capacity != null ? String(camp.max_capacity) : '30')
   // Week-and-days: a whole-camp camp can ALSO sell single days. Once on it stays on
   // (parents may already hold day bookings), but the day price can be changed.
@@ -251,6 +258,8 @@ export default function CampEditForm({ camp, bookedCount, trainingGroups, onClos
       training_group_id: trainingGroupId || null,
       image_url: imageUrl.trim() || null,
       what_to_bring: whatToBring.trim() || null,
+      // Early drop-off / stay later: only sent when changed, so other edits save exactly as before.
+      ...(JSON.stringify(campExtrasPayload(extras)) !== origExtras ? campExtrasPayload(extras) : {}),
       max_capacity: capValue,
       // Production-safety guard: flexible camps are hard-forced unpublished
       // in the save payload regardless of UI state.
@@ -313,6 +322,10 @@ export default function CampEditForm({ camp, bookedCount, trainingGroups, onClos
   }
 
   const doSave = async () => {
+    {
+      const extrasErr = campExtrasError(extras)
+      if (extrasErr) { setError(extrasErr); return }
+    }
     setSaving(true)
     try {
       const supabase = createClient()
@@ -702,6 +715,9 @@ export default function CampEditForm({ camp, bookedCount, trainingGroups, onClos
             <label className="block text-sm font-medium text-white mb-1">What to Bring</label>
             <textarea value={whatToBring} onChange={(e) => setWhatToBring(e.target.value)} rows={3} placeholder="e.g. Football boots, shin pads, water bottle, packed lunch..." className={inputCls} />
           </div>
+
+          {/* Early drop-off / stay later (safe: prices new bookings only) */}
+          <CampExtrasFields value={extras} onChange={setExtras} campStartTime={dailyStartTime} campEndTime={dailyEndTime} />
 
           {/* Published (safe) — locked for flexible camps until Phase 2. */}
           {publishBlocked ? (

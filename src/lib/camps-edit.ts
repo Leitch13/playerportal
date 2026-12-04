@@ -33,6 +33,12 @@ export type SafeCampFields = {
   what_to_bring: string | null
   max_capacity: number
   is_published: boolean
+  // Camp extras (4 Dec 2026). Safe at any time: they price NEW bookings only; a family that
+  // already booked keeps exactly what it ticked and paid (stored on its camp_bookings row).
+  early_dropoff_time: string | null
+  early_dropoff_price: number | null
+  late_pickup_time: string | null
+  late_pickup_price: number | null
 }
 
 export const SAFE_CAMP_FIELDS: readonly (keyof SafeCampFields)[] = [
@@ -47,6 +53,10 @@ export const SAFE_CAMP_FIELDS: readonly (keyof SafeCampFields)[] = [
   'what_to_bring',
   'max_capacity',
   'is_published',
+  'early_dropoff_time',
+  'early_dropoff_price',
+  'late_pickup_time',
+  'late_pickup_price',
 ] as const
 
 // Hard-filter an update payload down to the allowlist. Even if the caller hands

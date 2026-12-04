@@ -2511,6 +2511,8 @@ export function campBookingConfirmationEmail(params: {
   // row listing each booked day. When absent/empty (whole-camp), the
   // template renders byte-identically to before.
   selectedDays?: string[] | null   // pre-formatted "Mon 8 Jul" strings, one per booked day
+  // Camp extras (4 Dec 2026): "Early drop-off from 8am · Stay later until 5pm". Absent = no row.
+  extras?: string | null
 }) {
   const isFlexible = Array.isArray(params.selectedDays) && params.selectedDays.length > 0
   const sameDay = params.startDate === params.endDate
@@ -2546,6 +2548,7 @@ export function campBookingConfirmationEmail(params: {
           <tr><td style="color:#888;width:120px">Camp</td><td style="text-align:right;color:#fff;font-weight:600">${params.campName}</td></tr>
           <tr><td style="color:#888">Child</td><td style="text-align:right;color:#fff">${params.childName}</td></tr>
           ${dateRow}
+          ${params.extras ? `<tr><td style="color:#888">Extras</td><td style="text-align:right;color:#fff;font-weight:600">${params.extras}</td></tr>` : ''}
           <tr><td style="color:#888">Amount paid</td><td style="text-align:right;color:#10b981;font-weight:700">${params.amountPaid}</td></tr>
           ${params.bookingReference ? `<tr><td style="color:#888">Reference</td><td style="text-align:right;color:#aaa;font-family:monospace;font-size:12px">${params.bookingReference.slice(0, 8)}</td></tr>` : ''}
         </table>
@@ -2603,6 +2606,8 @@ export function newCampBookingAdminEmail(params: {
   // "N days: {list}". When absent/empty (whole-camp), the template
   // renders byte-identically to before.
   selectedDays?: string[] | null
+  // Camp extras (4 Dec 2026): "Early drop-off from 8am · Stay later until 5pm". Absent = no row.
+  extras?: string | null
 }) {
   const detailRow = (label: string, value: string | null | undefined) =>
     value
@@ -2622,6 +2627,7 @@ export function newCampBookingAdminEmail(params: {
           ${detailRow('Camp', params.campName)}
           ${detailRow('Child', params.childName)}
           ${isFlexible ? detailRow('Days', daysLine) : detailRow('Dates', params.campDates)}
+          ${detailRow('Extras', params.extras)}
           ${detailRow('Amount paid', params.amountPaid)}
           ${detailRow('Parent', params.parentName)}
           ${detailRow('Email', params.parentEmail)}
