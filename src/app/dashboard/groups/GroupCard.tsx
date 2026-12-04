@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { logAudit } from '@/lib/audit'
 import GroupForm from './GroupForm'
+import { CLASS_ROW_GRID } from './class-row-grid'
 
 const CLASS_TYPE_BADGES: Record<string, { label: string; bg: string; text: string }> = {
   group: { label: 'Group', bg: 'bg-blue-500/20', text: 'text-blue-400' },
@@ -63,6 +64,7 @@ export default function GroupCard({
   orgSlug = '',
   terms = [],
   noPrice = false,
+  planPrice = null,
   variant = 'card',
 }: {
   group: GroupData
@@ -77,6 +79,8 @@ export default function GroupCard({
   terms?: { id: string; name: string; start_date: string; end_date: string }[]
   /** No price fits this class: parents can't join or pay (src/lib/class-prices.ts). */
   noPrice?: boolean
+  /** Lowest on-sale plan price for this class (row view's Price column). */
+  planPrice?: { amount: number; interval: string | null; many: boolean } | null
   /** 'row' = one line in the Classes week list (Nov 2026 premium look). */
   variant?: 'card' | 'row'
 }) {
@@ -311,11 +315,29 @@ export default function GroupCard({
     const [start, end] = (group.time_slot || '').split(/\s*[–-]\s*/)
     const placesLabel = isFull ? 'Full' : waitlistOnly ? 'Waiting list only' : fillPercent >= 85 ? 'Nearly full' : `${spotsLeft} ${spotsLeft === 1 ? 'place' : 'places'} left`
     const tone = isFull ? 'red' : waitlistOnly || fillPercent >= 85 ? 'gold' : 'cyan'
+    // What stops this class being ready, in plain words (4 Dec 2026: one clear
+    // "Finish setting up" line instead of + Add prompts scattered across the row).
+    const missing = [
+      !group.day_of_week && 'a day',
+      !group.time_slot && 'a time',
+      !group.location && 'a venue',
+      !group.coach_id && 'a coach',
+      noPrice && 'a price',
+    ].filter(Boolean) as string[]
+    const needsList = missing.length > 1 ? `${missing.slice(0, -1).join(', ')} and ${missing[missing.length - 1]}` : missing[0]
+    const unfinished = isAdmin && missing.length > 0
+    // Only a missing price? The fix is on the class's prices page, not the class form.
+    const onlyPrice = missing.length === 1 && noPrice
+    const money = (n: number) => `£${n % 1 ? n.toFixed(2) : n.toFixed(0)}`
+    const per = (i: string | null) => (i === 'month' ? ' / month' : i === 'quarter' ? ' / quarter' : i === 'year' ? ' / year' : i === 'week' ? ' / week' : '')
+    const sessionPrice = group.price_per_session != null && Number(group.price_per_session) > 0 ? Number(group.price_per_session) : null
     return (
-      <div className="grid grid-cols-[72px_minmax(0,1fr)] items-center gap-x-4 gap-y-3 border-t border-white/[0.05] py-4 first:border-t-0 lg:grid-cols-[84px_minmax(0,1fr)_150px_110px_170px_180px] lg:gap-x-5" data-testid="class-row">
+      <div className={`grid grid-cols-[72px_minmax(0,1fr)] items-center gap-x-4 gap-y-3 border-t border-white/[0.05] py-4 first:border-t-0 lg:gap-x-5 ${CLASS_ROW_GRID}`} data-testid="class-row" data-unfinished={unfinished ? 'true' : undefined}>
         <div className="flex flex-col">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#8c9ab0]">{(group.day_of_week || 'No day').slice(0, 3)}</span>
-          <span className="font-display text-[15px] font-bold tabular-nums text-white">{start || '—'}</span>
+          {group.day_of_week
+            ? <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#8c9ab0]">{group.day_of_week.slice(0, 3)}</span>
+            : <span className="text-[11px] font-semibold text-[#e2bc7a]">No day set</span>}
+          <span className="font-display text-[15px] font-bold tabular-nums text-white">{start || <span className="text-[#5b6c86]">—</span>}</span>
           {end && <span className="text-xs tabular-nums text-[#8c9ab0]">to {end}</span>}
         </div>
         <div className="min-w-0">
@@ -325,39 +347,42 @@ export default function GroupCard({
             {!isPublished && <span className="rounded-md bg-white/10 px-1.5 py-0.5 text-[11px] font-semibold text-white/70">Hidden</span>}
             {group.is_featured && <span className="rounded-md bg-yellow-500/15 px-1.5 py-0.5 text-[11px] font-semibold text-yellow-300">Featured</span>}
           </div>
-          <p className="mt-0.5 truncate text-[12.5px] text-[#8c9ab0]">
-            {group.location || (isAdmin ? <button type="button" onClick={() => setEditing(true)} className="font-semibold text-[#e2bc7a] hover:text-white">+ Add venue</button> : 'Venue to be confirmed')}
-            <span className="lg:hidden">{coachName ? ` · ${coachName}` : ''}</span>
-          </p>
-          {noPrice && (
-            <Link href={`/dashboard/groups/${group.id}/plans`} data-testid="class-card-no-price" className="mt-1.5 inline-block rounded-md border border-red-500/50 bg-red-500/15 px-2 py-0.5 text-[11px] font-bold text-red-300 hover:bg-red-500/25">
-              No price set — add one
-            </Link>
+          {group.location && <p className="mt-0.5 truncate text-[12.5px] text-[#8c9ab0]">{group.location}<span className="lg:hidden">{coachName ? ` · ${coachName}` : ''}</span></p>}
+          {!group.location && !unfinished && <p className="mt-0.5 truncate text-[12.5px] text-[#7d8ba3]">Venue to be confirmed</p>}
+          {unfinished && (
+            <p className="mt-1 flex items-center gap-1.5 text-[12.5px] font-medium text-[#e2bc7a]" data-testid={noPrice ? 'class-card-no-price' : 'class-row-needs'}>
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#e2bc7a]" aria-hidden />
+              Needs {needsList}
+            </p>
           )}
         </div>
-        <div className="col-span-2 hidden truncate text-[13px] lg:col-span-1 lg:block">
-          {coachName
-            ? <span className="text-[#c4cfdf]">{coachName}</span>
-            : isAdmin
-              ? <button type="button" onClick={() => setEditing(true)} className="font-semibold text-[#e2bc7a] hover:text-white">+ Add coach</button>
-              : <span className="text-[#7d8ba3]">No coach yet</span>}
+        <div className="hidden truncate text-[13px] lg:block">
+          {coachName ? <span className="text-[#c4cfdf]">{coachName}</span> : <span className="text-[#5b6c86]">No coach yet</span>}
         </div>
-        <div className="hidden font-display text-sm font-bold tabular-nums text-[#c4cfdf] lg:block">
-          {group.price_per_session != null && Number(group.price_per_session) > 0 ? <>&pound;{Number(group.price_per_session).toFixed(Number(group.price_per_session) % 1 ? 2 : 0)}<span className="font-sans text-xs font-medium text-[#8c9ab0]"> / session</span></> : <span className="font-sans font-medium text-[#7d8ba3]">—</span>}
+        <div className="hidden text-sm tabular-nums lg:block">
+          {planPrice
+            ? <span className="font-display font-bold text-[#c4cfdf]">{planPrice.many && <span className="font-sans text-xs font-medium text-[#8c9ab0]">from </span>}{money(planPrice.amount)}<span className="font-sans text-xs font-medium text-[#8c9ab0]">{per(planPrice.interval)}</span></span>
+            : sessionPrice != null
+              ? <span className="font-display font-bold text-[#c4cfdf]">{money(sessionPrice)}<span className="font-sans text-xs font-medium text-[#8c9ab0]"> / session</span></span>
+              : <span className="text-[13px] text-[#5b6c86]">{isAdmin ? 'No price' : '—'}</span>}
         </div>
         <div className="col-span-2 flex flex-col gap-1.5 lg:col-span-1">
-          <div className="flex justify-between gap-3 text-[12.5px]">
-            <span className={`font-semibold ${tone === 'red' ? 'text-[#f3a29d]' : tone === 'gold' ? 'text-[#e2bc7a]' : 'text-[#8c9ab0]'}`}>
+          <div className="flex items-baseline justify-between gap-3 text-[12.5px]">
+            <span className={`font-semibold ${tone === 'red' ? 'text-[#f3a29d]' : tone === 'gold' ? 'text-[#e2bc7a]' : 'text-[#a9b6ca]'}`}>
               {placesLabel}{waitlistCount > 0 && <span className="ml-1 text-[#e2bc7a]">· {waitlistCount} waiting</span>}
             </span>
-            <span className="font-display font-bold tabular-nums text-[#c4cfdf]">{enrolled} / {group.max_capacity}</span>
+            <span className="tabular-nums"><span className="font-display text-[15px] font-bold text-white">{enrolled}</span><span className="text-[#8c9ab0]"> / {group.max_capacity}</span></span>
           </div>
-          <div className="h-1.5 rounded-full bg-[#1b2b44]">
-            <div className={`h-1.5 rounded-full ${tone === 'red' ? 'bg-[#ef8a84]' : tone === 'gold' ? 'bg-[#d8a95a]' : 'bg-[#4ecde6]'}`} style={{ width: `${fillPercent}%` }} />
+          <div className="h-2 overflow-hidden rounded-full bg-[#1b2b44]">
+            <div className={`h-2 rounded-full ${tone === 'red' ? 'bg-[#ef8a84]' : tone === 'gold' ? 'bg-[#d8a95a]' : 'bg-[#4ecde6]'}`} style={{ width: `${enrolled > 0 ? Math.max(4, fillPercent) : 0}%` }} />
           </div>
         </div>
         <div className="col-span-2 flex items-center justify-end gap-1.5 lg:col-span-1">
-          <Link href={`/dashboard/groups/${group.id}`} className="inline-flex h-9 items-center rounded-[9px] bg-[#142236] px-3 text-[13px] font-medium text-white transition-colors hover:bg-[#1b2b44]">Register</Link>
+          {unfinished
+            ? (onlyPrice
+              ? <Link href={`/dashboard/groups/${group.id}/plans`} className="inline-flex h-9 items-center rounded-[9px] bg-[#d8a95a] px-3 text-[13px] font-semibold text-[#1a1206] transition-colors hover:bg-[#e2bc7a]">Add a price</Link>
+              : <button type="button" onClick={() => setEditing(true)} className="inline-flex h-9 items-center rounded-[9px] bg-[#d8a95a] px-3 text-[13px] font-semibold text-[#1a1206] transition-colors hover:bg-[#e2bc7a]" data-testid="class-row-finish">Finish set-up</button>)
+            : <Link href={`/dashboard/groups/${group.id}`} className="inline-flex h-9 items-center rounded-[9px] bg-[#142236] px-3 text-[13px] font-medium text-white transition-colors hover:bg-[#1b2b44]">Register</Link>}
           {isAdmin && orgSlug && (
             <button type="button" onClick={handleCopyLink} aria-label="Copy booking link" title={linkCopied ? 'Link copied' : 'Copy booking link'} className={`inline-flex h-9 items-center justify-center rounded-[9px] bg-[#142236] px-2.5 text-[13px] font-medium transition-colors hover:bg-[#1b2b44] ${linkCopied ? 'text-[#7fd4ab]' : 'text-[#c4cfdf]'}`}>
               {linkCopied ? 'Copied' : (

@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import EmptyState from '@/components/EmptyState'
 import GroupForm from './GroupForm'
+import { CLASS_ROW_GRID } from './class-row-grid'
 import GroupCard from './GroupCard'
 import { pricesForClass } from '@/lib/class-prices'
 // Classes Revenue Intelligence Phase 1A — read-only Revenue & Capacity strip.
@@ -64,8 +65,17 @@ export default async function GroupsPage({
 
   // Classes parents can't pay for: no price fits them (src/lib/class-prices.ts). Admins only.
   const { data: pricePlans } = isAdmin
-    ? await supabase.from('subscription_plans').select('id, name, amount, training_group_id, class_type, active').eq('organisation_id', orgId)
+    ? await supabase.from('subscription_plans').select('id, name, amount, interval, training_group_id, class_type, active').eq('organisation_id', orgId)
     : { data: [] }
+  // Lowest on-sale price a parent sees for each class (same cascade as the booking page), for the Price column.
+  const planPriceById = new Map<string, { amount: number; interval: string | null; many: boolean }>()
+  for (const g of groups || []) {
+    if (!isAdmin) break
+    const { prices } = pricesForClass((pricePlans || []) as { id: string; name: string; amount: number; interval: string | null; training_group_id: string | null; class_type: string | null; active: boolean | null }[], { id: g.id as string, class_type: (g as { class_type?: string | null }).class_type ?? null })
+    if (!prices.length) continue
+    const low = prices.reduce((a, b) => (Number(b.amount) < Number(a.amount) ? b : a))
+    planPriceById.set(g.id as string, { amount: Number(low.amount), interval: (low as { interval?: string | null }).interval ?? null, many: prices.length > 1 })
+  }
   const noPriceIds = new Set((groups || []).filter((g) => isAdmin && pricesForClass((pricePlans || []) as { id: string; name: string; amount: number; training_group_id: string | null; class_type: string | null; active: boolean | null }[], { id: g.id as string, class_type: (g as { class_type?: string | null }).class_type ?? null }).prices.length === 0).map((g) => g.id as string))
 
   const { data: coaches } = await supabase
@@ -205,7 +215,7 @@ export default async function GroupsPage({
   const totalCapacity = (groups || []).reduce((sum, g) => sum + ((g.max_capacity as number) ?? 20), 0)
   const fillRate = totalCapacity > 0 ? Math.round((totalEnrolled / totalCapacity) * 100) : 0
   const placesToFill = (groups || []).reduce((sum, g) => sum + Math.max(0, ((g.max_capacity as number) ?? 20) - (countByGroup.get(g.id) || 0)), 0)
-  const needsSetup = (groups || []).filter((g) => !g.coach_id || !g.time_slot || !g.location || noPriceIds.has(g.id as string)).length
+  const needsSetup = (groups || []).filter((g) => !g.coach_id || !g.time_slot || !g.day_of_week || !g.location || noPriceIds.has(g.id as string)).length
   const venueCount = new Set((groups || []).map((g) => (g.location as string | null)?.trim()).filter(Boolean)).size
   const statCard = 'flex flex-col gap-2.5 rounded-[18px] border border-white/[0.06] bg-[#0f1a2b] px-5 py-[18px] shadow-[0_18px_40px_rgba(0,0,0,0.32)]'
 
@@ -325,8 +335,8 @@ export default async function GroupsPage({
         </div>
       ) : (
         <section aria-label="This week's classes" className="rounded-[18px] border border-white/[0.06] bg-[#0f1a2b] px-4 pb-2 pt-1 shadow-[0_18px_40px_rgba(0,0,0,0.32)] sm:px-6">
-          <div className="hidden grid-cols-[84px_minmax(0,1fr)_150px_110px_170px_auto] gap-x-5 py-3 text-xs font-semibold uppercase tracking-[0.07em] text-[#7d8ba3] lg:grid">
-            <span>When</span><span>Class</span><span>Coach</span><span>Price</span><span>Places</span><span />
+          <div className={`hidden gap-x-5 py-3 text-xs font-semibold uppercase tracking-[0.07em] text-[#7d8ba3] lg:grid ${CLASS_ROW_GRID}`}>
+            <span>When</span><span>Class</span><span>Coach</span><span>Price</span><span>Places</span><span className="sr-only">Actions</span>
           </div>
           {sortedGroups.map((g) => {
                   const enrolled = countByGroup.get(g.id) || 0
@@ -368,6 +378,7 @@ export default async function GroupsPage({
                       enrolled={enrolled}
                       isAdmin={isAdmin}
                       noPrice={noPriceIds.has(g.id as string)}
+                      planPrice={planPriceById.get(g.id as string) ?? null}
                       coaches={coaches || []}
                       orgId={orgId}
                       orgSlug={orgSlug}

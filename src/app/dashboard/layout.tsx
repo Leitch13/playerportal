@@ -255,10 +255,10 @@ export default async function DashboardLayout({
               </div>
             </div>
           )}
-          <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 pt-4">
+          <div className="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-10 pt-4">
             <PushNotificationPrompt />
           </div>
-          <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 py-6 lg:py-8 space-y-6 animate-page-in text-white">{children}</div>
+          <div className="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-10 py-6 lg:py-8 space-y-6 animate-page-in text-white">{children}</div>
         </main>
       </div>
     </BrandProvider>
