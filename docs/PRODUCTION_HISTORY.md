@@ -262,3 +262,7 @@ Rollback: `git revert c6e1fa0 a90edd7 376b3a5` and push to main.
 ## 2026-12-04 · d621163 · dpl_ETknKbT2YiemEXBSyJkLRiNyne6R
 Classes page fixes (John: "this class page aint great", same-day go): heading row and class rows share one column template (headings were shifted one column), Price column shows the lowest on-sale plan a parent is offered (was '—'), unfinished classes show "Needs …" + one Finish set-up / Add a price button, 'No day set' instead of 'NO', larger places count/bar, dashboard max width 1400→1920px. Look only. Checked live on JSL: 11 rows, 7 Finish set-up, editor opens, no page errors.
 Rollback: `git revert d621163` and push to main.
+
+## 2026-12-04 · d39277f · dpl_DYUc8UyeHSZRFH643EtXqfudtrgt
+Player Reports premium look (John "yeah", same day): summary strip (written / this month, children in classes with a report, opened by parents, still to write), academy-wide still-to-write list, compact player rows with full report on tap, empty score blocks hidden, radar labels fit, cyan New Report. Display only; report writing/emailing unchanged. Checked live on JSL + Granite: summary, rows, status lines, full report opens, class filter, no page errors.
+Rollback: `git revert d39277f` and push to main.
