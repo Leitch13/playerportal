@@ -81,30 +81,75 @@ export default async function ReviewsPage({
     const { data: reported } = await supabase.from('progress_reviews').select('player_id').in('player_id', classPlayerIds)
     coverage = reportCoverage(classPlayerIds, (reported || []).map((r) => r.player_id as string))
   }
+  // Nov/Dec 2026 premium look: four numbers across every report the academy has written (not just the 50 shown).
+  const { data: allReportRows } = await supabase
+    .from('progress_reviews')
+    .select('player_id, review_date, emailed_at, viewed_at')
+  const reportRows = (allReportRows || []) as { player_id: string; review_date: string; emailed_at: string | null; viewed_at: string | null }[]
+  const monthStart = new Date(); monthStart.setDate(1); monthStart.setHours(0, 0, 0, 0)
+  const writtenThisMonth = reportRows.filter((r) => new Date(r.review_date) >= monthStart).length
+  const emailedCount = reportRows.filter((r) => r.emailed_at).length
+  const openedCount = reportRows.filter((r) => r.emailed_at && r.viewed_at).length
+  const enrolledIds = [...new Set(places.map((p) => p.player_id).filter(Boolean))]
+  const academyCoverage = reportCoverage(enrolledIds, reportRows.map((r) => r.player_id))
+  const statCard = 'flex flex-col gap-2.5 rounded-[18px] border border-white/[0.06] bg-[#0f1a2b] px-5 py-[18px] shadow-[0_18px_40px_rgba(0,0,0,0.32)]'
   const nameOf = (id: string) => { const p = (allPlayers || []).find((x) => x.id === id); return p ? `${p.first_name} ${p.last_name}`.trim() : 'Unknown' }
 
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-white">Player Reports</h1>
-          <p className="text-sm text-white/50 mt-1">{(reviews || []).length} report{(reviews || []).length !== 1 ? 's' : ''}{chosenClass ? ` for ${chosenClass.label}` : ' created'}</p>
+          <h1 className="font-display text-[28px] font-extrabold tracking-[-0.02em] text-white sm:text-[32px]">Player Reports</h1>
+          <p className="mt-1 text-sm text-[#a9b6ca]">{(reviews || []).length} report{(reviews || []).length !== 1 ? 's' : ''}{chosenClass ? ` for ${chosenClass.label}` : ' written'}{(reviews || []).length >= 50 ? ' · newest 50 shown' : ''}</p>
         </div>
       </div>
+
+      {reportRows.length + enrolledIds.length > 0 && (
+        <section aria-label="Your reports at a glance" className="grid grid-cols-2 gap-4 xl:grid-cols-4" data-testid="reports-summary">
+          <div className={statCard}>
+            <p className="text-[13px] font-medium text-[#a9b6ca]">Reports written</p>
+            <p className="font-display text-[30px] font-extrabold leading-none tracking-[-0.02em] tabular-nums">{reportRows.length}</p>
+            <p className="text-[12.5px] text-[#8c9ab0]">{writtenThisMonth} this month</p>
+          </div>
+          <div className={statCard}>
+            <p className="text-[13px] font-medium text-[#a9b6ca]">Children in classes with a report</p>
+            <p className="font-display text-[30px] font-extrabold leading-none tracking-[-0.02em] tabular-nums">{academyCoverage.withReport}<span className="text-lg font-bold text-[#8c9ab0]"> / {academyCoverage.total}</span></p>
+            <div className="h-1.5 rounded-full bg-[#1b2b44]"><div className="h-1.5 rounded-full bg-[#4ecde6]" style={{ width: `${academyCoverage.total ? Math.round((academyCoverage.withReport / academyCoverage.total) * 100) : 0}%` }} /></div>
+          </div>
+          <div className={statCard}>
+            <p className="text-[13px] font-medium text-[#a9b6ca]">Opened by parents</p>
+            <p className={`font-display text-[30px] font-extrabold leading-none tracking-[-0.02em] tabular-nums ${openedCount ? 'text-[#7fd4ab]' : 'text-white'}`}>{openedCount}</p>
+            <p className="text-[12.5px] text-[#8c9ab0]">of {emailedCount} emailed</p>
+          </div>
+          <a href="#still-to-write" className={`${statCard} transition-colors hover:border-[#4ecde6]/30`}>
+            <p className="text-[13px] font-medium text-[#a9b6ca]">Still to write</p>
+            <p className={`font-display text-[30px] font-extrabold leading-none tracking-[-0.02em] tabular-nums ${academyCoverage.missing.length ? 'text-[#e2bc7a]' : 'text-white'}`}>{academyCoverage.missing.length}</p>
+            <p className="text-[12.5px] text-[#8c9ab0]">{academyCoverage.missing.length ? 'children in classes with no report yet' : 'Every child has a report'}</p>
+          </a>
+        </section>
+      )}
 
       <ReportClassFilter classes={classOptions} current={chosenClass?.id || ''} />
 
       {chosenClass && coverage && (
-        <div className="rounded-2xl border border-[#1d2c42] bg-[#0f1a2b] px-4 py-3.5" data-testid="report-class-coverage">
+        <div className="rounded-[18px] border border-white/[0.06] bg-[#0f1a2b] px-5 py-4" data-testid="report-class-coverage">
           <p className="text-sm text-white/85"><span className="font-bold text-white">{coverage.withReport} of {coverage.total}</span> children in this class have a report.</p>
           {coverage.missing.length > 0 && (
-            <p className="mt-1.5 text-xs leading-relaxed text-white/55" data-testid="report-class-missing"><span className="font-semibold text-[#4ecde6]">Still to write:</span> {coverage.missing.map(nameOf).sort((a, b) => a.localeCompare(b)).join(', ')}</p>
+            <p className="mt-1.5 text-xs leading-relaxed text-white/55" data-testid="report-class-missing"><span className="font-semibold text-[#e2bc7a]">Still to write:</span> {coverage.missing.map(nameOf).sort((a, b) => a.localeCompare(b)).join(', ')}</p>
           )}
         </div>
       )}
       {chosenClass && classPlayerIds && classPlayerIds.length === 0 && (
         <p className="rounded-2xl border border-[#1d2c42] bg-[#0f1a2b] px-4 py-3.5 text-sm text-white/60" data-testid="report-class-empty">Nobody is in this class yet.</p>
+      )}
+
+      {!chosenClass && academyCoverage.missing.length > 0 && (
+        <details id="still-to-write" className="rounded-[18px] border border-white/[0.06] bg-[#0f1a2b] px-5 py-4" data-testid="reports-still-to-write">
+          <summary className="cursor-pointer list-none text-sm text-white/85"><span className="font-bold text-[#e2bc7a]">{academyCoverage.missing.length} {academyCoverage.missing.length === 1 ? 'child has' : 'children have'} no report yet.</span> <span className="text-[#4ecde6]">Show who</span></summary>
+          <p className="mt-2 text-xs leading-relaxed text-white/60">{academyCoverage.missing.map(nameOf).sort((a, b) => a.localeCompare(b)).join(', ')}</p>
+          <p className="mt-2 text-xs text-white/45">Pick a class above to see them a class at a time.</p>
+        </details>
       )}
 
       <ReviewForm players={players || []} autoOpen={params.add === '1'} orgId={orgId} />

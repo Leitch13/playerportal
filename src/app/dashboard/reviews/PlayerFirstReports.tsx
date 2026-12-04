@@ -146,7 +146,7 @@ function Radar({ rows }: { rows: CatRow[] }) {
   const poly = (vals: (number | null)[]) =>
     vals.map((v, i) => { const [x, y] = pt(i, v ?? 0); return `${x.toFixed(1)},${y.toFixed(1)}` }).join(' ')
   return (
-    <svg viewBox="0 0 260 250" className="w-full max-w-[300px] mx-auto" role="img" aria-label="Skill breakdown radar">
+    <svg viewBox="-45 -5 350 260" className="w-full max-w-[360px] mx-auto" role="img" aria-label="Skill breakdown radar">
       {[1, 2, 3, 4, 5].map((ring) => (
         <polygon key={ring}
           points={rows.map((_, i) => { const [x, y] = pt(i, ring); return `${x.toFixed(1)},${y.toFixed(1)}` }).join(' ')}
@@ -199,8 +199,8 @@ export default function PlayerFirstReports({
     .sort((a, b) => b.latest.review_date.localeCompare(a.latest.review_date))
 
   return (
-    <div className="space-y-5">
-      {cards.map(({ latest, previous, history, older }, idx) => {
+    <div className="overflow-hidden rounded-[18px] border border-white/[0.06] bg-[#0f1a2b] shadow-[0_18px_40px_rgba(0,0,0,0.32)]" data-testid="reports-list">
+      {cards.map(({ latest, previous, history, older }) => {
         const name = latest.player ? `${latest.player.first_name} ${latest.player.last_name}` : 'Unknown'
         const avg = avgOf(latest, categories)
         const prevAvg = previous ? avgOf(previous, categories) : null
@@ -214,62 +214,58 @@ export default function PlayerFirstReports({
         const position = latest.player?.position
 
         return (
-          <section key={latest.id} className="rounded-2xl border border-white/[0.08] bg-white/[0.03] overflow-hidden">
-            {/* ── SUMMARY (always visible) ── */}
-            <div className="p-5 sm:p-6 grid gap-5 lg:grid-cols-[1.3fr_1fr_1fr] items-stretch border-b border-white/[0.06]">
-              {/* hero */}
-              <div className="flex items-center gap-4">
+          <section key={latest.id} className="border-t border-white/[0.05] first:border-t-0" data-testid="report-player">
+            {/* ── SUMMARY ROW (always visible) ── */}
+            <div className="grid gap-4 px-5 py-5 sm:px-6 lg:grid-cols-[minmax(0,1.4fr)_170px_minmax(0,1fr)] lg:items-center">
+              {/* who */}
+              <div className="flex min-w-0 items-center gap-4">
                 {photo ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={photo} alt="" className="w-16 h-16 rounded-2xl object-cover border border-white/10 shrink-0" />
+                  <img src={photo} alt="" className="h-12 w-12 shrink-0 rounded-xl border border-white/10 object-cover" />
                 ) : (
-                  <span className="w-16 h-16 shrink-0 rounded-2xl bg-[#4ecde6]/15 border border-[#4ecde6]/30 flex items-center justify-center text-lg font-bold text-[#4ecde6]">{initials(name)}</span>
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#4ecde6]/30 bg-[#4ecde6]/15 font-display text-base font-bold text-[#4ecde6]">{initials(name)}</span>
                 )}
                 <div className="min-w-0">
-                  <h3 className="text-xl font-bold text-white truncate">{name}</h3>
-                  <p className="text-xs text-white/55 mt-0.5 truncate">
-                    {[latest.player?.age_group, position].filter(Boolean).join(' · ') || '—'}
-                  </p>
-                  <p className="text-[11px] text-white/40 mt-1">Last report: {fmt(latest.review_date)}{latest.coach?.full_name ? ` · ${latest.coach.full_name}` : ''}</p>
+                  <h3 className="flex flex-wrap items-center gap-2 font-display text-[17px] font-bold text-white">
+                    <span className="truncate">{name}</span>
+                    {[latest.player?.age_group, position].filter(Boolean).map((t) => <span key={t as string} className="rounded-md bg-[#1b2b44] px-1.5 py-0.5 font-sans text-[11px] font-semibold text-[#c4cfdf]">{t}</span>)}
+                  </h3>
+                  <p className="mt-0.5 text-[12.5px] text-[#8c9ab0]">{fmt(latest.review_date)}{latest.coach?.full_name ? ` · ${latest.coach.full_name}` : ''}{history.length > 1 ? ` · ${history.length} reports` : ''}</p>
                   <ReportStatusLine review={latest} />
                 </div>
               </div>
-              {/* overall score */}
-              {avg != null && (
-                <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-4">
-                  <p className="text-[10px] uppercase tracking-wider text-white/45">Overall Development Score</p>
-                  <p className="text-3xl font-extrabold text-white leading-none mt-1">{avg.toFixed(1)}<span className="text-base font-bold text-white/40"> / 5</span></p>
-                  <div className="mt-1.5"><Stars avg={avg} /></div>
-                  <p className="text-[11px] mt-1.5">
-                    {overallDelta == null ? <span className="text-white/40">First report</span>
-                      : overallDelta > 0 ? <span className="text-emerald-400 font-semibold">↑ +{overallDelta.toFixed(1)} vs last report</span>
-                      : overallDelta < 0 ? <span className="text-rose-400 font-semibold">↓ {overallDelta.toFixed(1)} vs last report</span>
-                      : <span className="text-white/40">— no change</span>}
-                  </p>
-                </div>
-              )}
-              {/* top strength + focus + sparkline */}
-              <div className="space-y-2">
-                {top && <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/[0.07] px-3 py-2 flex items-center justify-between"><span className="text-[10px] uppercase tracking-wider text-emerald-300/80 font-semibold"> Top Strength</span><span className="text-sm font-bold text-white">{top.label} <span className="text-white/40 font-medium">{top.score}/5</span></span></div>}
-                {focus && <div className="rounded-xl border border-amber-500/25 bg-amber-500/[0.07] px-3 py-2 flex items-center justify-between"><span className="text-[10px] uppercase tracking-wider text-amber-300/80 font-semibold">◎ Focus Area</span><span className="text-sm font-bold text-white">{focus.label} <span className="text-white/40 font-medium">{focus.score}/5</span></span></div>}
-                {sparkVals.length >= 2 && (
-                  <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-1.5">
-                    <p className="text-[10px] uppercase tracking-wider text-white/40">Progress · last {sparkVals.length}</p>
-                    <Sparkline values={sparkVals} />
-                  </div>
-                )}
+              {/* score */}
+              <div>
+                {avg != null ? (
+                  <>
+                    <p className="font-display text-[28px] font-extrabold leading-none tabular-nums text-white">{avg.toFixed(1)}<span className="text-sm font-bold text-[#8c9ab0]"> / 5</span></p>
+                    <div className="mt-1.5 flex items-center gap-2"><Stars avg={avg} /></div>
+                    <p className="mt-1 text-[11.5px]">
+                      {overallDelta == null ? <span className="text-[#8c9ab0]">First report</span>
+                        : overallDelta > 0 ? <span className="font-semibold text-[#7fd4ab]">↑ {overallDelta.toFixed(1)} since last</span>
+                        : overallDelta < 0 ? <span className="font-semibold text-[#f3a29d]">↓ {Math.abs(overallDelta).toFixed(1)} since last</span>
+                        : <span className="text-[#8c9ab0]">Same as last</span>}
+                    </p>
+                  </>
+                ) : <p className="text-[12.5px] text-[#8c9ab0]">Written feedback only, no scores</p>}
+              </div>
+              {/* strength + focus + trend */}
+              <div className="flex flex-col gap-1.5">
+                {top && <div className="flex items-center justify-between gap-3 rounded-[10px] bg-[#67c79a]/[0.08] px-3 py-2 text-[12.5px]"><span className="font-semibold text-[#7fd4ab]">Best at</span><span className="truncate font-bold text-white">{top.label} <span className="font-medium text-[#8c9ab0]">{top.score}/5</span></span></div>}
+                {focus && focus !== top && <div className="flex items-center justify-between gap-3 rounded-[10px] bg-[#d8a95a]/[0.08] px-3 py-2 text-[12.5px]"><span className="font-semibold text-[#e2bc7a]">Work on</span><span className="truncate font-bold text-white">{focus.label} <span className="font-medium text-[#8c9ab0]">{focus.score}/5</span></span></div>}
+                {sparkVals.length >= 2 && <div className="px-1"><Sparkline values={sparkVals} /></div>}
               </div>
             </div>
 
             {/* ── EXPANDABLE FULL BREAKDOWN ── */}
-            <details open={idx === 0} className="group">
-              <summary className="cursor-pointer list-none px-5 sm:px-6 py-3 text-xs font-semibold text-[#4ecde6] hover:bg-white/[0.02] flex items-center gap-2">
-                <span className="group-open:rotate-90 transition-transform">▸</span> Full breakdown
+            <details className="group border-t border-white/[0.04]">
+              <summary className="flex cursor-pointer list-none items-center gap-2 px-5 py-3 text-[12.5px] font-semibold text-[#4ecde6] hover:bg-white/[0.02] sm:px-6">
+                <span className="transition-transform group-open:rotate-90">▸</span> <span className="group-open:hidden">Show full report</span><span className="hidden group-open:inline">Hide full report</span>
               </summary>
 
-              <div className="px-5 sm:px-6 pb-6 grid gap-5 lg:grid-cols-[1fr_1fr]">
+              {rows.length > 0 && <div className="px-5 sm:px-6 pb-6 grid gap-5 lg:grid-cols-[1fr_1fr]">
                 {/* radar */}
-                <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-4">
+                <div className="rounded-[14px] border border-white/[0.06] bg-[#0b1524] p-4">
                   <div className="flex items-center justify-between mb-1">
                     <h4 className="text-sm font-semibold text-white">Skill Breakdown</h4>
                     <span className="text-[10px] text-white/45">● This <span className="text-white/30">⌐ Last</span></span>
@@ -279,7 +275,7 @@ export default function PlayerFirstReports({
 
                 {/* category scores table + insights */}
                 <div className="space-y-4">
-                  <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-4">
+                  <div className="rounded-[14px] border border-white/[0.06] bg-[#0b1524] p-4">
                     <div className="grid grid-cols-[1fr_auto_auto_auto] gap-x-3 text-[10px] uppercase tracking-wider text-white/40 pb-2 border-b border-white/[0.06]">
                       <span>Category</span><span className="text-right">This</span><span className="text-right">vs Last</span><span className="text-right">Trend</span>
                     </div>
@@ -300,7 +296,7 @@ export default function PlayerFirstReports({
                     {ins.consistency != null && <Insight label="Consistency" value={`${ins.consistency}%`} tone="muted" />}
                   </div>
                 </div>
-              </div>
+              </div>}
 
               {/* coach summary */}
               {(latest.strengths || latest.focus_next || latest.parent_summary) && (

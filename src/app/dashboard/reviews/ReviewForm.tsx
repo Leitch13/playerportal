@@ -409,13 +409,13 @@ export default function ReviewForm({
       <div className="flex items-center gap-3">
         <button
           onClick={() => setOpen(true)}
-          className="px-5 py-2.5 bg-primary text-white rounded-xl text-sm font-semibold hover:bg-primary/90 transition-colors"
+          className="inline-flex h-11 items-center gap-1.5 rounded-[11px] bg-[#4ecde6] px-5 text-sm font-bold text-[#04141a] transition-colors hover:bg-[#7fdcee]"
         >
           + New Report
         </button>
         <button
           onClick={() => setShowFieldManager(!showFieldManager)}
-          className="px-4 py-2.5 bg-[#0f1a2b] border border-[#1d2c42] text-white/70 rounded-xl text-sm font-medium hover:bg-[#142236] hover:text-white transition-colors"
+          className="inline-flex h-11 items-center rounded-[11px] border border-white/[0.12] px-4 text-sm font-medium text-white transition-colors hover:border-[#4ecde6]"
         >
           Customise Fields
         </button>
