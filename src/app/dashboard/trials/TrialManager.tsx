@@ -15,6 +15,7 @@ import {
 // Phase 2.4 step 5 — DB-only admin actions for the follow-up cohort.
 import TrialJoinActions from './TrialJoinActions'
 import MoveTrial, { type MoveClass } from './MoveTrial'
+import TrialNeedsYou from './TrialNeedsYou'
 import { trialJoinPath } from '@/lib/trial-join'
 // Sprint 6 — per-row WhatsApp deep-link.
 import WhatsAppButton from '@/components/WhatsAppButton'
@@ -45,12 +46,44 @@ interface Trial {
   converted: boolean
 }
 
-const STATUS_CONFIG: Record<string, { label: string; color: string; bg: string }> = {
-  pending: { label: 'Pending', color: 'text-yellow-400', bg: 'bg-yellow-500/10' },
-  confirmed: { label: 'Confirmed', color: 'text-blue-400', bg: 'bg-blue-500/10' },
-  attended: { label: 'Attended', color: 'text-emerald-400', bg: 'bg-emerald-500/10' },
-  no_show: { label: 'No Show', color: 'text-red-400', bg: 'bg-red-500/10' },
-  cancelled: { label: 'Cancelled', color: 'text-white/40', bg: 'bg-white/5' },
+// Status pill: label, text colour, background and dot (Dec 2026 premium look).
+type Pill = { label: string; pill: string; dot: string }
+const STATUS_CONFIG: Record<string, Pill> = {
+  pending: { label: 'Waiting to confirm', pill: 'text-[#e2bc7a] bg-[rgba(216,169,90,0.13)]', dot: 'bg-[#e2bc7a]' },
+  confirmed: { label: 'Confirmed', pill: 'text-[#8fd9ea] bg-[rgba(78,205,230,0.12)]', dot: 'bg-[#8fd9ea]' },
+  attended: { label: 'Came · not joined', pill: 'text-[#c4b5fd] bg-[rgba(167,139,250,0.13)]', dot: 'bg-[#c4b5fd]' },
+  no_show: { label: 'Did not come', pill: 'text-[#f3a29d] bg-[rgba(224,115,109,0.13)]', dot: 'bg-[#f3a29d]' },
+  cancelled: { label: 'Cancelled', pill: 'text-[#a9b6ca] bg-white/[0.05]', dot: 'bg-[#8c9ab0]' },
+}
+const JOINED_PILL: Pill = { label: 'Joined', pill: 'text-[#7fd4ab] bg-[rgba(103,199,154,0.13)]', dot: 'bg-[#7fd4ab]' }
+const pillFor = (t: { status: string; converted: boolean }): Pill => (t.converted ? JOINED_PILL : STATUS_CONFIG[t.status] || STATUS_CONFIG.pending)
+
+function StatusPill({ t }: { t: { status: string; converted: boolean } }) {
+  const p = pillFor(t)
+  return (
+    <span className={`inline-flex items-center gap-[7px] whitespace-nowrap rounded-full px-2.5 py-[5px] text-xs font-semibold ${p.pill}`}>
+      <span className={`h-[7px] w-[7px] shrink-0 rounded-full ${p.dot}`} />{p.label}
+    </span>
+  )
+}
+
+// The date tile on each trial: weekday, day, month. "Any" when the family left the date open.
+function DateTile({ iso }: { iso: string | null }) {
+  const d = iso ? new Date(iso.slice(0, 10) + 'T00:00:00Z') : null
+  const ok = d && !isNaN(d.getTime())
+  return (
+    <div className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-xl bg-[#142236]" aria-label={ok ? d!.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }) : 'Any date'}>
+      {ok ? (
+        <>
+          <span className="text-[10.5px] font-bold uppercase leading-none tracking-[0.08em] text-[#8c9ab0]">{d!.toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'UTC' })}</span>
+          <span className="font-display mt-0.5 text-[20px] font-extrabold leading-none tabular-nums text-white">{d!.getUTCDate()}</span>
+          <span className="mt-0.5 text-[10px] font-semibold leading-none text-[#8c9ab0]">{d!.toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' })}</span>
+        </>
+      ) : (
+        <span className="text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#8c9ab0]">Any</span>
+      )}
+    </div>
+  )
 }
 
 function getReminderBadge(t: Trial, stage: TrialStage): { label: string; color: string } | null {
@@ -129,7 +162,10 @@ export default function TrialManager({
     ? trials
     : filter === 'followup'
       ? trials.filter(t => needsFollowUp(stageById.get(t.id) ?? 'upcoming'))
-      : trials.filter(t => t.status === filter)
+      // 'notjoined' — came along but not joined yet (opened from the Needs you card).
+      : filter === 'notjoined'
+        ? trials.filter(t => t.status === 'attended' && !t.converted)
+        : trials.filter(t => t.status === filter)
 
   const followupCount = trials.filter(t => needsFollowUp(stageById.get(t.id) ?? 'upcoming')).length
 
@@ -184,15 +220,26 @@ export default function TrialManager({
     // owner can switch to it without leaving the page. Read-only — uses
     // the existing per-row "Cancel"/"Attended"/"No Show" actions only.
     { key: 'followup', label: `Follow-up due${followupCount > 0 ? ` (${followupCount})` : ''}` },
+    // Opened from the Needs you card; only shown while chosen.
+    ...(filter === 'notjoined' ? [{ key: 'notjoined', label: 'Came, not joined' }] : []),
+    ...(filter === 'no_show' ? [{ key: 'no_show', label: 'Did not come' }] : []),
   ]
+  const filterLabel = tabs.find((x) => x.key === filter)?.label ?? filter
 
-  // The buttons for one trial. Shared by the table (wide screens) and the cards (phones),
-  // so a phone gets every action the table has.
-  // Phone-card button looks: one cyan primary per card, bordered secondaries. The table keeps its small chips.
-  const CARD_PRIMARY = 'order-first w-full rounded-xl bg-[#4ecde6] px-4 py-3 text-sm font-bold text-[#06121c] transition-opacity hover:opacity-90 disabled:opacity-50'
-  const CARD_SECOND = 'flex-1 whitespace-nowrap rounded-xl border border-[#243652] bg-white/[0.02] px-3 py-2.5 text-sm font-semibold text-white/80 transition-colors hover:border-white/30 hover:text-white disabled:opacity-50'
+  // Needs you → show that group of trials in the list and bring the list into view.
+  function showFilter(key: string) {
+    setFilter(key)
+    if (typeof document !== 'undefined') document.getElementById('trial-list')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
+  // The buttons for one trial. Shared by the list (wide screens) and the cards (phones),
+  // so a phone gets every action the list has.
+  // One cyan primary for the step that matters (Confirm; the joining link), quiet #142236 for the rest.
+  const CARD_PRIMARY = 'order-first w-full rounded-xl bg-[#4ecde6] px-4 py-3 text-sm font-bold text-[#04141a] transition-colors hover:bg-[#8fe3f2] disabled:opacity-50'
+  const CARD_SECOND = 'flex-1 whitespace-nowrap rounded-xl bg-[#142236] px-3 py-2.5 text-sm font-semibold text-[#f2f5fb] transition-colors hover:bg-[#1b2b44] disabled:opacity-50'
+  const ROW_PRIMARY = 'inline-flex h-[34px] items-center whitespace-nowrap rounded-[9px] bg-[#4ecde6] px-3.5 text-[13px] font-semibold text-[#04141a] transition-colors hover:bg-[#8fe3f2] disabled:opacity-50'
+  const ROW_QUIET = 'inline-flex h-[34px] items-center whitespace-nowrap rounded-[9px] bg-[#142236] px-3.5 text-[13px] font-medium text-[#f2f5fb] transition-colors hover:bg-[#1b2b44] disabled:opacity-50'
   const rowActions = (t: Trial, card = false) => {
-    const stage = stageById.get(t.id) ?? 'upcoming'
     return (
       <>
                           {/* Sprint 6 — WhatsApp deep-link. Chooses the right
@@ -216,6 +263,7 @@ export default function TrialManager({
                             }
                             iconOnly
                             testId="trial-row-whatsapp"
+                            className="!h-[34px] !w-[34px] shrink-0 !justify-center !rounded-[9px] !border-0 !bg-[#142236] !p-0 !text-[#4ecde6] hover:!bg-[#1b2b44]"
                           />}
                           {/* Trial Conversion 1A — Phase 4: per-row copyable
                               personalised signup link. Includes ?trial=<id> +
@@ -225,7 +273,7 @@ export default function TrialManager({
                           {academySlug && !t.converted && (!card || t.status === 'attended') && (
                             <button
                               onClick={() => copySignupLink(t)}
-                              className={card ? CARD_SECOND : "px-2.5 py-1 rounded-md text-xs font-semibold bg-cyan-500/10 text-cyan-300 hover:bg-cyan-500/20 transition-colors"}
+                              className={card ? CARD_SECOND : ROW_QUIET}
                               title="Copy this family's joining link, to send by text"
                             >
                               {copiedTrialId === t.id ? 'Copied' : card ? 'Copy joining link' : 'Copy link'}
@@ -236,7 +284,7 @@ export default function TrialManager({
                               data-testid="trial-confirm"
                               onClick={() => updateStatus(t.id, 'confirmed')}
                               disabled={loading === t.id}
-                              className={card ? CARD_PRIMARY : "px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-500/10 text-blue-400 hover:bg-blue-500/20 transition-colors disabled:opacity-50"}
+                              className={card ? CARD_PRIMARY : `${ROW_PRIMARY} order-first`}
                             >
                               {card ? 'Confirm trial' : 'Confirm'}
                             </button>
@@ -246,16 +294,16 @@ export default function TrialManager({
                               <button
                                 onClick={() => updateStatus(t.id, 'attended')}
                                 disabled={loading === t.id}
-                                className={card ? CARD_PRIMARY : "px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 transition-colors disabled:opacity-50"}
+                                className={card ? CARD_PRIMARY : `${ROW_QUIET} order-first`}
                               >
-                                {card ? 'They came' : 'Attended'}
+                                They came
                               </button>
                               <button
                                 onClick={() => updateStatus(t.id, 'no_show')}
                                 disabled={loading === t.id}
-                                className={card ? CARD_SECOND : "px-2.5 py-1 rounded-md text-xs font-semibold bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-colors disabled:opacity-50"}
+                                className={card ? CARD_SECOND : ROW_QUIET}
                               >
-                                {card ? 'Did not come' : 'No Show'}
+                                Did not come
                               </button>
                             </>
                           )}
@@ -267,7 +315,7 @@ export default function TrialManager({
                             <button
                               onClick={() => updateStatus(t.id, 'cancelled')}
                               disabled={loading === t.id}
-                              className={card ? CARD_SECOND : "px-2.5 py-1 rounded-md text-xs font-semibold text-white/30 hover:text-red-400 transition-colors disabled:opacity-50"}
+                              className={card ? CARD_SECOND : `${ROW_QUIET} !bg-transparent text-[#8c9ab0] hover:!text-[#f3a29d]`}
                             >
                               {card ? 'Cancel trial' : 'Cancel'}
                             </button>
@@ -287,174 +335,145 @@ export default function TrialManager({
   }
 
   return (
-    <div>
-      {/* Filter tabs */}
-      <div className="flex gap-1 mb-4 bg-[#0f1a2b] rounded-full p-1 w-fit max-w-full overflow-x-auto border border-[#1d2c42] [scrollbar-width:none]" data-testid="trial-tabs">
-        {tabs.map(tab => (
-          <button
-            key={tab.key}
-            onClick={() => setFilter(tab.key)}
-            className={`shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
-              filter === tab.key ? 'bg-[#4ecde6] text-[#06121c] shadow-sm' : 'text-white/40 hover:text-white/70'
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
-
-      {filtered.length === 0 ? (
-        <div className="bg-[#0f1a2b] rounded-2xl border border-[#1d2c42] p-12 text-center">
-          <p className="text-white/40">No trial bookings {filter !== 'all' ? `with status "${filter}"` : 'yet'}</p>
-        </div>
-      ) : (
-        <>
-        {/* Phones: one card per trial. The table hid the class and the date below 768px and
-            pushed its buttons off the right-hand edge, so on a phone a trial was a name and
-            a status with nothing to press (reported Oct 2026). */}
-        <ul className="space-y-4 md:hidden" data-testid="trial-cards">
-          {filtered.map((t) => {
-            const cfg = STATUS_CONFIG[t.status] || STATUS_CONFIG.pending
-            const stage = stageById.get(t.id) ?? 'upcoming'
-            const badge = getReminderBadge(t, stage)
-            const paid = paidTrialPence(t.notes)
-            const when = t.preferredDate
-              ? new Date(t.preferredDate.slice(0, 10) + 'T00:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })
-              : 'Any date'
-            const initials = t.childName.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() || '').join('')
-            const live = !t.converted && ['pending', 'confirmed', 'attended'].includes(t.status)
-            // One line that tells the academy what to do next with this trial.
-            const next = t.converted ? null
-              : t.status === 'pending' ? 'New booking. Confirm it so the parent knows to come.'
-              : t.status === 'confirmed' ? 'After the session, say whether they came.'
-              : t.status === 'attended' ? (t.joinLinkSentAt ? 'Joining link sent. Waiting for them to pay.' : 'They came. Invite them to join.')
-              : null
-            return (
-              <li key={t.id} className="relative overflow-hidden rounded-3xl border border-[#243652] bg-gradient-to-b from-[#132238] to-[#0d1726] p-5 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.9)]" data-testid="trial-card">
-                <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-44 w-44 rounded-full bg-[#4ecde6]/10 blur-3xl" />
-                <div className="relative flex items-center gap-3.5">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#0b1524] text-sm font-bold text-[#4ecde6] ring-2 ring-[#4ecde6]/40">{initials || '?'}</div>
-                  <div className="min-w-0 flex-1">
-                    <p className="line-clamp-2 break-words text-[17px] font-bold leading-tight text-white">{t.childName}</p>
-                    <p className="mt-0.5 text-[13px] text-white/50">{t.childAge ? `Age ${t.childAge}` : 'Age not given'}</p>
-                  </div>
-                  <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs font-semibold text-white/85">
-                    <span className={`h-1.5 w-1.5 rounded-full ${t.converted ? 'bg-[#4ecde6]' : live ? 'bg-[#4ecde6]' : 'bg-white/30'}`} />{t.converted ? 'Joined' : cfg.label}
-                  </span>
-                </div>
-
-                <div className="relative mt-4 grid grid-cols-2 divide-x divide-white/[0.07] rounded-2xl border border-white/[0.07] bg-[#0b1524]/70">
-                  <div className="min-w-0 px-3.5 py-3"><p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/40">Class</p><p className="mt-1 truncate text-sm font-semibold text-white">{t.groupName || 'Any class'}</p></div>
-                  <div className="min-w-0 px-3.5 py-3"><p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/40">Trial date</p><p className="mt-1 truncate text-sm font-semibold text-white">{when}</p></div>
-                </div>
-
-                <div className="relative mt-3 flex items-center gap-3">
-                  <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-white/35" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="12" cy="8" r="3.5" /><path d="M5 20c.8-3.6 3.5-5.5 7-5.5s6.2 1.9 7 5.5" /></svg>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-white/90">{t.parentName}</p>
-                    {t.parentPhone && <p className="text-xs text-white/45">{t.parentPhone}</p>}
-                  </div>
-                  {t.parentPhone && (
-                    <a href={`tel:${t.parentPhone.replace(/\s+/g, '')}`} aria-label={`Call ${t.parentName}`} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#243652] text-[#4ecde6] transition-colors hover:border-[#4ecde6]/60" data-testid="trial-call">
-                      <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M6.5 3.5h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.7a2 2 0 0 1 2-2.2Z" /></svg>
-                    </a>
-                  )}
-                  <WhatsAppButton
-                    phone={t.parentPhone}
-                    message={(t.status === 'attended' ? WA_TEMPLATES.trialFollowUp : WA_TEMPLATES.trialChase)({ parentName: t.parentName, academyName, childName: t.childName }) + (t.status === 'attended' && academySlug ? ` You can join here: ${baseUrl}${trialJoinPath(academySlug, t.id)}` : '')}
-                    iconOnly
-                    testId="trial-card-whatsapp"
-                    className="!h-10 !w-10 shrink-0 !justify-center !rounded-full !border-[#243652] !bg-transparent !p-0 !text-[#4ecde6] hover:!border-[#4ecde6]/60 [&_svg]:!h-[18px] [&_svg]:!w-[18px]"
-                  />
-                </div>
-
-                {(paid != null || (badge && !t.converted)) && (
-                  <div className="relative mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-white/55">
-                    {paid != null && <span data-testid="trial-paid"><span className="font-semibold text-white/85">Paid £{(paid / 100).toFixed(2)}</span> online</span>}
-                    {badge && !t.converted && <span>{badge.label}</span>}
-                  </div>
-                )}
-
-                {next && (
-                  <div className="relative mt-4 rounded-2xl border border-[#4ecde6]/25 bg-[#4ecde6]/[0.06] px-3.5 py-3" data-testid="trial-next-step">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#4ecde6]">Next step</p>
-                    <p className="mt-1 text-sm text-white/90">{next}</p>
-                  </div>
-                )}
-                <div className="relative mt-4 flex flex-wrap items-center gap-2" data-testid="trial-card-actions">{rowActions(t, true)}</div>
-              </li>
-            )
-          })}
-        </ul>
-        <div className="hidden bg-[#0f1a2b] rounded-2xl border border-[#1d2c42] overflow-hidden md:block" data-testid="trial-table">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-[#1d2c42]">
-                  <th className="text-left px-4 py-3 font-semibold text-white/50 text-xs">Child</th>
-                  <th className="text-left px-4 py-3 font-semibold text-white/50 text-xs">Parent</th>
-                  <th className="text-left px-4 py-3 font-semibold text-white/50 text-xs hidden md:table-cell">Class</th>
-                  <th className="text-left px-4 py-3 font-semibold text-white/50 text-xs hidden lg:table-cell">Date</th>
-                  <th className="text-left px-4 py-3 font-semibold text-white/50 text-xs">Status</th>
-                  <th className="text-left px-4 py-3 font-semibold text-white/50 text-xs hidden lg:table-cell">Funnel</th>
-                  <th className="text-right px-4 py-3 font-semibold text-white/50 text-xs">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filtered.map((t) => {
-                  const cfg = STATUS_CONFIG[t.status] || STATUS_CONFIG.pending
-                  const stage = stageById.get(t.id) ?? 'upcoming'
-                  const badge = getReminderBadge(t, stage)
-                  return (
-                    <tr key={t.id} className="border-b border-[#1d2c42]/50 hover:bg-white/[0.02]">
-                      <td className="px-4 py-3">
-                        <p className="font-medium text-white">{t.childName}</p>
-                        {t.childAge && <p className="text-xs text-white/40">Age {t.childAge}</p>}
-                      </td>
-                      <td className="px-4 py-3">
-                        <p className="font-medium text-white/80">{t.parentName}</p>
-                        <p className="text-xs text-white/40">{t.parentEmail}</p>
-                      </td>
-                      <td className="px-4 py-3 hidden md:table-cell text-white/50">
-                        {t.groupName || 'Any'}
-                      </td>
-                      <td className="px-4 py-3 hidden lg:table-cell text-white/50">
-                        {t.preferredDate
-                          ? new Date(t.preferredDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
-                          : 'Flexible'}
-                      </td>
-                      <td className="px-4 py-3">
-                        <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${cfg.bg} ${cfg.color}`}>
-                          {cfg.label}
-                        </span>
-                        {/* A paid trial's money never showed anywhere an academy looks, so it read as unpaid (Talent FA, Oct 2026). */}
-                        {paidTrialPence(t.notes) != null && (
-                          <span data-testid="trial-paid" className="ml-1.5 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300">
-                            Paid £{(paidTrialPence(t.notes)! / 100).toFixed(2)}
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-4 py-3 hidden lg:table-cell">
-                        {badge ? (
-                          <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${badge.color}`}>
-                            {badge.label}
-                          </span>
-                        ) : (
-                          <span className="text-xs text-white/20">—</span>
-                        )}
-                      </td>
-                      <td className="px-4 py-3 text-right">
-                        <div className="flex items-center gap-1 justify-end flex-wrap">{rowActions(t)}</div>
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
+    <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px] xl:items-start">
+      <section
+        id="trial-list"
+        className="min-w-0 scroll-mt-4 md:rounded-[18px] md:border md:border-white/[0.06] md:bg-[#0f1a2b] md:px-6 md:pb-2.5 md:pt-1.5 md:shadow-[0_18px_40px_rgba(0,0,0,0.32)]"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 md:pt-4">
+          <h2 className="font-display text-[18px] font-extrabold tracking-[-0.02em]">Upcoming and recent</h2>
+          {/* Filter tabs */}
+          <div className="flex max-w-full gap-1 overflow-x-auto rounded-[10px] border border-white/[0.06] bg-[#0b1424] p-1 [scrollbar-width:none]" data-testid="trial-tabs">
+            {tabs.map(tab => (
+              <button
+                key={tab.key}
+                onClick={() => setFilter(tab.key)}
+                className={`h-7 shrink-0 whitespace-nowrap rounded-[7px] px-3 text-[12.5px] transition-colors ${
+                  filter === tab.key ? 'bg-[#4ecde6] font-semibold text-[#04141a]' : 'text-[#c4cfdf] hover:text-white'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
           </div>
         </div>
-        </>
-      )}
+
+        {filtered.length === 0 ? (
+          <div className="rounded-[18px] border border-white/[0.06] bg-[#0f1a2b] p-12 text-center md:mb-3 md:border-0 md:bg-transparent md:p-10">
+            <p className="text-[#8c9ab0]">No trial bookings {filter !== 'all' ? `in “${filterLabel}”` : 'yet'}</p>
+          </div>
+        ) : (
+          <>
+          {/* Phones: one card per trial. The table hid the class and the date below 768px and
+              pushed its buttons off the right-hand edge, so on a phone a trial was a name and
+              a status with nothing to press (reported Oct 2026). */}
+          <ul className="space-y-4 md:hidden" data-testid="trial-cards">
+            {filtered.map((t) => {
+              const stage = stageById.get(t.id) ?? 'upcoming'
+              const badge = getReminderBadge(t, stage)
+              const paid = paidTrialPence(t.notes)
+              // One line that tells the academy what to do next with this trial.
+              const next = t.converted ? null
+                : t.status === 'pending' ? 'New booking. Confirm it so the parent knows to come.'
+                : t.status === 'confirmed' ? 'After the session, say whether they came.'
+                : t.status === 'attended' ? (t.joinLinkSentAt ? 'Joining link sent. Waiting for them to pay.' : 'They came. Invite them to join.')
+                : null
+              return (
+                <li key={t.id} className="rounded-[20px] border border-white/[0.06] bg-[#0f1a2b] p-4 shadow-[0_18px_40px_rgba(0,0,0,0.32)]" data-testid="trial-card">
+                  <div className="flex items-start gap-3.5">
+                    <DateTile iso={t.preferredDate} />
+                    <div className="min-w-0 flex-1">
+                      <p className="line-clamp-2 break-words text-[15px] font-semibold leading-snug text-white">
+                        {t.childName}{t.childAge ? <span className="text-[13px] font-medium text-[#8c9ab0]"> · Age {t.childAge}</span> : null}
+                      </p>
+                      <p className="mt-0.5 truncate text-[12.5px] text-[#8c9ab0]">{t.groupName || 'Any class'}</p>
+                      <div className="mt-2"><StatusPill t={t} /></div>
+                    </div>
+                  </div>
+
+                  <div className="mt-3.5 flex items-center gap-3 rounded-xl bg-[#142236] px-3 py-2.5">
+                    <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-[#8c9ab0]" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="12" cy="8" r="3.5" /><path d="M5 20c.8-3.6 3.5-5.5 7-5.5s6.2 1.9 7 5.5" /></svg>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold text-[#f2f5fb]">{t.parentName}</p>
+                      {t.parentPhone && <p className="text-xs tabular-nums text-[#8c9ab0]">{t.parentPhone}</p>}
+                    </div>
+                    {t.parentPhone && (
+                      <a href={`tel:${t.parentPhone.replace(/\s+/g, '')}`} aria-label={`Call ${t.parentName}`} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#0f1a2b] text-[#4ecde6] transition-colors hover:bg-[#1b2b44]" data-testid="trial-call">
+                        <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M6.5 3.5h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.7a2 2 0 0 1 2-2.2Z" /></svg>
+                      </a>
+                    )}
+                    <WhatsAppButton
+                      phone={t.parentPhone}
+                      message={(t.status === 'attended' ? WA_TEMPLATES.trialFollowUp : WA_TEMPLATES.trialChase)({ parentName: t.parentName, academyName, childName: t.childName }) + (t.status === 'attended' && academySlug ? ` You can join here: ${baseUrl}${trialJoinPath(academySlug, t.id)}` : '')}
+                      iconOnly
+                      testId="trial-card-whatsapp"
+                      className="!h-10 !w-10 shrink-0 !justify-center !rounded-full !border-0 !bg-[#0f1a2b] !p-0 !text-[#4ecde6] hover:!bg-[#1b2b44] [&_svg]:!h-[18px] [&_svg]:!w-[18px]"
+                    />
+                  </div>
+
+                  {(paid != null || (badge && !t.converted)) && (
+                    <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#a9b6ca]">
+                      {paid != null && <span data-testid="trial-paid"><span className="font-semibold tabular-nums text-[#7fd4ab]">Paid £{(paid / 100).toFixed(2)}</span> online</span>}
+                      {badge && !t.converted && <span>{badge.label}</span>}
+                    </div>
+                  )}
+
+                  {next && (
+                    <div className="mt-3.5 rounded-xl border border-[#4ecde6]/20 bg-[#4ecde6]/[0.06] px-3.5 py-3" data-testid="trial-next-step">
+                      <p className="text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#4ecde6]">Next step</p>
+                      <p className="mt-1 text-sm text-[#f2f5fb]">{next}</p>
+                    </div>
+                  )}
+                  <div className="mt-3.5 flex flex-wrap items-center gap-2" data-testid="trial-card-actions">{rowActions(t, true)}</div>
+                </li>
+              )
+            })}
+          </ul>
+
+          {/* Wider screens: one row per trial — date tile, child, status, then the buttons. */}
+          <ul className="hidden @container md:block" data-testid="trial-table">
+            {filtered.map((t) => {
+              const stage = stageById.get(t.id) ?? 'upcoming'
+              const badge = getReminderBadge(t, stage)
+              const paid = paidTrialPence(t.notes)
+              return (
+                <li key={t.id} className="grid grid-cols-[56px_minmax(0,1fr)] items-start gap-x-4 gap-y-3 border-t border-white/[0.05] py-[13px] @2xl:grid-cols-[56px_minmax(0,1fr)_auto_minmax(0,260px)] @2xl:items-center">
+                  <DateTile iso={t.preferredDate} />
+                  <div className="min-w-0 self-center">
+                    <p className="truncate text-[15px] font-semibold text-white">
+                      {t.childName}{t.childAge ? <span className="text-[13px] font-medium text-[#8c9ab0]"> · Age {t.childAge}</span> : null}
+                    </p>
+                    <p className="mt-1 truncate text-[12.5px] text-[#8c9ab0]">{t.groupName || 'Any class'} · {t.parentName}</p>
+                    <p className="truncate text-[12px] text-[#8c9ab0]/80">{t.parentEmail}</p>
+                    {/* When the list is narrow the status sits under the name. */}
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5 @2xl:hidden">
+                      <StatusPill t={t} />
+                      {paid != null && <span className="rounded-full bg-[rgba(103,199,154,0.13)] px-2 py-[3px] text-[11px] font-semibold tabular-nums text-[#7fd4ab]">Paid £{(paid / 100).toFixed(2)}</span>}
+                      {badge && !t.converted && <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${badge.color}`}>{badge.label}</span>}
+                    </div>
+                  </div>
+                  <div className="hidden min-w-0 flex-col items-start gap-1.5 @2xl:flex">
+                    <StatusPill t={t} />
+                    {/* A paid trial's money never showed anywhere an academy looks, so it read as unpaid (Talent FA, Oct 2026). */}
+                    {paid != null && (
+                      <span data-testid="trial-paid" className="rounded-full bg-[rgba(103,199,154,0.13)] px-2 py-[3px] text-[11px] font-semibold tabular-nums text-[#7fd4ab]">
+                        Paid £{(paid / 100).toFixed(2)}
+                      </span>
+                    )}
+                    {badge && !t.converted && (
+                      <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${badge.color}`}>{badge.label}</span>
+                    )}
+                  </div>
+                  <div className="col-span-2 flex flex-wrap items-center justify-end gap-2 @2xl:col-span-1">{rowActions(t)}</div>
+                </li>
+              )
+            })}
+          </ul>
+          </>
+        )}
+      </section>
+
+      <TrialNeedsYou trials={trials} loadingId={loading} onConfirm={(id) => updateStatus(id, 'confirmed')} onShow={showFilter} />
     </div>
   )
 }

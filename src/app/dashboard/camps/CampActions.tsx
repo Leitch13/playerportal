@@ -167,14 +167,14 @@ export default function CampActions({ campId, campName, isPublished, orgSlug, ed
     }
   }
 
-  const menuItem = 'w-full text-left px-4 py-2.5 text-sm text-white/80 hover:bg-white/5 transition-colors'
+  const menuItem = 'w-full text-left px-4 py-2.5 text-sm text-[#c4cfdf] hover:bg-white/5 hover:text-white transition-colors disabled:opacity-50'
 
   return (
     <>
       <button
         ref={btnRef}
         onClick={() => setOpen(!open)}
-        className="p-1.5 rounded-lg text-white/40 hover:text-white hover:bg-white/10 transition-colors"
+        className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-[10px] bg-[#142236] text-[#c4cfdf] hover:bg-[#1b2b44] hover:text-white transition-colors"
         aria-label="Camp actions"
       >
         <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
@@ -188,11 +188,11 @@ export default function CampActions({ campId, campName, isPublished, orgSlug, ed
         <>
           <div className="fixed inset-0 z-[100]" onClick={() => setOpen(false)} />
           <div
-            className="fixed z-[101] w-48 rounded-xl border border-[#293b58] bg-[#142236] shadow-2xl py-1"
+            className="fixed z-[101] w-52 rounded-xl border border-white/[0.08] bg-[#142236] shadow-[0_18px_40px_rgba(0,0,0,0.45)] py-1"
             style={{ top: coords.top, right: coords.right }}
           >
             {/* Sprint 9 — View roster (admin per-camp page) */}
-            <Link href={`/dashboard/camps/${campId}`} className={menuItem} onClick={() => setOpen(false)}>
+            <Link href={`/dashboard/camps/${campId}`} className={`block ${menuItem}`} onClick={() => setOpen(false)}>
               View roster
             </Link>
             {/* Camps Safe Edit — Phase 1A. Flag-gated edit entry. */}
