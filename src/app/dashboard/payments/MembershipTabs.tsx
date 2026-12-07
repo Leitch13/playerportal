@@ -33,7 +33,7 @@ export default function MembershipTabs({
       <div
         role="tablist"
         aria-label="Membership sections"
-        className="inline-flex rounded-xl border border-white/10 bg-[#0f1a2b] p-1 text-sm"
+        className="grid w-full grid-cols-3 gap-1 rounded-2xl border border-[#243652] bg-[#0b1524] p-1 text-[13px] sm:inline-grid sm:w-auto sm:text-sm"
       >
         {TABS.map((t) => {
           const active = tab === t.id
@@ -44,8 +44,8 @@ export default function MembershipTabs({
               role="tab"
               aria-selected={active}
               onClick={() => setTab(t.id)}
-              className={`rounded-lg px-3 py-1.5 font-semibold transition-colors ${
-                active ? 'bg-[#4ecde6] text-[#0a0a0a]' : 'text-white/60 hover:text-white'
+              className={`rounded-xl px-2 py-2 font-semibold leading-tight transition-colors sm:px-3 ${
+                active ? 'bg-[#4ecde6]/15 text-[#4ecde6] ring-1 ring-[#4ecde6]/40' : 'text-white/55 hover:text-white'
               }`}
             >
               {t.label}

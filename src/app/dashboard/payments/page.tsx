@@ -419,44 +419,54 @@ async function ParentPayments({
       <>
         <UnconfirmedMembershipCards items={unconfirmed} />
         {success && (
-          <div className="rounded-lg border border-[#4ecde6]/30 bg-[#4ecde6]/10 px-4 py-3 text-sm font-medium text-[#4ecde6]">Payment successful! Your balance will update shortly.</div>
+          <div className="rounded-2xl border border-[#4ecde6]/30 bg-[#4ecde6]/10 px-4 py-3 text-sm font-medium text-[#4ecde6]">Payment successful! Your balance will update shortly.</div>
         )}
         {cancelled && (
-          <div className="rounded-lg border border-orange-500/30 bg-orange-500/10 px-4 py-3 text-sm font-medium text-orange-400">Payment was cancelled. You can try again anytime.</div>
+          <div className="rounded-2xl border border-orange-500/30 bg-orange-500/10 px-4 py-3 text-sm font-medium text-orange-400">Payment was cancelled. You can try again anytime.</div>
         )}
         {subSuccess && (
-          <div className="rounded-lg border border-[#4ecde6]/30 bg-[#4ecde6]/10 px-4 py-3 text-sm font-medium text-[#4ecde6]">Subscription activated! Welcome aboard.</div>
+          <div className="rounded-2xl border border-[#4ecde6]/30 bg-[#4ecde6]/10 px-4 py-3 text-sm font-medium text-[#4ecde6]">Subscription activated! Welcome aboard.</div>
         )}
         {subCancelled && (
-          <div className="rounded-lg border border-orange-500/30 bg-orange-500/10 px-4 py-3 text-sm font-medium text-orange-400">Subscription setup was cancelled. You can subscribe anytime.</div>
+          <div className="rounded-2xl border border-orange-500/30 bg-orange-500/10 px-4 py-3 text-sm font-medium text-orange-400">Subscription setup was cancelled. You can subscribe anytime.</div>
         )}
       </>
     )
 
+    // Premium look (Dec 2026): the Payment Methods tab. Not repeated on Overview (the Billing card there
+    // already has the card on file and its button).
     const paymentMethodPanel = (
-      <div className="rounded-[18px] border border-white/[0.06] bg-[#0f1a2b] shadow-[0_18px_40px_rgba(0,0,0,0.32)] p-5">
-        <p className="mb-2 text-xs font-medium uppercase tracking-wider text-white/60">Payment Method</p>
-        <p className="text-sm text-white/70">Your payment method is managed securely via Stripe.</p>
-        {hasStripeCustomer ? (
-          <div className="mt-3"><ManageBillingButton /></div>
-        ) : (
-          <p className="mt-2 text-xs text-white/60">No card on file yet — it&rsquo;s added when you subscribe.</p>
-        )}
+      <div className={M_CARD}>
+        {M_GLOW}
+        <div className="relative flex items-start gap-3">
+          <div aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#243652] bg-[#0b1524]">
+            <svg aria-hidden className="h-4 w-4 shrink-0 text-[#4ecde6]" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M3 10h18M5 6h14a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2zm2 9h3" /></svg>
+          </div>
+          <div className="min-w-0">
+            <p className={M_EYEBROW}>Payment Method</p>
+            <p className="mt-1 text-sm text-white/75">Your payment method is managed securely via Stripe.</p>
+            {hasStripeCustomer ? (
+              <div className="mt-3"><ManageBillingButton /></div>
+            ) : (
+              <p className="mt-2 text-xs text-white/55">No card on file yet — it&rsquo;s added when you subscribe.</p>
+            )}
+          </div>
+        </div>
       </div>
     )
 
     const quarterlyExplainer = (
-      <div className="rounded-2xl border border-[#4ecde6]/20 bg-[#4ecde6]/[0.04] p-5" data-testid="quarterly-explainer">
+      <div className="rounded-2xl border border-[#243652] bg-[#0b1524] p-4" data-testid="quarterly-explainer">
         <p className="mb-2 text-sm font-semibold text-white">Prefer to pay quarterly?</p>
-        <ul className="space-y-1 text-sm text-white/70">
-          <li>• Quarterly means paying once every 3 months.</li>
-          <li>• Your membership remains active during the full billing period.</li>
-          <li>• Cancellation still follows your academy&rsquo;s policy.</li>
-          <li>• To ask about quarterly billing, message your academy — this page doesn&rsquo;t switch billing automatically.</li>
+        <ul className="space-y-1.5 text-sm text-white/70">
+          <li className="flex gap-2"><span aria-hidden className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[#4ecde6]" />Quarterly means paying once every 3 months.</li>
+          <li className="flex gap-2"><span aria-hidden className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[#4ecde6]" />Your membership remains active during the full billing period.</li>
+          <li className="flex gap-2"><span aria-hidden className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[#4ecde6]" />Cancellation still follows your academy&rsquo;s policy.</li>
+          <li className="flex gap-2"><span aria-hidden className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[#4ecde6]" />To ask about quarterly billing, message your academy — this page doesn&rsquo;t switch billing automatically.</li>
         </ul>
         <Link
           href="/dashboard/messages"
-          className="mt-3 inline-block rounded-lg border border-[#4ecde6]/30 bg-[#4ecde6]/10 px-4 py-2 text-sm font-semibold text-[#4ecde6] transition hover:bg-[#4ecde6]/20"
+          className="mt-3 inline-block rounded-xl border border-[#243652] px-4 py-2.5 text-sm font-semibold text-white/80 transition-colors hover:border-white/30 hover:text-white"
         >
           Ask academy about quarterly billing →
         </Link>
@@ -464,53 +474,74 @@ async function ParentPayments({
     )
 
     const trustBar = (
-      <div className="grid grid-cols-2 gap-3 rounded-[18px] border border-white/[0.06] bg-[#0f1a2b] shadow-[0_18px_40px_rgba(0,0,0,0.32)] p-4 text-xs text-white/60 sm:grid-cols-4">
-        <div><span className="block font-semibold text-white"> Cancel anytime</span>No long-term contracts</div>
-        <div><span className="block font-semibold text-white"> Secure payments</span>Powered by Stripe</div>
-        <div><span className="block font-semibold text-white"> Save with longer plans</span>Ask about quarterly billing</div>
-        <div><span className="block font-semibold text-white"> Dedicated support</span>We&rsquo;re here to help</div>
+      <div className="grid grid-cols-1 gap-3 text-xs text-white/55 min-[400px]:grid-cols-2 sm:grid-cols-4">
+        <div className="flex gap-2.5"><svg aria-hidden className="h-4 w-4 shrink-0 text-[#4ecde6]" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M4 4l16 16M20 4L4 20" /></svg><div><span className="block font-semibold text-white">Cancel anytime</span>No long-term contracts</div></div>
+        <div className="flex gap-2.5"><svg aria-hidden className="h-4 w-4 shrink-0 text-[#4ecde6]" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z" /></svg><div><span className="block font-semibold text-white">Secure payments</span>Powered by Stripe</div></div>
+        <div className="flex gap-2.5"><svg aria-hidden className="h-4 w-4 shrink-0 text-[#4ecde6]" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z" /></svg><div><span className="block font-semibold text-white">Save with longer plans</span>Ask about quarterly billing</div></div>
+        <div className="flex gap-2.5"><svg aria-hidden className="h-4 w-4 shrink-0 text-[#4ecde6]" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.86 9.86 0 01-4-.8L3 20l1.3-3.9A7.96 7.96 0 013 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" /></svg><div><span className="block font-semibold text-white">Dedicated support</span>We&rsquo;re here to help</div></div>
       </div>
     )
 
+    // Overview, shortest first: money owed, the summary card, billing, children and classes;
+    // then the rarely-needed parts behind "Show more". Every section is the same component as before.
     const overviewPanel = (
-      <div className="space-y-6">
+      <div className="space-y-4 sm:space-y-6">
         <OutstandingInvoices rows={outstandingRows} />
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-          <div className="space-y-6 lg:col-span-2">
-            <MembershipOverview activeSubs={activeSubs as Parameters<typeof MembershipOverview>[0]['activeSubs']} outstanding={outstanding} />
-            <BillingPanel facts={billingFacts} />
-            {paymentMethodPanel}
-            {quarterlyExplainer}
+        <MembershipOverview activeSubs={activeSubs as Parameters<typeof MembershipOverview>[0]['activeSubs']} outstanding={outstanding} />
+        <BillingPanel facts={billingFacts} />
+
+        <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-2">
+          <MyChildrenList children={childSummaries} />
+          <ActiveClassesList classes={activeClassesEnriched} retentionEnabled={retentionEnabled} retentionPercent={retentionPercent} retentionMonths={retentionMonths} />
+        </div>
+
+        {/* Plans: open when there is no membership yet (the summary card's "See available plans" jumps here). */}
+        <details className={`${M_CARD} group`} open={activeSubs.length === 0}>
+          {M_GLOW}
+          <M_Summary title="Add a membership" note="Plans for another child or another class" />
+          <div className="relative mt-4">
+            <AvailableUpgrades plans={(plans || []) as Parameters<typeof AvailableUpgrades>[0]['plans']} hasActiveSub={activeSubs.length > 0} quarterlyEnabled={quarterlyEnabledForOrg} myChildren={(myPlayers || []).map((p) => ({ id: p.id as string, first_name: p.first_name as string | null, last_name: p.last_name as string | null }))} classes={joinableClasses} childClassIds={childClassIds} />
           </div>
-          <div className="space-y-6">
-            <div className="rounded-[18px] border border-white/[0.06] bg-[#0f1a2b] shadow-[0_18px_40px_rgba(0,0,0,0.32)] p-5">
-              <p className="mb-3 text-xs font-medium uppercase tracking-wider text-white/60">What you get</p>
-              <ul className="space-y-2 text-sm text-white/80">
+        </details>
+
+        <details className={`${M_CARD} group`}>
+          {M_GLOW}
+          <M_Summary title="Manage membership" note={activeSubs.length > 0 ? 'Add a class or sibling, upgrade, message or cancel' : 'Add a class or sibling, upgrade or message the academy'} />
+          <div className="relative mt-4">
+            <MembershipManagement
+              hasActiveSub={activeSubs.length > 0}
+              noticeDays={cancellationNoticeDays}
+              policyText={cancellationPolicy}
+              academyName={academyName}
+              academyWhatsappPhone={academyWhatsappPhone}
+              firstChildFirstName={firstChildFirstName}
+            />
+          </div>
+        </details>
+
+        <details className={`${M_CARD} group`}>
+          {M_GLOW}
+          <M_Summary title="About your membership" note="What you get, paying quarterly and getting help" />
+          <div className="relative mt-4 space-y-4">
+            <div>
+              <p className={`mb-2.5 ${M_EYEBROW}`}>What you get</p>
+              <ul className="grid grid-cols-1 gap-2 text-sm text-white/80 sm:grid-cols-2">
                 {whatYouGet.map((f) => (
-                  <li key={f} className="flex items-center gap-2"><span className="text-emerald-400" aria-hidden></span>{f}</li>
+                  <li key={f} className="flex items-center gap-2"><svg aria-hidden className="h-4 w-4 shrink-0 text-[#4ecde6]" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>{f}</li>
                 ))}
               </ul>
             </div>
-            <div className="rounded-[18px] border border-white/[0.06] bg-[#0f1a2b] shadow-[0_18px_40px_rgba(0,0,0,0.32)] p-5">
-              <p className="mb-1 text-sm font-semibold text-white">Need help?</p>
-              <p className="mb-3 text-xs text-white/50">Contact the academy about your membership.</p>
-              <Link href="/dashboard/messages" className="inline-flex items-center gap-2 rounded-lg bg-[#4ecde6] px-4 py-2 text-sm font-semibold text-[#0a0a0a] transition hover:opacity-90"> Message Academy</Link>
+            {quarterlyExplainer}
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#243652] bg-[#0b1524] p-4">
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-white">Need help?</p>
+                <p className="text-xs text-white/50">Contact the academy about your membership.</p>
+              </div>
+              <Link href="/dashboard/messages" className="inline-flex items-center gap-2 rounded-xl bg-[#4ecde6] px-4 py-2.5 text-sm font-semibold text-[#04141a] transition hover:opacity-90">Message Academy</Link>
             </div>
+            <div className="border-t border-white/[0.06] pt-4">{trustBar}</div>
           </div>
-        </div>
-
-        <MyChildrenList children={childSummaries} />
-        <ActiveClassesList classes={activeClassesEnriched} retentionEnabled={retentionEnabled} retentionPercent={retentionPercent} retentionMonths={retentionMonths} />
-        <AvailableUpgrades plans={(plans || []) as Parameters<typeof AvailableUpgrades>[0]['plans']} hasActiveSub={activeSubs.length > 0} quarterlyEnabled={quarterlyEnabledForOrg} myChildren={(myPlayers || []).map((p) => ({ id: p.id as string, first_name: p.first_name as string | null, last_name: p.last_name as string | null }))} classes={joinableClasses} childClassIds={childClassIds} />
-        <MembershipManagement
-          hasActiveSub={activeSubs.length > 0}
-          noticeDays={cancellationNoticeDays}
-          policyText={cancellationPolicy}
-          academyName={academyName}
-          academyWhatsappPhone={academyWhatsappPhone}
-          firstChildFirstName={firstChildFirstName}
-        />
-        {trustBar}
+        </details>
       </div>
     )
 
@@ -522,29 +553,30 @@ async function ParentPayments({
     }
     const billingHistoryPanel = (
       <div className="space-y-4">
-        <div className="rounded-[18px] border border-white/[0.06] bg-[#0f1a2b] shadow-[0_18px_40px_rgba(0,0,0,0.32)] p-5">
-          <p className="mb-4 text-xs font-medium uppercase tracking-wider text-white/60">Billing summary</p>
-          <dl className="space-y-2 text-sm">
-            <div className="flex justify-between"><dt className="text-white/60">Last payment</dt><dd className="font-semibold text-white">{fmtGBP(billingFacts.lastPaymentAmount)} · {fmtDate(billingFacts.lastPaymentDate)}</dd></div>
-            <div className="flex justify-between"><dt className="text-white/60">Next payment</dt><dd className="font-semibold text-white">{fmtGBP(billingFacts.nextPaymentAmount)} · {fmtDate(billingFacts.nextPaymentDate)}</dd></div>
-            <div className="flex justify-between"><dt className="text-white/60">Total paid</dt><dd className="font-semibold text-white">{fmtGBP(billingFacts.totalPaid)}</dd></div>
-            <div className="flex justify-between"><dt className="text-white/60">Outstanding</dt><dd className={`font-semibold ${billingFacts.outstanding > 0 ? 'text-red-400' : 'text-white'}`}>{fmtGBP(billingFacts.outstanding)}</dd></div>
+        <div className={M_CARD}>
+          {M_GLOW}
+          <p className={`relative mb-3 ${M_EYEBROW}`}>Billing summary</p>
+          <dl className="relative divide-y divide-white/[0.06] text-sm">
+            <div className="flex justify-between gap-3 py-2.5"><dt className="text-white/60">Last payment</dt><dd className="text-right font-semibold tabular-nums text-white">{fmtGBP(billingFacts.lastPaymentAmount)} · {fmtDate(billingFacts.lastPaymentDate)}</dd></div>
+            <div className="flex justify-between gap-3 py-2.5"><dt className="text-white/60">Next payment</dt><dd className="text-right font-semibold tabular-nums text-white">{fmtGBP(billingFacts.nextPaymentAmount)} · {fmtDate(billingFacts.nextPaymentDate)}</dd></div>
+            <div className="flex justify-between gap-3 py-2.5"><dt className="text-white/60">Total paid</dt><dd className="text-right font-semibold tabular-nums text-white">{fmtGBP(billingFacts.totalPaid)}</dd></div>
+            <div className="flex justify-between gap-3 py-2.5"><dt className="text-white/60">Outstanding</dt><dd className={`text-right font-semibold tabular-nums ${billingFacts.outstanding > 0 ? 'text-red-400' : 'text-white'}`}>{fmtGBP(billingFacts.outstanding)}</dd></div>
           </dl>
-          <Link href="/dashboard/payments/statement" className="mt-4 inline-block text-xs font-medium text-[#4ecde6] hover:underline">View full payment history →</Link>
+          <Link href="/dashboard/payments/statement" className="relative mt-3 block rounded-xl border border-[#243652] px-3 py-2.5 text-center text-sm font-semibold text-white/80 transition-colors hover:border-white/30 hover:text-white">View full payment history →</Link>
         </div>
         {/* Full BillingPanel preserved for parity (billing-panel testid lives in Overview too). */}
       </div>
     )
 
     return (
-      <div className="min-h-screen -m-6 bg-[#080e18] p-4 text-white sm:p-6 lg:-m-8 lg:p-8">
-        <div className="mx-auto max-w-5xl space-y-5 sm:space-y-6">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h1 className="text-2xl font-bold sm:text-3xl">Membership &amp; Billing</h1>
+      <div className="min-h-screen -m-6 overflow-x-hidden bg-[#080e18] px-4 py-5 text-white sm:p-6 lg:-m-8 lg:p-8">
+        <div className="mx-auto max-w-3xl space-y-4 sm:space-y-6">
+          <div className="flex items-center justify-between gap-3 pt-1">
+            <div className="min-w-0">
+              <h1 className="text-[26px] font-extrabold leading-tight tracking-tight sm:text-3xl">Membership &amp; Billing</h1>
               <p className="mt-1 text-sm text-white/50">Manage your subscription, billing, and support options.</p>
             </div>
-            {hasStripeCustomer && <ManageBillingButton />}
+            {hasStripeCustomer && <div className="shrink-0"><ManageBillingButton /></div>}
           </div>
           {banners}
           <MembershipTabs
@@ -691,6 +723,7 @@ async function ParentPayments({
 }
 
 // ─── Premium look helpers — ParentPayments view only (the approved card from the parent home page) ───
+const M_EYEBROW = 'text-[10px] font-semibold uppercase tracking-[0.12em] text-white/40'
 const M_CARD = 'relative overflow-hidden rounded-3xl border border-[#243652] bg-gradient-to-b from-[#132238] to-[#0d1726] p-5 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.9)]'
 const M_GLOW = <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-44 w-44 rounded-full bg-[#4ecde6]/10 blur-3xl" />
 function M_Summary({ title, note }: { title: string; note: string }) {
