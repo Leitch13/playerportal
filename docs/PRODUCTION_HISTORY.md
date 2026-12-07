@@ -266,3 +266,7 @@ Rollback: `git revert d621163` and push to main.
 ## 2026-12-04 · d39277f · dpl_DYUc8UyeHSZRFH643EtXqfudtrgt
 Player Reports premium look (John "yeah", same day): summary strip (written / this month, children in classes with a report, opened by parents, still to write), academy-wide still-to-write list, compact player rows with full report on tap, empty score blocks hidden, radar labels fit, cyan New Report. Display only; report writing/emailing unchanged. Checked live on JSL + Granite: summary, rows, status lines, full report opens, class filter, no page errors.
 Rollback: `git revert d39277f` and push to main.
+
+## 2026-12-07 · 4819316 · dpl_43NK1uJYBLuvNvscYFzQ7GSE7Tkh
+Premium look round 2 (John "go now", same day): academy 1-2-1s, Plans, Billing, Messages, Settings, Timetable (Day view opens at first session), Leads, Waitlist, Analytics; parent Sign in/up/forgot/reset, Schedule, Membership (live tabbed layout: summary first, duplicate payment box removed, extras behind Show more), Progress, Awards, Gallery, My Score, payment done; parents no longer see academy wording in Messages. Look only: no amounts, dates, handlers or billing calls changed. Checked on local prod build (40 screens, academy + parent) before push.
+Rollback: `git revert 4819316 4dac062` and push to main.
