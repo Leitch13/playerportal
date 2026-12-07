@@ -1,6 +1,11 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import { PlusIcon, SearchIcon, UsersIcon } from '../_premium/icons'
+import {
+  focusRing, inputCls, pageSubCls, pageTitleCls, pillBase, pillCyan, pillGold, pillGreen, pillGrey, surfaceCls,
+  tileCls, tileLabelCls, tileNoteCls, tileValueCls,
+} from '../_premium/look'
 
 export type Contact = {
   name: string
@@ -19,9 +24,9 @@ type Tab = 'all' | 'enrolled' | 'camp' | 'trial'
 type CampFilter = 'all' | 'past' | 'upcoming'
 
 const SOURCE_PILL: Record<Contact['source'], { label: string; cls: string }> = {
-  member: { label: 'Member', cls: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30' },
-  camp: { label: 'Camp', cls: 'bg-amber-500/15 text-amber-300 border-amber-500/30' },
-  trial: { label: 'Trial', cls: 'bg-white/10 text-white/60 border-white/20' },
+  member: { label: 'Member', cls: pillGrey },
+  camp: { label: 'Camp', cls: pillGold },
+  trial: { label: 'Trial', cls: pillCyan },
 }
 
 function initials(name: string) {
@@ -62,38 +67,80 @@ export default function ContactsClient({ contacts }: { contacts: Contact[]; orgS
     { key: 'trial', label: 'Trial only', n: counts.trial },
   ]
 
-  return (
-    <div className="bg-[#080e18] -m-6 lg:-m-8 p-6 lg:p-8 min-h-screen text-white">
-      <div className="space-y-6 max-w-4xl">
-        <div>
-          <h1 className="text-2xl font-bold text-white">Contacts</h1>
-          <p className="text-sm text-white/60 mt-0.5">
-            Everyone who&apos;s ever booked — members, camps and trials — in one place. Camp &amp; trial kids can be added straight into a class.
-          </p>
-        </div>
+  // Display-only: one clear status per row, from the same fields as before.
+  // Camp and trial contacts are never enrolled (they are not players yet).
+  const statusOf = (c: Contact): { label: string; cls: string } => {
+    if (c.source === 'member') return c.enrolled ? { label: 'Enrolled', cls: pillGreen } : { label: 'Member, not enrolled', cls: pillGrey }
+    return SOURCE_PILL[c.source]
+  }
+  const needsClass = counts.camp + counts.trial
 
-        {/* tabs */}
-        <div className="flex flex-wrap gap-2">
-          {TABS.map(t => (
-            <button
-              key={t.key}
-              onClick={() => setTab(t.key)}
-              className={`px-3.5 py-2 rounded-xl text-sm font-medium border transition-colors ${
-                tab === t.key
-                  ? 'bg-[#4ecde6] text-black border-[#4ecde6]'
-                  : 'bg-white/[0.04] text-white/70 border-white/10 hover:bg-white/[0.08]'
-              }`}
-            >
-              {t.label}
-              <span className={`ml-1.5 text-xs font-mono ${tab === t.key ? 'text-black/60' : 'text-white/40'}`}>{t.n}</span>
-            </button>
-          ))}
+  const TILES: { label: string; n: number; note: string; tone: string }[] = [
+    { label: 'Total contacts', n: counts.all, note: 'members, camps and trials', tone: 'text-white' },
+    { label: 'Enrolled', n: counts.enrolled, note: 'in a class now', tone: counts.enrolled > 0 ? 'text-[#8fd9b4]' : 'text-white' },
+    { label: 'Camp only', n: counts.camp, note: 'booked a camp', tone: 'text-white' },
+    { label: 'Trial only', n: counts.trial, note: 'booked a trial', tone: 'text-white' },
+    { label: 'Needs a class', n: needsClass, note: 'camp and trial kids to add', tone: needsClass > 0 ? 'text-[#4ecde6]' : 'text-white' },
+  ]
+
+  return (
+    <div className="space-y-6 text-white">
+      <div className="min-w-0">
+        <h1 className={pageTitleCls}>Contacts</h1>
+        <p className={pageSubCls}>
+          Everyone who&apos;s ever booked — members, camps and trials — in one place. Camp &amp; trial kids can be added straight into a class.
+        </p>
+      </div>
+
+      {/* summary strip */}
+      <section aria-label="Your contacts at a glance" data-testid="contacts-summary" className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-5">
+        {TILES.map((t, i) => (
+          <div key={t.label} className={`${tileCls} ${i === TILES.length - 1 ? 'col-span-2 sm:col-span-1' : ''}`}>
+            <p className={tileLabelCls}>{t.label}</p>
+            <p className={`${tileValueCls} ${t.tone}`}>{t.n}</p>
+            <p className={tileNoteCls}>{t.note}</p>
+          </div>
+        ))}
+      </section>
+
+      <section className={`${surfaceCls} overflow-hidden`}>
+        {/* toolbar: tabs + search */}
+        <div className="flex flex-col gap-3 border-b border-white/[0.06] p-3 sm:p-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-0.5 lg:pb-0" role="tablist">
+            <div className="flex h-10 shrink-0 items-center rounded-[11px] border border-white/[0.08] bg-[#0b1422] p-1">
+              {TABS.map(t => (
+                <button
+                  key={t.key}
+                  role="tab"
+                  aria-selected={tab === t.key}
+                  onClick={() => setTab(t.key)}
+                  className={`flex h-full items-center gap-1.5 whitespace-nowrap rounded-[8px] px-3 text-[13px] font-semibold transition-all ${focusRing} ${
+                    tab === t.key ? 'bg-[#1b2b44] text-white shadow-[0_1px_0_rgba(255,255,255,0.05)_inset]' : 'text-[#8c9ab0] hover:text-white'
+                  }`}
+                >
+                  {t.label}
+                  <span className={`tabular-nums text-[12px] font-medium ${tab === t.key ? 'text-[#4ecde6]' : 'text-[#5f6f88]'}`}>{t.n}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* search */}
+          <div className="relative w-full lg:max-w-sm">
+            <SearchIcon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5f6f88]" />
+            <input
+              value={q}
+              onChange={e => setQ(e.target.value)}
+              placeholder="Search a child name or parent email…"
+              className={`${inputCls} h-10 pl-10`}
+            />
+          </div>
         </div>
 
         {/* camp past/upcoming sub-filter — only on the Camp tab */}
         {tab === 'camp' && (
-          <div className="flex flex-wrap items-center gap-2 -mt-2">
-            <span className="text-xs text-white/40">Show:</span>
+          <div className="flex flex-wrap items-center gap-2 border-b border-white/[0.06] px-4 py-3 sm:px-5">
+            <span className="text-xs text-[#8c9ab0]">Show:</span>
             {([
               { key: 'all', label: 'All camps', n: counts.camp },
               { key: 'past', label: 'Past — re-engage', n: counts.campPast },
@@ -102,62 +149,60 @@ export default function ContactsClient({ contacts }: { contacts: Contact[]; orgS
               <button
                 key={f.key}
                 onClick={() => setCampFilter(f.key)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+                className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors ${focusRing} ${
                   campFilter === f.key
-                    ? 'bg-amber-400/20 text-amber-200 border-amber-400/40'
-                    : 'bg-white/[0.03] text-white/60 border-white/10 hover:bg-white/[0.06]'
+                    ? 'border-[#d8a95a]/40 bg-[#d8a95a]/10 text-[#e2bc7a]'
+                    : 'border-white/[0.08] text-[#a9b6ca] hover:border-white/[0.16] hover:text-white'
                 }`}
               >
-                {f.label} <span className="font-mono opacity-70">{f.n}</span>
+                {f.label} <span className="tabular-nums opacity-70">{f.n}</span>
               </button>
             ))}
           </div>
         )}
 
-        {/* search */}
-        <input
-          value={q}
-          onChange={e => setQ(e.target.value)}
-          placeholder="Search a child name or parent email…"
-          className="w-full bg-white/[0.04] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-[#4ecde6]/50"
-        />
-
         {/* list */}
-        <div className="bg-white/[0.03] border border-white/[0.08] rounded-2xl divide-y divide-white/[0.06] overflow-hidden">
+        <div className="divide-y divide-white/[0.05]">
           {rows.length === 0 ? (
-            <div className="p-10 text-center text-white/40 text-sm">No contacts match.</div>
+            <div className="flex flex-col items-center px-6 py-14 text-center">
+              <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-[#4ecde6]/25 bg-[#4ecde6]/10 text-[#4ecde6]">
+                <UsersIcon className="h-6 w-6" />
+              </span>
+              <p className="mt-4 text-sm text-[#a9b6ca]">No contacts match.</p>
+            </div>
           ) : (
             rows.map((c, i) => {
-              const pill = SOURCE_PILL[c.source]
+              const pill = statusOf(c)
               const canAdd = c.source !== 'member'
               return (
-                <div key={i} className="flex items-center gap-3 px-4 py-3">
-                  <div className="w-9 h-9 rounded-xl bg-white/[0.06] grid place-items-center text-xs font-bold text-white/70 flex-shrink-0">
+                <div key={i} className="group flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-white/[0.025] sm:gap-4 sm:px-5">
+                  <div className="grid h-10 w-10 flex-shrink-0 place-items-center rounded-full border border-white/[0.08] bg-[#1b2b44] text-[13px] font-semibold text-[#c4cfdf]">
                     {initials(c.name)}
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="text-sm font-medium text-white truncate">{c.name}</div>
-                    <div className="text-xs text-white/50 truncate">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <span className="truncate text-[14px] font-semibold text-white">{c.name}</span>
+                      <span className={`${pillBase} ${pill.cls} hidden sm:inline-flex`}>{pill.label}</span>
+                    </div>
+                    <div className="truncate text-[13px] text-[#8c9ab0]">
                       {c.parentName || 'Unknown parent'}{c.parentEmail ? ` · ${c.parentEmail}` : ''}
                     </div>
                     {c.source === 'camp' && c.campLabel && (
-                      <div className="text-[11px] truncate mt-0.5">
-                        <span className={c.timing === 'upcoming' ? 'text-emerald-400 font-semibold' : 'text-amber-400/80 font-semibold'}>
+                      <div className="mt-0.5 truncate text-[12px]">
+                        <span className={c.timing === 'upcoming' ? 'font-semibold text-[#8fd9b4]' : 'font-semibold text-[#e2bc7a]'}>
                           {c.timing === 'upcoming' ? 'Upcoming' : 'Past'}
                         </span>
-                        <span className="text-white/35"> · {c.campLabel}{c.campDate ? ` · ${c.campDate}` : ''}</span>
+                        <span className="text-[#6f7f98]"> · {c.campLabel}{c.campDate ? ` · ${c.campDate}` : ''}</span>
                       </div>
                     )}
+                    <span className={`${pillBase} ${pill.cls} mt-1.5 sm:hidden`}>{pill.label}</span>
                   </div>
-                  {c.enrolled && (
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 flex-shrink-0">ENROLLED</span>
-                  )}
-                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border flex-shrink-0 ${pill.cls}`}>{pill.label}</span>
                   {canAdd && (
                     <button
                       onClick={() => alert(`"Add to class" for ${c.name} — wiring the promote flow next.`)}
-                      className="flex-shrink-0 text-xs font-semibold border border-[#4ecde6]/60 text-[#4ecde6] rounded-lg px-2.5 py-1.5 hover:bg-[#4ecde6]/10 transition-colors"
+                      className={`inline-flex h-9 flex-shrink-0 items-center gap-1.5 rounded-[10px] bg-[#4ecde6] px-3 text-[13px] font-semibold text-[#04141a] transition hover:bg-[#7fdcee] ${focusRing}`}
                     >
+                      <PlusIcon className="h-3.5 w-3.5" strokeWidth={2.5} />
                       Add to class
                     </button>
                   )}
@@ -166,8 +211,10 @@ export default function ContactsClient({ contacts }: { contacts: Contact[]; orgS
             })
           )}
         </div>
-        <p className="text-xs text-white/30">{rows.length} shown</p>
-      </div>
+        <div className="border-t border-white/[0.06] px-5 py-3">
+          <p className="text-xs tabular-nums text-[#6f7f98]">{rows.length} shown</p>
+        </div>
+      </section>
     </div>
   )
 }

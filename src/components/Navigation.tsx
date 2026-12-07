@@ -427,37 +427,37 @@ export default function Navigation({
     <>
       {/* ── Top Bar ── */}
       <nav style={{ background: 'var(--pp-shell-from)' }} className="sticky top-0 z-40 border-b border-[var(--pp-shell-hair)] safe-top">
-        <div className="max-w-screen-2xl mx-auto px-4 sm:px-6">
-          <div className="flex items-center justify-between h-14">
-            <div className="flex items-center gap-3">
+        <div className="w-full px-4 sm:px-6">
+          <div className="flex items-center justify-between gap-3 h-14">
+            <div className="flex min-w-0 items-center gap-3">
               {/* Sidebar toggle */}
               <button
                 onClick={() => setSidebarOpen(!sidebarOpen)}
-                className="lg:hidden w-10 h-10 flex items-center justify-center rounded-lg text-white/60 hover:text-white hover:bg-white/10 transition-colors"
+                className="lg:hidden w-10 h-10 shrink-0 flex items-center justify-center rounded-lg text-white/60 hover:text-white hover:bg-white/10 transition-colors"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={sidebarOpen ? "M6 18L18 6M6 6l12 12" : "M4 6h16M4 12h16M4 18h16"} />
                 </svg>
               </button>
 
-              <Link href="/dashboard" className="flex items-center gap-2.5 group">
+              <Link href="/dashboard" className="flex min-w-0 items-center gap-2.5 group">
                 {logoUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={logoUrl}
                     alt={orgName || 'Logo'}
-                    className="h-10 w-10 sm:h-11 sm:w-11 object-cover rounded-xl shadow-sm border border-white/[0.08] group-hover:border-white/20 transition-colors"
+                    className="h-10 w-10 shrink-0 sm:h-11 sm:w-11 object-cover rounded-xl shadow-sm border border-white/[0.08] group-hover:border-white/20 transition-colors"
                   />
                 ) : orgName ? (
                   // No academy logo: an initial tile, not the full Player
                   // Portal wordmark — wordmark + academy name + "Powered by"
                   // was three brandings in a row and crowded the bar.
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/[0.1] bg-white/[0.08] text-base font-extrabold text-[#4ecde6] sm:h-11 sm:w-11">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/[0.1] bg-white/[0.08] text-base font-extrabold text-[#4ecde6] sm:h-11 sm:w-11">
                     {orgName.charAt(0).toUpperCase()}
                   </div>
                 ) : (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src="/logo.png" alt="Player Portal" className="h-10 w-auto object-contain" />
+                  <img src="/logo.png" alt="Player Portal" className="h-10 w-auto shrink-0 object-contain" />
                 )}
                 <div className="hidden min-w-0 sm:flex flex-col leading-tight">
                   <span className="max-w-[38vw] truncate text-base font-extrabold tracking-tight text-white lg:max-w-[420px]">{orgName || 'Player Portal'}</span>
@@ -468,7 +468,7 @@ export default function Navigation({
               </Link>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex shrink-0 items-center gap-2">
               {/* Search */}
               <button
                 onClick={() => window.dispatchEvent(new Event('open-command-palette'))}

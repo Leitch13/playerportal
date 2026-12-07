@@ -1,8 +1,13 @@
 'use client'
 
 import { useState, useMemo } from 'react'
-import { PALETTE_ICON_PATHS } from '@/components/ui/PaletteIcon'
 import { useRouter } from 'next/navigation'
+import {
+  eyebrowCls, focusRing, inputCls, pageSubCls, pageTitleCls, pillBase, pillGold, pillGreen, pillGrey,
+  primaryBtnCls, secondaryBtnCls, surfaceCls, surfaceHeadCls, surfaceTitleCls, tdCls, thCls,
+  tileCls, tileLabelCls, tileValueCls,
+} from '../_premium/look'
+import { CheckIcon, MailIcon, ShieldIcon, UploadIcon } from '../_premium/icons'
 
 interface GroupOption {
   id: string
@@ -199,17 +204,56 @@ function SummaryStat({
   accent: 'emerald' | 'amber' | 'rose' | 'cyan' | 'white'
 }) {
   const colour = {
-    emerald: 'text-emerald-400',
-    amber: 'text-amber-400',
-    rose: 'text-rose-400',
-    cyan: 'text-cyan-400',
+    emerald: 'text-[#8fd9b4]',
+    amber: 'text-[#e2bc7a]',
+    rose: 'text-[#f3a29d]',
+    cyan: 'text-[#4ecde6]',
     white: 'text-white',
   }[accent]
   return (
-    <div className="bg-[#080e18] border border-[#1d2c42] rounded-xl p-4">
-      <p className="text-[10px] uppercase tracking-wider text-white/40 font-semibold mb-1">{label}</p>
-      <p className={`text-2xl font-bold tabular-nums ${colour}`}>{value}</p>
+    <div className={tileCls}>
+      <p className={tileLabelCls}>{label}</p>
+      <p className={`${tileValueCls} ${colour}`}>{value}</p>
     </div>
+  )
+}
+
+const STEPS: { key: WizardStep; label: string }[] = [
+  { key: 'upload', label: 'Upload' },
+  { key: 'map', label: 'Map' },
+  { key: 'review', label: 'Review' },
+  { key: 'done', label: 'Done' },
+]
+
+/** Issue tables (conflicts, DOB, errors, failed sends): one premium card, tone on the header only. */
+function IssueCard({
+  tone,
+  title,
+  onDownload,
+  children,
+}: {
+  tone: 'amber' | 'rose'
+  title: React.ReactNode
+  onDownload?: () => void
+  children: React.ReactNode
+}) {
+  const dot = tone === 'amber' ? 'bg-[#d8a95a]' : 'bg-[#e0736d]'
+  const text = tone === 'amber' ? 'text-[#e2bc7a]' : 'text-[#f3a29d]'
+  return (
+    <section className={`${surfaceCls} overflow-hidden`}>
+      <div className={surfaceHeadCls}>
+        <h3 className={`flex items-center gap-2 text-sm font-semibold ${text}`}>
+          <span className={`h-2 w-2 rounded-full ${dot}`} />
+          {title}
+        </h3>
+        {onDownload && (
+          <button onClick={onDownload} className={`${secondaryBtnCls} h-9 px-3 text-xs`}>
+            Download issues CSV
+          </button>
+        )}
+      </div>
+      <div className="px-5 pb-5 pt-4 sm:px-6">{children}</div>
+    </section>
   )
 }
 
@@ -459,82 +503,133 @@ export default function MigrationWizard({
   const mappedCount = Object.values(mapping).filter((m) => m.groupId && m.planId).length
   const readyToImport = mappedCount > 0 && rows.length > 0
 
+  const stepIndex = STEPS.findIndex((x) => x.key === step)
+  const selectCls = `${inputCls} h-10 py-0 pr-8 text-[13px] [color-scheme:dark]`
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 text-white">
       {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-white">Migration Wizard</h1>
-        <p className="text-sm text-white/50 mt-1">
+      <div className="min-w-0">
+        <h1 className={pageTitleCls}>Migration Wizard</h1>
+        <p className={pageSubCls}>
           Bulk-import players from ClassForKids (or similar) and send parents one-click subscription invitations.
         </p>
       </div>
 
       {/* Step indicator */}
-      <div className="flex items-center gap-2">
-        {(['upload', 'map', 'review', 'done'] as WizardStep[]).map((s, i) => (
-          <div key={s} className="flex items-center gap-2">
-            <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${
-              step === s ? 'bg-[#4ecde6] text-[#0a0a0a]'
-                : (['upload', 'map', 'review', 'done'].indexOf(step) > i) ? 'bg-emerald-500 text-white'
-                : 'bg-white/5 text-white/40'
-            }`}>{i + 1}</div>
-            <span className={`text-xs font-medium capitalize ${step === s ? 'text-white' : 'text-white/50'}`}>{s}</span>
-            {i < 3 && <div className="w-4 h-px bg-white/10" />}
-          </div>
-        ))}
-      </div>
+      <ol className="flex w-full max-w-2xl items-center" aria-label="Migration steps">
+        {STEPS.map((s, i) => {
+          const isCurrent = step === s.key
+          const isDone = stepIndex > i
+          return (
+            <li key={s.key} className={`flex items-center ${i < STEPS.length - 1 ? 'flex-1' : ''}`} aria-current={isCurrent ? 'step' : undefined}>
+              <div className="flex items-center gap-2">
+                <span
+                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold tabular-nums transition-colors ${
+                    isCurrent
+                      ? 'bg-[#4ecde6] text-[#04141a] shadow-[0_0_0_4px_rgba(78,205,230,0.15)]'
+                      : isDone
+                        ? 'border border-[#67c79a]/40 bg-[#67c79a]/15 text-[#8fd9b4]'
+                        : 'border border-white/[0.1] bg-white/[0.03] text-[#6f7f98]'
+                  }`}
+                >
+                  {isDone ? <CheckIcon className="h-3.5 w-3.5" strokeWidth={2.5} /> : i + 1}
+                </span>
+                <span className={`text-[13px] font-semibold ${isCurrent ? 'text-white' : isDone ? 'hidden text-[#a9b6ca] sm:inline' : 'hidden text-[#6f7f98] sm:inline'}`}>{s.label}</span>
+              </div>
+              {i < STEPS.length - 1 && <span className={`mx-2 h-px min-w-[12px] flex-1 sm:mx-3 ${isDone ? 'bg-[#67c79a]/40' : 'bg-white/[0.08]'}`} />}
+            </li>
+          )
+        })}
+      </ol>
 
       {/* Step 1: Upload */}
       {step === 'upload' && (
-        <div className="bg-[#0f1a2b] rounded-2xl border border-[#1d2c42] p-8 text-center">
-          <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-white/[0.07] bg-white/[0.04]"><svg className="h-6 w-6 text-white/25" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.6}>{PALETTE_ICON_PATHS['list']}</svg></span>
-          <h2 className="text-lg font-bold text-white mb-2">Upload your player CSV</h2>
-          <p className="text-sm text-white/50 max-w-md mx-auto mb-6">
-            Export your player list from ClassForKids (or any system). We&apos;ll auto-detect the columns.
-            Supports ClassForKids format out of the box.
-          </p>
-          <label className="inline-block px-6 py-3 rounded-full bg-[#4ecde6] text-[#0a0a0a] font-bold text-sm cursor-pointer hover:bg-[#7dddf0] transition-colors">
-            Choose CSV file
-            <input type="file" accept=".csv" onChange={onFileChange} className="hidden" />
-          </label>
-          {fileName && <p className="text-xs text-white/40 mt-3">Selected: {fileName}</p>}
-        </div>
+        <section className={`${surfaceCls} relative overflow-hidden`}>
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-[radial-gradient(60%_100%_at_50%_0%,rgba(78,205,230,0.10),transparent_70%)]" />
+          <div className="relative flex flex-col items-center px-6 py-12 text-center sm:py-16">
+            <span className="flex h-16 w-16 items-center justify-center rounded-2xl border border-[#4ecde6]/25 bg-[#4ecde6]/10 text-[#4ecde6] shadow-[0_0_40px_-8px_rgba(78,205,230,0.45)]">
+              <UploadIcon className="h-8 w-8" />
+            </span>
+            <h2 className="mt-5 font-display text-xl font-bold tracking-[-0.01em] text-white">Upload your player CSV</h2>
+            <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[#a9b6ca]">
+              Export your player list from ClassForKids (or any system). We&apos;ll auto-detect the columns.
+              Supports ClassForKids format out of the box.
+            </p>
+            <label className={`${primaryBtnCls} mt-7 cursor-pointer focus-within:ring-2 focus-within:ring-[#4ecde6]/60 focus-within:ring-offset-2 focus-within:ring-offset-[#080e18]`}>
+              <UploadIcon className="h-4 w-4" strokeWidth={2} />
+              Choose CSV file
+              <input type="file" accept=".csv" onChange={onFileChange} className="sr-only" />
+            </label>
+            {fileName && <p className="mt-3 text-xs text-[#8c9ab0]">Selected: {fileName}</p>}
+
+            <div className="mt-10 grid w-full max-w-2xl gap-3 text-left sm:grid-cols-2">
+              <div className="flex items-start gap-3 rounded-[14px] border border-white/[0.06] bg-white/[0.02] p-4">
+                <MailIcon className="mt-0.5 h-5 w-5 shrink-0 text-[#4ecde6]" />
+                <p className="text-[13px] leading-relaxed text-[#a9b6ca]">
+                  <span className="font-semibold text-white">Parents confirm with one tap.</span> After the import you send each parent an email invite to confirm their child&apos;s subscription.
+                </p>
+              </div>
+              <div className="flex items-start gap-3 rounded-[14px] border border-white/[0.06] bg-white/[0.02] p-4">
+                <ShieldIcon className="mt-0.5 h-5 w-5 shrink-0 text-[#4ecde6]" />
+                <p className="text-[13px] leading-relaxed text-[#a9b6ca]">
+                  <span className="font-semibold text-white">Nothing is charged at import.</span> A parent only pays once they confirm the invite.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
       )}
 
       {/* Step 2: Map classes */}
       {step === 'map' && (
         <div className="space-y-4">
-          <div className="bg-[#0f1a2b] rounded-2xl border border-[#1d2c42] p-6">
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h2 className="font-bold text-white">Map each source class to a Player Portal class + plan</h2>
-                <p className="text-xs text-white/50 mt-1">
-                  Found <strong className="text-white">{rows.length} players</strong> across <strong className="text-white">{uniqueClasses.length} classes</strong>.
+          <section className={`${surfaceCls} overflow-hidden`}>
+            <div className={surfaceHeadCls}>
+              <div className="min-w-0">
+                <h2 className={surfaceTitleCls}>Map each source class to a Player Portal class + plan</h2>
+                <p className="mt-1 text-[13px] text-[#8c9ab0]">
+                  Found <strong className="font-semibold text-white">{rows.length} players</strong> across <strong className="font-semibold text-white">{uniqueClasses.length} classes</strong>.
                 </p>
               </div>
-              <span className="text-xs text-white/50">
-                Mapped: <strong className="text-[#4ecde6]">{mappedCount}</strong>/{uniqueClasses.length}
+              <span className={`${pillBase} ${mappedCount === uniqueClasses.length && uniqueClasses.length > 0 ? pillGreen : 'border-[#4ecde6]/30 bg-[#4ecde6]/10 text-[#86def0]'} tabular-nums`}>
+                Mapped: {mappedCount}/{uniqueClasses.length}
               </span>
             </div>
 
             {uniqueClasses.length === 0 && (
-              <p className="text-sm text-white/40">No classes detected. Make sure your CSV has an &ldquo;inprogramme&rdquo; or &ldquo;class&rdquo; column.</p>
+              <p className="px-6 py-10 text-center text-sm text-[#8c9ab0]">No classes detected. Make sure your CSV has an &ldquo;inprogramme&rdquo; or &ldquo;class&rdquo; column.</p>
             )}
 
-            <div className="space-y-2">
+            {uniqueClasses.length > 0 && (
+              <div className="hidden grid-cols-[minmax(0,1.2fr)_24px_minmax(0,1fr)_minmax(0,1fr)] gap-3 border-b border-white/[0.05] px-5 py-2.5 md:grid sm:px-6">
+                <span className={eyebrowCls}>From your CSV</span>
+                <span />
+                <span className={eyebrowCls}>Player Portal class</span>
+                <span className={eyebrowCls}>Plan</span>
+              </div>
+            )}
+
+            <div className="divide-y divide-white/[0.05]">
               {uniqueClasses.map((uc) => {
                 const m = mapping[uc.name] || { groupId: null, planId: null }
+                const done = !!(m.groupId && m.planId)
                 return (
-                  <div key={uc.name} className="bg-[#080e18] border border-[#1d2c42] rounded-xl p-3 grid grid-cols-1 md:grid-cols-[1fr_auto_1fr_1fr] gap-2 items-center">
-                    <div>
-                      <p className="text-sm font-semibold text-white">{uc.name || '(no class)'}</p>
-                      <p className="text-[11px] text-white/40">{uc.count} player{uc.count !== 1 ? 's' : ''}</p>
+                  <div key={uc.name} className="grid grid-cols-1 items-center gap-2 px-5 py-3.5 transition-colors hover:bg-white/[0.02] sm:px-6 md:grid-cols-[minmax(0,1.2fr)_24px_minmax(0,1fr)_minmax(0,1fr)] md:gap-3">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${done ? 'bg-[#67c79a]/15 text-[#8fd9b4]' : 'border border-white/[0.1] text-transparent'}`}>
+                        <CheckIcon className="h-3.5 w-3.5" strokeWidth={2.5} />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-white">{uc.name || '(no class)'}</p>
+                        <p className="text-[12px] tabular-nums text-[#8c9ab0]">{uc.count} player{uc.count !== 1 ? 's' : ''}</p>
+                      </div>
                     </div>
-                    <span className="hidden md:block text-white/30">→</span>
+                    <span className="hidden text-center text-[#5f6f88] md:block">→</span>
                     <select
                       value={m.groupId || ''}
                       onChange={(e) => setMapping({ ...mapping, [uc.name]: { ...m, groupId: e.target.value || null } })}
-                      className="bg-[#0f1a2b] border border-[#293b58] rounded-lg px-3 py-2 text-xs text-white"
+                      className={selectCls}
                     >
                       <option value="">— Choose class —</option>
                       {groups.map((g) => (
@@ -546,7 +641,7 @@ export default function MigrationWizard({
                     <select
                       value={m.planId || ''}
                       onChange={(e) => setMapping({ ...mapping, [uc.name]: { ...m, planId: e.target.value || null } })}
-                      className="bg-[#0f1a2b] border border-[#293b58] rounded-lg px-3 py-2 text-xs text-white"
+                      className={selectCls}
                     >
                       <option value="">— Choose plan —</option>
                       {plans.map((p) => (
@@ -559,27 +654,20 @@ export default function MigrationWizard({
                 )
               })}
             </div>
-          </div>
+          </section>
 
           {mappedCount < uniqueClasses.length && (
-            <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 text-xs text-amber-300">
+            <div className="rounded-[14px] border border-[#d8a95a]/25 bg-[#d8a95a]/[0.06] px-4 py-3 text-[13px] leading-relaxed text-[#e2bc7a]">
                {uniqueClasses.length - mappedCount} class{uniqueClasses.length - mappedCount !== 1 ? 'es' : ''} still unmapped.
               Unmapped players will be imported without a subscription — you can fix them individually later.
             </div>
           )}
 
-          <div className="flex items-center justify-between gap-3">
-            <button
-              onClick={() => setStep('upload')}
-              className="px-5 py-2.5 rounded-full text-sm text-white/60 hover:text-white border border-white/10 hover:border-white/20 transition-colors"
-            >
+          <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <button onClick={() => setStep('upload')} className={secondaryBtnCls}>
               ← Back
             </button>
-            <button
-              onClick={() => setStep('review')}
-              disabled={!readyToImport}
-              className="px-6 py-2.5 rounded-full text-sm font-bold bg-[#4ecde6] text-[#0a0a0a] hover:bg-[#7dddf0] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-            >
+            <button onClick={() => setStep('review')} disabled={!readyToImport} className={primaryBtnCls}>
               Continue to review →
             </button>
           </div>
@@ -589,84 +677,90 @@ export default function MigrationWizard({
       {/* Step 3: Review & confirm */}
       {step === 'review' && (
         <div className="space-y-4">
-          <div className="bg-[#0f1a2b] rounded-2xl border border-[#1d2c42] p-6">
-            <h2 className="font-bold text-white mb-4">Review before importing</h2>
-
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-              <div className="bg-[#080e18] border border-[#1d2c42] rounded-xl p-4">
-                <p className="text-[10px] uppercase tracking-wider text-white/40 font-semibold mb-1">Players</p>
-                <p className="text-2xl font-bold text-white">{rows.length}</p>
-              </div>
-              <div className="bg-[#080e18] border border-[#1d2c42] rounded-xl p-4">
-                <p className="text-[10px] uppercase tracking-wider text-white/40 font-semibold mb-1">Classes mapped</p>
-                <p className="text-2xl font-bold text-[#4ecde6]">{mappedCount}</p>
-              </div>
-              <div className="bg-[#080e18] border border-[#1d2c42] rounded-xl p-4">
-                <p className="text-[10px] uppercase tracking-wider text-white/40 font-semibold mb-1">Pending invites</p>
-                <p className="text-2xl font-bold text-emerald-400">{rows.filter((r) => mapping[r.group_name]?.planId).length}</p>
-              </div>
-              <div className="bg-[#080e18] border border-[#1d2c42] rounded-xl p-4">
-                <p className="text-[10px] uppercase tracking-wider text-white/40 font-semibold mb-1">Potential MRR</p>
-                <p className="text-2xl font-bold text-white">
-                  £{rows.reduce((sum, r) => {
-                    const m = mapping[r.group_name]
-                    if (!m?.planId) return sum
-                    return sum + (plans.find((p) => p.id === m.planId)?.amount || 0)
-                  }, 0).toFixed(0)}
-                </p>
-              </div>
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+            <div className={tileCls}>
+              <p className={tileLabelCls}>Players</p>
+              <p className={`${tileValueCls} text-white`}>{rows.length}</p>
             </div>
-
-            <div className="py-3 px-4 rounded-xl border border-cyan-500/30 bg-cyan-500/[0.05]">
-              <p className="text-sm font-semibold text-cyan-300 mb-1">Two-step send</p>
-              <p className="text-[11px] text-white/60">
-                Invitation emails are <strong>not</strong> sent during this import. After the
-                import finishes you&apos;ll see a summary including any cross-academy conflicts —
-                review those first, then click <strong>&ldquo;Send invitations&rdquo;</strong> on
-                the done screen to email parents.
+            <div className={tileCls}>
+              <p className={tileLabelCls}>Classes mapped</p>
+              <p className={`${tileValueCls} text-[#4ecde6]`}>{mappedCount}</p>
+            </div>
+            <div className={tileCls}>
+              <p className={tileLabelCls}>Pending invites</p>
+              <p className={`${tileValueCls} text-[#8fd9b4]`}>{rows.filter((r) => mapping[r.group_name]?.planId).length}</p>
+            </div>
+            <div className={tileCls}>
+              <p className={tileLabelCls}>Potential MRR</p>
+              <p className={`${tileValueCls} text-white`}>
+                £{rows.reduce((sum, r) => {
+                  const m = mapping[r.group_name]
+                  if (!m?.planId) return sum
+                  return sum + (plans.find((p) => p.id === m.planId)?.amount || 0)
+                }, 0).toFixed(0)}
               </p>
-            </div>
-
-            <div className="mt-3 py-3 px-4 rounded-xl border border-[#1d2c42] bg-[#080e18]">
-              <p className="text-sm font-semibold text-white mb-1">Already paid you for the current term?</p>
-              <p className="text-[11px] text-white/50 mb-2.5">
-                If these members have already prepaid (e.g. via ClassForKids), set the date their
-                current payment runs out. They&apos;ll be charged £0 on confirm and billed from this
-                date instead — no double-charge. Leave blank to bill from confirmation.
-              </p>
-              <input
-                type="date"
-                value={billingStartsAt}
-                min={new Date(Date.now() + 86400000).toISOString().split('T')[0]}
-                onChange={(e) => setBillingStartsAt(e.target.value)}
-                className="w-full sm:w-auto px-3.5 py-2.5 rounded-xl bg-[#0f1a2b] border border-[#1d2c42] text-white text-sm focus:outline-none focus:border-[#4ecde6]/40 [color-scheme:dark]"
-              />
-            </div>
-
-            <div className="mt-5 bg-[#4ecde6]/5 border border-[#4ecde6]/15 rounded-xl p-4 text-xs text-white/70">
-              <p className="font-semibold text-[#4ecde6] uppercase tracking-wider text-[10px] mb-1">What happens next</p>
-              <ul className="space-y-1 pl-4 list-disc">
-                <li>Rows are imported in chunks of {IMPORT_CHUNK_SIZE} (progress shown live)</li>
-                <li>Each new parent + player + enrolment + pending subscription is created</li>
-                <li>Cross-academy collisions are flagged as conflicts and skipped — no profile is moved</li>
-                <li>You review the summary, then explicitly click &ldquo;Send invitations&rdquo;</li>
-              </ul>
             </div>
           </div>
 
-          <div className="flex items-center justify-between gap-3">
-            <button
-              onClick={() => setStep('map')}
-              disabled={submitting}
-              className="px-5 py-2.5 rounded-full text-sm text-white/60 hover:text-white border border-white/10 hover:border-white/20 transition-colors disabled:opacity-50"
-            >
+          <section className={`${surfaceCls} overflow-hidden`}>
+            <div className={surfaceHeadCls}>
+              <h2 className={surfaceTitleCls}>Review before importing</h2>
+            </div>
+
+            <div className="divide-y divide-white/[0.05]">
+              <div className="px-5 py-5 sm:px-6">
+                <p className="flex items-center gap-2 text-sm font-semibold text-white">
+                  <span className="h-2 w-2 rounded-full bg-[#4ecde6]" />
+                  Two-step send
+                </p>
+                <p className="mt-1.5 max-w-3xl text-[13px] leading-relaxed text-[#a9b6ca]">
+                  Invitation emails are <strong className="text-white">not</strong> sent during this import. After the
+                  import finishes you&apos;ll see a summary including any cross-academy conflicts —
+                  review those first, then click <strong className="text-white">&ldquo;Send invitations&rdquo;</strong> on
+                  the done screen to email parents.
+                </p>
+              </div>
+
+              <div className="px-5 py-5 sm:px-6">
+                <p className="text-sm font-semibold text-white">Already paid you for the current term?</p>
+                <p className="mt-1.5 mb-3 max-w-3xl text-[13px] leading-relaxed text-[#a9b6ca]">
+                  If these members have already prepaid (e.g. via ClassForKids), set the date their
+                  current payment runs out. They&apos;ll be charged £0 on confirm and billed from this
+                  date instead — no double-charge. Leave blank to bill from confirmation.
+                </p>
+                <input
+                  type="date"
+                  value={billingStartsAt}
+                  min={new Date(Date.now() + 86400000).toISOString().split('T')[0]}
+                  onChange={(e) => setBillingStartsAt(e.target.value)}
+                  className={`${inputCls} h-11 sm:w-64 [color-scheme:dark]`}
+                />
+              </div>
+
+              <div className="bg-white/[0.015] px-5 py-5 sm:px-6">
+                <p className={`${eyebrowCls} mb-2 text-[#4ecde6]`}>What happens next</p>
+                <ul className="space-y-1.5 text-[13px] text-[#a9b6ca]">
+                  {[
+                    <>Rows are imported in chunks of {IMPORT_CHUNK_SIZE} (progress shown live)</>,
+                    <>Each new parent + player + enrolment + pending subscription is created</>,
+                    <>Cross-academy collisions are flagged as conflicts and skipped — no profile is moved</>,
+                    <>You review the summary, then explicitly click &ldquo;Send invitations&rdquo;</>,
+                  ].map((item, i) => (
+                    <li key={i} className="flex items-start gap-2.5">
+                      <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-[#4ecde6]" strokeWidth={2} />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </section>
+
+          <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <button onClick={() => setStep('map')} disabled={submitting} className={secondaryBtnCls}>
               ← Back to mapping
             </button>
-            <button
-              onClick={handleSubmit}
-              disabled={submitting}
-              className="px-8 py-3 rounded-full text-sm font-bold bg-[#4ecde6] text-[#0a0a0a] hover:bg-[#7dddf0] disabled:opacity-50 transition-colors"
-            >
+            <button onClick={handleSubmit} disabled={submitting} className={`${primaryBtnCls} tabular-nums`}>
               {submitting
                 ? `Importing ${progress.done}/${progress.total}…`
                 : `Import ${rows.length} players (chunked, no emails yet)`}
@@ -679,10 +773,10 @@ export default function MigrationWizard({
       {step === 'done' && (
         <div className="space-y-4">
           {fatalError && (
-            <div className="bg-rose-500/10 border border-rose-500/30 rounded-2xl p-4 text-sm text-rose-300">
-              <p className="font-semibold text-rose-200 mb-1">Import stopped</p>
+            <div className="rounded-[14px] border border-[#e0736d]/30 bg-[#e0736d]/[0.07] p-4 text-sm text-[#f3a29d]">
+              <p className="mb-1 font-semibold text-[#f7bcb8]">Import stopped</p>
               <p>{fatalError}</p>
-              <p className="mt-2 text-xs text-rose-300/70">
+              <p className="mt-2 text-xs text-[#f3a29d]/75">
                 The successfully imported rows are saved. Re-upload the same CSV later to
                 resume — already-imported rows will be skipped.
               </p>
@@ -692,7 +786,7 @@ export default function MigrationWizard({
           {result && (
             <>
               {/* Import summary stat grid */}
-              <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-6">
                 <SummaryStat label="Imported" value={result.imported} accent="emerald" />
                 <SummaryStat label="Skipped" value={result.skipped} accent="white" />
                 <SummaryStat label="Conflicts" value={result.conflicts.length} accent={result.conflicts.length > 0 ? 'amber' : 'white'} />
@@ -703,32 +797,33 @@ export default function MigrationWizard({
 
               {/* Send invitations panel — visible only when there are pending invites */}
               {result.invitations.length > 0 && sendResults.length === 0 && (
-                <div className="bg-[#0e1820] border border-cyan-500/25 rounded-2xl p-5">
-                  <div className="flex items-start justify-between gap-4 flex-wrap">
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold text-cyan-200">
-                        {result.invitations.length} parent{result.invitations.length !== 1 ? 's' : ''} ready to be emailed
-                      </p>
-                      <p className="text-xs text-white/60 mt-1 max-w-lg">
-                        Review the conflicts table below first. When you&apos;re ready, click
-                        Send to email parents in chunks of {EMAIL_CHUNK_SIZE}. Each successful
-                        send is tracked immediately so partial batches never re-send.
-                      </p>
+                <section className="rounded-[18px] border border-[#4ecde6]/30 bg-gradient-to-b from-[#4ecde6]/[0.08] to-[#4ecde6]/[0.03] p-5 shadow-[0_18px_40px_-18px_rgba(0,0,0,0.6)] sm:p-6">
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex min-w-0 items-start gap-3">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#4ecde6]/30 bg-[#4ecde6]/10 text-[#4ecde6]">
+                        <MailIcon className="h-5 w-5" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-white">
+                          {result.invitations.length} parent{result.invitations.length !== 1 ? 's' : ''} ready to be emailed
+                        </p>
+                        <p className="mt-1 max-w-lg text-[13px] leading-relaxed text-[#a9b6ca]">
+                          Review the conflicts table below first. When you&apos;re ready, click
+                          Send to email parents in chunks of {EMAIL_CHUNK_SIZE}. Each successful
+                          send is tracked immediately so partial batches never re-send.
+                        </p>
+                      </div>
                     </div>
-                    <button
-                      onClick={handleSendInvitations}
-                      disabled={sending}
-                      className="px-5 py-2.5 rounded-full text-sm font-bold bg-cyan-500 text-[#0a0a0a] hover:bg-cyan-400 disabled:opacity-50"
-                    >
+                    <button onClick={handleSendInvitations} disabled={sending} className={`${primaryBtnCls} shrink-0 tabular-nums`}>
                       {sending ? `Sending ${progress.done}/${progress.total}…` : `Send ${result.invitations.length} invitations`}
                     </button>
                   </div>
-                </div>
+                </section>
               )}
 
               {/* Send results panel — appears after Send Invitations runs */}
               {sendResults.length > 0 && (
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
                   <SummaryStat label="Emails sent" value={sendResults.filter((r) => r.sent).length} accent="emerald" />
                   <SummaryStat label="Emails failed" value={sendResults.filter((r) => !r.sent).length} accent={sendResults.some((r) => !r.sent) ? 'rose' : 'white'} />
                 </div>
@@ -736,168 +831,132 @@ export default function MigrationWizard({
 
               {/* Conflicts table */}
               {result.conflicts.length > 0 && (
-                <div className="bg-amber-500/5 border border-amber-500/25 rounded-2xl p-5">
-                  <div className="flex items-center justify-between gap-3 mb-3 flex-wrap">
-                    <h3 className="text-sm font-semibold text-amber-200">
-                      Cross-academy conflicts ({result.conflicts.length})
-                    </h3>
-                    <button
-                      onClick={downloadIssuesCSV}
-                      className="text-xs font-semibold text-amber-300 hover:text-amber-200 underline"
-                    >
-                      Download issues CSV
-                    </button>
-                  </div>
-                  <p className="text-xs text-white/60 mb-3">
+                <IssueCard tone="amber" title={<>Cross-academy conflicts ({result.conflicts.length})</>} onDownload={downloadIssuesCSV}>
+                  <p className="mb-3 text-[13px] leading-relaxed text-[#a9b6ca]">
                     These parent emails already exist in another academy. Their profile was
                     NOT moved and no player/subscription was created. Handle each manually via
                     Migrate Member or ask support.
                   </p>
-                  <div className="max-h-64 overflow-y-auto">
-                    <table className="w-full text-xs">
-                      <thead className="text-[10px] uppercase tracking-wider text-white/40">
+                  <div className="max-h-64 overflow-auto rounded-[12px] border border-white/[0.06]">
+                    <table className="w-full min-w-[480px]">
+                      <thead className="sticky top-0 bg-[#0d1726]">
                         <tr>
-                          <th className="text-left py-1.5 px-2 font-semibold">Row</th>
-                          <th className="text-left py-1.5 px-2 font-semibold">Email</th>
-                          <th className="text-left py-1.5 px-2 font-semibold">Existing academy</th>
-                          <th className="text-left py-1.5 px-2 font-semibold">Action</th>
+                          <th className={thCls}>Row</th>
+                          <th className={thCls}>Email</th>
+                          <th className={thCls}>Existing academy</th>
+                          <th className={thCls}>Action</th>
                         </tr>
                       </thead>
-                      <tbody>
+                      <tbody className="divide-y divide-white/[0.05]">
                         {result.conflicts.map((c) => (
-                          <tr key={`${c.row}-${c.email}`} className="border-t border-white/5">
-                            <td className="py-1.5 px-2 text-white/60">{c.row}</td>
-                            <td className="py-1.5 px-2 text-white">{c.email}</td>
-                            <td className="py-1.5 px-2 text-amber-200">{c.existingAcademyName}</td>
-                            <td className="py-1.5 px-2 text-white/50">Migrate manually</td>
+                          <tr key={`${c.row}-${c.email}`} className="transition-colors hover:bg-white/[0.02]">
+                            <td className={`${tdCls} tabular-nums text-[#8c9ab0]`}>{c.row}</td>
+                            <td className={`${tdCls} text-white`}>{c.email}</td>
+                            <td className={`${tdCls} text-[#e2bc7a]`}>{c.existingAcademyName}</td>
+                            <td className={`${tdCls} text-[#8c9ab0]`}>Migrate manually</td>
                           </tr>
                         ))}
                       </tbody>
                     </table>
                   </div>
-                </div>
+                </IssueCard>
               )}
 
               {/* DOB warnings table */}
               {result.warnings.length > 0 && (
-                <div className="bg-amber-500/5 border border-amber-500/25 rounded-2xl p-5">
-                  <div className="flex items-center justify-between gap-3 mb-3 flex-wrap">
-                    <h3 className="text-sm font-semibold text-amber-200">
-                      DOB mismatches ({result.warnings.length})
-                    </h3>
-                    <button
-                      onClick={downloadIssuesCSV}
-                      className="text-xs font-semibold text-amber-300 hover:text-amber-200 underline"
-                    >
-                      Download issues CSV
-                    </button>
-                  </div>
-                  <p className="text-xs text-white/60 mb-3">
+                <IssueCard tone="amber" title={<>DOB mismatches ({result.warnings.length})</>} onDownload={downloadIssuesCSV}>
+                  <p className="mb-3 text-[13px] leading-relaxed text-[#a9b6ca]">
                     These rows match an existing child by name and parent, but the DOB in
                     the CSV differs from the DOB on file. The row was skipped — no player,
                     enrolment, or subscription was created. Could be a typo, a corrected DOB,
                     or a sibling with the same name. Handle each manually via Migrate Member.
                   </p>
-                  <div className="max-h-64 overflow-y-auto">
-                    <table className="w-full text-xs">
-                      <thead className="text-[10px] uppercase tracking-wider text-white/40">
+                  <div className="max-h-64 overflow-auto rounded-[12px] border border-white/[0.06]">
+                    <table className="w-full min-w-[560px]">
+                      <thead className="sticky top-0 bg-[#0d1726]">
                         <tr>
-                          <th className="text-left py-1.5 px-2 font-semibold">Row</th>
-                          <th className="text-left py-1.5 px-2 font-semibold">Email</th>
-                          <th className="text-left py-1.5 px-2 font-semibold">Child</th>
-                          <th className="text-left py-1.5 px-2 font-semibold">DB DOB</th>
-                          <th className="text-left py-1.5 px-2 font-semibold">CSV DOB</th>
+                          <th className={thCls}>Row</th>
+                          <th className={thCls}>Email</th>
+                          <th className={thCls}>Child</th>
+                          <th className={thCls}>DB DOB</th>
+                          <th className={thCls}>CSV DOB</th>
                         </tr>
                       </thead>
-                      <tbody>
+                      <tbody className="divide-y divide-white/[0.05]">
                         {result.warnings.map((w) => (
-                          <tr key={`${w.row}-${w.existingPlayerId}`} className="border-t border-white/5">
-                            <td className="py-1.5 px-2 text-white/60">{w.row}</td>
-                            <td className="py-1.5 px-2 text-white">{w.email}</td>
-                            <td className="py-1.5 px-2 text-white">{w.childName}</td>
-                            <td className="py-1.5 px-2 text-amber-200">{w.existingDOB || '—'}</td>
-                            <td className="py-1.5 px-2 text-amber-200">{w.csvDOB || '—'}</td>
+                          <tr key={`${w.row}-${w.existingPlayerId}`} className="transition-colors hover:bg-white/[0.02]">
+                            <td className={`${tdCls} tabular-nums text-[#8c9ab0]`}>{w.row}</td>
+                            <td className={`${tdCls} text-white`}>{w.email}</td>
+                            <td className={`${tdCls} text-white`}>{w.childName}</td>
+                            <td className={`${tdCls} tabular-nums text-[#e2bc7a]`}>{w.existingDOB || '—'}</td>
+                            <td className={`${tdCls} tabular-nums text-[#e2bc7a]`}>{w.csvDOB || '—'}</td>
                           </tr>
                         ))}
                       </tbody>
                     </table>
                   </div>
-                </div>
+                </IssueCard>
               )}
 
               {/* Errors table */}
               {result.errors.length > 0 && (
-                <div className="bg-rose-500/5 border border-rose-500/25 rounded-2xl p-5">
-                  <div className="flex items-center justify-between gap-3 mb-3 flex-wrap">
-                    <h3 className="text-sm font-semibold text-rose-200">Errors ({result.errors.length})</h3>
-                    <button
-                      onClick={downloadIssuesCSV}
-                      className="text-xs font-semibold text-rose-300 hover:text-rose-200 underline"
-                    >
-                      Download issues CSV
-                    </button>
-                  </div>
-                  <div className="max-h-64 overflow-y-auto">
-                    <table className="w-full text-xs">
-                      <thead className="text-[10px] uppercase tracking-wider text-white/40">
+                <IssueCard tone="rose" title={<>Errors ({result.errors.length})</>} onDownload={downloadIssuesCSV}>
+                  <div className="max-h-64 overflow-auto rounded-[12px] border border-white/[0.06]">
+                    <table className="w-full min-w-[480px]">
+                      <thead className="sticky top-0 bg-[#0d1726]">
                         <tr>
-                          <th className="text-left py-1.5 px-2 font-semibold">Row</th>
-                          <th className="text-left py-1.5 px-2 font-semibold">Email</th>
-                          <th className="text-left py-1.5 px-2 font-semibold">Error</th>
+                          <th className={thCls}>Row</th>
+                          <th className={thCls}>Email</th>
+                          <th className={thCls}>Error</th>
                         </tr>
                       </thead>
-                      <tbody>
+                      <tbody className="divide-y divide-white/[0.05]">
                         {result.errors.map((e, i) => (
-                          <tr key={`${e.row}-${i}`} className="border-t border-white/5">
-                            <td className="py-1.5 px-2 text-white/60">{e.row}</td>
-                            <td className="py-1.5 px-2 text-white/80">{e.email || '—'}</td>
-                            <td className="py-1.5 px-2 text-rose-200 font-mono text-[11px]">{e.error}</td>
+                          <tr key={`${e.row}-${i}`} className="transition-colors hover:bg-white/[0.02]">
+                            <td className={`${tdCls} tabular-nums text-[#8c9ab0]`}>{e.row}</td>
+                            <td className={`${tdCls} text-[#c4cfdf]`}>{e.email || '—'}</td>
+                            <td className={`${tdCls} font-mono text-[12px] text-[#f3a29d]`}>{e.error}</td>
                           </tr>
                         ))}
                       </tbody>
                     </table>
                   </div>
-                </div>
+                </IssueCard>
               )}
 
               {/* Send-failed table */}
               {sendResults.some((r) => !r.sent) && (
-                <div className="bg-rose-500/5 border border-rose-500/25 rounded-2xl p-5">
-                  <div className="flex items-center justify-between gap-3 mb-3 flex-wrap">
-                    <h3 className="text-sm font-semibold text-rose-200">
-                      Failed email sends ({sendResults.filter((r) => !r.sent).length})
-                    </h3>
-                  </div>
-                  <div className="max-h-64 overflow-y-auto">
-                    <table className="w-full text-xs">
-                      <thead className="text-[10px] uppercase tracking-wider text-white/40">
+                <IssueCard tone="rose" title={<>Failed email sends ({sendResults.filter((r) => !r.sent).length})</>}>
+                  <div className="max-h-64 overflow-auto rounded-[12px] border border-white/[0.06]">
+                    <table className="w-full min-w-[420px]">
+                      <thead className="sticky top-0 bg-[#0d1726]">
                         <tr>
-                          <th className="text-left py-1.5 px-2 font-semibold">Email</th>
-                          <th className="text-left py-1.5 px-2 font-semibold">Reason</th>
+                          <th className={thCls}>Email</th>
+                          <th className={thCls}>Reason</th>
                         </tr>
                       </thead>
-                      <tbody>
+                      <tbody className="divide-y divide-white/[0.05]">
                         {sendResults.filter((r) => !r.sent).map((r, i) => (
-                          <tr key={`${r.token}-${i}`} className="border-t border-white/5">
-                            <td className="py-1.5 px-2 text-white">{r.email}</td>
-                            <td className="py-1.5 px-2 text-rose-200 font-mono text-[11px]">{r.error || 'unknown'}</td>
+                          <tr key={`${r.token}-${i}`} className="transition-colors hover:bg-white/[0.02]">
+                            <td className={`${tdCls} text-white`}>{r.email}</td>
+                            <td className={`${tdCls} font-mono text-[12px] text-[#f3a29d]`}>{r.error || 'unknown'}</td>
                           </tr>
                         ))}
                       </tbody>
                     </table>
                   </div>
-                </div>
+                </IssueCard>
               )}
             </>
           )}
 
 
           {/* Progress tracker */}
-          <div className="bg-[#0f1a2b] rounded-2xl border border-[#1d2c42] p-6">
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h2 className="font-bold text-white">Invitation Progress</h2>
-                <p className="text-xs text-white/50 mt-1">
+          <section className={`${surfaceCls} overflow-hidden`}>
+            <div className={surfaceHeadCls}>
+              <div className="min-w-0">
+                <h2 className={surfaceTitleCls}>Invitation Progress</h2>
+                <p className="mt-1 text-[13px] text-[#8c9ab0]">
                   Track which parents have confirmed their subscription.
                 </p>
               </div>
@@ -911,60 +970,65 @@ export default function MigrationWizard({
                   setSendResults([])
                   setFatalError(null)
                 }}
-                className="px-4 py-2 rounded-full text-xs font-semibold bg-white/5 text-white/70 hover:bg-white/10 hover:text-white border border-white/10"
+                className={`${secondaryBtnCls} h-9 px-3 text-xs`}
               >
                 {existingInvitations.length > 0 ? 'Import another batch' : 'Start new migration'}
               </button>
             </div>
 
             {existingInvitations.length === 0 ? (
-              <p className="text-sm text-white/40 py-8 text-center">No migrations yet. Upload a CSV to get started.</p>
+              <div className="flex flex-col items-center px-6 py-12 text-center">
+                <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-[#4ecde6]/25 bg-[#4ecde6]/10 text-[#4ecde6]">
+                  <UploadIcon className="h-6 w-6" />
+                </span>
+                <p className="mt-4 text-sm text-[#a9b6ca]">No migrations yet. Upload a CSV to get started.</p>
+              </div>
             ) : (
               <>
-                <div className="grid grid-cols-3 gap-3 mb-5">
-                  <div className="bg-[#080e18] border border-[#1d2c42] rounded-xl p-3">
-                    <p className="text-[10px] uppercase tracking-wider text-white/40 font-semibold">Confirmed</p>
-                    <p className="text-2xl font-bold text-emerald-400">
+                <div className="grid grid-cols-3 divide-x divide-white/[0.05] border-b border-white/[0.05]">
+                  <div className="px-5 py-4 sm:px-6">
+                    <p className={tileLabelCls}>Confirmed</p>
+                    <p className="mt-1.5 font-display text-2xl font-extrabold tabular-nums text-[#8fd9b4]">
                       {existingInvitations.filter((i) => i.inviteConfirmedAt).length}
                     </p>
                   </div>
-                  <div className="bg-[#080e18] border border-[#1d2c42] rounded-xl p-3">
-                    <p className="text-[10px] uppercase tracking-wider text-white/40 font-semibold">Pending</p>
-                    <p className="text-2xl font-bold text-amber-400">
+                  <div className="px-5 py-4 sm:px-6">
+                    <p className={tileLabelCls}>Pending</p>
+                    <p className="mt-1.5 font-display text-2xl font-extrabold tabular-nums text-[#e2bc7a]">
                       {existingInvitations.filter((i) => !i.inviteConfirmedAt && i.status === 'pending_migration').length}
                     </p>
                   </div>
-                  <div className="bg-[#080e18] border border-[#1d2c42] rounded-xl p-3">
-                    <p className="text-[10px] uppercase tracking-wider text-white/40 font-semibold">Total</p>
-                    <p className="text-2xl font-bold text-white">{existingInvitations.length}</p>
+                  <div className="px-5 py-4 sm:px-6">
+                    <p className={tileLabelCls}>Total</p>
+                    <p className="mt-1.5 font-display text-2xl font-extrabold tabular-nums text-white">{existingInvitations.length}</p>
                   </div>
                 </div>
 
-                <div className="max-h-96 overflow-y-auto">
-                  <table className="w-full text-sm">
-                    <thead className="text-[11px] uppercase tracking-wider text-white/40">
-                      <tr>
-                        <th className="text-left py-2 px-2 font-semibold">Player</th>
-                        <th className="text-left py-2 px-2 font-semibold">Plan</th>
-                        <th className="text-left py-2 px-2 font-semibold">Invited</th>
-                        <th className="text-left py-2 px-2 font-semibold">Status</th>
+                <div className="max-h-96 overflow-auto">
+                  <table className="w-full min-w-[520px]">
+                    <thead className="sticky top-0 bg-[#0f1a2b]">
+                      <tr className="border-b border-white/[0.05]">
+                        <th className={`${thCls} sm:pl-6`}>Player</th>
+                        <th className={thCls}>Plan</th>
+                        <th className={thCls}>Invited</th>
+                        <th className={`${thCls} sm:pr-6`}>Status</th>
                       </tr>
                     </thead>
-                    <tbody>
+                    <tbody className="divide-y divide-white/[0.05]">
                       {existingInvitations.map((i) => (
-                        <tr key={i.id} className="border-t border-white/5">
-                          <td className="py-2 px-2 text-white">{i.childName}</td>
-                          <td className="py-2 px-2 text-white/60">{i.planName} · £{i.planAmount.toFixed(0)}</td>
-                          <td className="py-2 px-2 text-white/50 text-xs">
+                        <tr key={i.id} className="transition-colors hover:bg-white/[0.02]">
+                          <td className={`${tdCls} font-medium text-white sm:pl-6`}>{i.childName}</td>
+                          <td className={`${tdCls} text-[#a9b6ca]`}>{i.planName} · <span className="tabular-nums">£{i.planAmount.toFixed(0)}</span></td>
+                          <td className={`${tdCls} text-[12.5px] tabular-nums text-[#8c9ab0]`}>
                             {i.inviteSentAt ? new Date(i.inviteSentAt).toLocaleDateString('en-GB') : '—'}
                           </td>
-                          <td className="py-2 px-2">
+                          <td className={`${tdCls} sm:pr-6`}>
                             {i.inviteConfirmedAt ? (
-                              <span className="text-[11px] font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">Confirmed</span>
+                              <span className={`${pillBase} ${pillGreen}`}>Confirmed</span>
                             ) : i.status === 'pending_migration' ? (
-                              <span className="text-[11px] font-semibold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-full">Pending</span>
+                              <span className={`${pillBase} ${pillGold}`}>Pending</span>
                             ) : (
-                              <span className="text-[11px] font-semibold text-white/50 bg-white/5 px-2 py-0.5 rounded-full">{i.status}</span>
+                              <span className={`${pillBase} ${pillGrey}`}>{i.status}</span>
                             )}
                           </td>
                         </tr>
@@ -974,12 +1038,12 @@ export default function MigrationWizard({
                 </div>
               </>
             )}
-          </div>
+          </section>
 
           <div className="text-center">
             <button
               onClick={() => router.push('/dashboard/players')}
-              className="text-sm text-white/50 hover:text-white"
+              className={`rounded-md px-2 py-1 text-sm text-[#8c9ab0] transition-colors hover:text-white ${focusRing}`}
             >
               View all players →
             </button>

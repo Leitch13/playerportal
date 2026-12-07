@@ -2,6 +2,8 @@ import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import MigrateMemberForm from './MigrateMemberForm'
+import { pageSubCls, pageTitleCls } from '../_premium/look'
+import { UsersIcon } from '../_premium/icons'
 
 export const metadata = { title: 'Migrate a member | Player Portal' }
 
@@ -46,26 +48,24 @@ export default async function MigrateMemberPage() {
   const academyName = (org?.name as string | undefined) || 'your academy'
 
   return (
-    <div className="space-y-6 max-w-2xl">
+    <div className="space-y-6 text-white">
       {/* Header */}
-      <div>
-        <h1 className="text-xl sm:text-2xl font-extrabold text-white">Migrate a member</h1>
-        <p className="text-sm text-white/55 mt-1.5 leading-relaxed">
-          Generate a one-click signup link for a parent who&apos;s already paid you for the
-          upcoming period. They get access immediately, and Stripe schedules their first
-          real charge for the date you set — no double-charge, no gap.
+      <div className="min-w-0">
+        <h1 className={pageTitleCls}>Migrate a member</h1>
+        <p className={pageSubCls}>
+          A sign-up link for one family who&apos;s already paid you: £0 today, full price on the first charge date you set, no double charge.
         </p>
       </div>
 
       {/* Disambiguation callout — points heavier loads at the bulk Migration Wizard */}
-      <div className="flex items-start gap-3 px-4 py-3 rounded-xl border border-white/[0.08] bg-white/[0.03]">
-        <span className="text-[#4ecde6] text-base shrink-0 mt-0.5" aria-hidden></span>
-        <div className="flex-1 text-xs sm:text-sm text-white/65 leading-relaxed">
-          <strong className="text-white">For one family at a time.</strong> Migrating five or
+      <div className="flex max-w-3xl items-start gap-3 rounded-[14px] border border-white/[0.07] bg-white/[0.02] px-4 py-3">
+        <UsersIcon className="mt-0.5 h-5 w-5 shrink-0 text-[#4ecde6]" />
+        <div className="flex-1 text-[13px] leading-relaxed text-[#a9b6ca] sm:text-sm">
+          <strong className="font-semibold text-white">For one family at a time.</strong> Migrating five or
           more parents at once? Use the{' '}
           <Link
             href="/dashboard/migration"
-            className="text-[#4ecde6] hover:text-[#7dddf0] font-semibold underline-offset-2 hover:underline transition-colors"
+            className="rounded-sm font-semibold text-[#4ecde6] underline-offset-2 transition-colors hover:text-[#7fdcee] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4ecde6]/60"
           >
             bulk Migration Wizard
           </Link>{' '}
