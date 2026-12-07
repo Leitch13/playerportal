@@ -270,3 +270,7 @@ Rollback: `git revert d39277f` and push to main.
 ## 2026-12-07 · 4819316 · dpl_43NK1uJYBLuvNvscYFzQ7GSE7Tkh
 Premium look round 2 (John "go now", same day): academy 1-2-1s, Plans, Billing, Messages, Settings, Timetable (Day view opens at first session), Leads, Waitlist, Analytics; parent Sign in/up/forgot/reset, Schedule, Membership (live tabbed layout: summary first, duplicate payment box removed, extras behind Show more), Progress, Awards, Gallery, My Score, payment done; parents no longer see academy wording in Messages. Look only: no amounts, dates, handlers or billing calls changed. Checked on local prod build (40 screens, academy + parent) before push.
 Rollback: `git revert 4819316 4dac062` and push to main.
+
+## 2026-12-07 · 4429811 · dpl_DrBbFXuTnkhwfBCesW41kewRsUni
+Premium look round 3 (John "ship it", same day; aim "best thing on the market"): Contacts full width + 5 summary tiles (incl. Needs a class) + one status pill per row; Migration Wizard stepper/upload/map/review/done cards; Migrate a member two-column with numbered steps and link panel (Copy now always cyan); dashboard top bar full width (brand left over sidebar, controls far right) for academies and parents. Shared class strings in dashboard/_premium/look.ts + icons.tsx. Look only: import, link generation, first charge date unchanged. Checked live on Granite at 2000px and 390px.
+Rollback: `git revert 4429811` and push to main.
