@@ -2,9 +2,8 @@ import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { requireFeature } from '@/lib/features'
-import Card from '@/components/Card'
 import ScoreBadge from '@/components/ScoreBadge'
-import EmptyState from '@/components/EmptyState'
+import PremiumEmptyState, { PremiumCard, PremiumHeader, CapsLabel, LineIcon } from '../_premium/EmptyState'
 import { SCORE_CATEGORIES } from '@/lib/types'
 import { normalizeCategories, type ScoringCategory } from '@/lib/scoring-categories'
 import ProgressTrend from './ProgressTrend'
@@ -124,26 +123,42 @@ export default async function FeedbackPage({
     )
   }
 
+  const fmtUk = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
+
   return (
     <div className="bg-[#080e18] -m-6 lg:-m-8 p-4 sm:p-6 lg:p-8 min-h-screen text-white">
-    <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-white">Progress Feedback</h1>
+    <div className="mx-auto max-w-4xl space-y-5">
+      <PremiumHeader
+        title="Progress Feedback"
+        subtitle="Reports from your child's coach, and how they are coming on over time."
+      />
 
       {(reviews || []).length === 0 ? (
-        <EmptyState message="No feedback available yet. Your coach will add progress reviews after sessions." />
+        <PremiumEmptyState
+          icon="chart"
+          title="No progress reports yet"
+          message="Your coach will add a progress report after sessions. Each one will show here, with how your child is coming on over time."
+          action={{ href: '/dashboard/schedule', label: 'View schedule' }}
+          testId="progress-empty"
+        />
       ) : (
         <>
           {/* Progress trends per child */}
           {Object.entries(reviewsByPlayer).map(([pid, data]) => (
-            <Card key={pid} title={`${data.name} — Progress Over Time`} action={
-              <Link
-                href={`/dashboard/players/${pid}/report/print`}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 transition-colors"
-              >
-                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
-                Download Report
-              </Link>
-            }>
+            <PremiumCard key={pid} className="p-5 sm:p-6">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <CapsLabel>Progress over time</CapsLabel>
+                  <h2 className="mt-1 truncate text-lg font-bold text-white">{data.name}</h2>
+                </div>
+                <Link
+                  href={`/dashboard/players/${pid}/report/print`}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/[0.14] px-3 py-2 text-xs font-semibold text-white/85 transition hover:border-white/30 hover:text-white"
+                >
+                  <LineIcon name="download" className="h-3.5 w-3.5 text-[#4ecde6]" strokeWidth={2} />
+                  Download Report
+                </Link>
+              </div>
               <ProgressTrend
                 reviews={(data.reviews || []).map((r) => {
                   const row: Record<string, unknown> & { review_date: string } = { review_date: r.review_date }
@@ -155,42 +170,42 @@ export default async function FeedbackPage({
                 })}
                 scoringCategories={scoringCategories}
               />
-            </Card>
+            </PremiumCard>
           ))}
 
           {/* Individual reviews */}
-          <h2 className="text-lg font-semibold mt-8">All Reviews</h2>
+          <h2 className="pt-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-white/40">All Reviews</h2>
           <div className="space-y-4">
             {(reviews || []).map((review) => (
-              <Card
-                key={review.id}
-                title={`${(review.player as unknown as { first_name: string; last_name: string })?.first_name} ${(review.player as unknown as { first_name: string; last_name: string })?.last_name}`}
-              >
+              <PremiumCard key={review.id} className="p-5 sm:p-6" glow={false}>
                 <div className="space-y-4">
-                  <div className="flex items-center gap-4 text-sm text-white/60">
-                    <span>
-                      Reviewed by{' '}
-                      {
-                        (review.coach as unknown as { full_name: string })
-                          ?.full_name
-                      }
-                    </span>
-                    <span>
-                      {new Date(review.review_date).toLocaleDateString()}
-                    </span>
+                  <div>
+                    <h3 className="text-lg font-bold text-white">
+                      {`${(review.player as unknown as { first_name: string; last_name: string })?.first_name} ${(review.player as unknown as { first_name: string; last_name: string })?.last_name}`}
+                    </h3>
+                    <p className="mt-0.5 flex flex-wrap gap-x-3 text-[13px] text-white/50">
+                      <span>
+                        Reviewed by{' '}
+                        {
+                          (review.coach as unknown as { full_name: string })
+                            ?.full_name
+                        }
+                      </span>
+                      <span>{fmtUk(review.review_date)}</span>
+                    </p>
                   </div>
 
-                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+                  <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
                     {scoringCategories.map((cat) => {
                       const jsonScores = (review as Record<string, unknown>).scores as Record<string, number> | null
                       const score = jsonScores?.[cat.key] ?? (review as Record<string, unknown>)[cat.key] as number
                       return (
                         <div
                           key={cat.key}
-                          className="flex flex-col items-center gap-1 p-2 rounded-lg bg-white/[0.04]"
+                          className="flex flex-col items-center gap-1.5 rounded-xl border border-white/[0.06] bg-white/[0.025] p-2.5"
                         >
                           <ScoreBadge score={score} />
-                          <span className="text-xs text-white/60 text-center">
+                          <span className="text-center text-[10px] font-semibold uppercase tracking-[0.1em] text-white/45">
                             {cat.label}
                           </span>
                         </div>
@@ -198,32 +213,36 @@ export default async function FeedbackPage({
                     })}
                   </div>
 
-                  {review.strengths && (
-                    <div>
-                      <h3 className="text-sm font-medium mb-1">Strengths</h3>
-                      <p className="text-sm text-white/60">
-                        {review.strengths}
-                      </p>
-                    </div>
-                  )}
-                  {review.focus_next && (
-                    <div>
-                      <h3 className="text-sm font-medium mb-1">Focus Next</h3>
-                      <p className="text-sm text-white/60">
-                        {review.focus_next}
-                      </p>
+                  {(review.strengths || review.focus_next) && (
+                    <div className="grid gap-2.5 sm:grid-cols-2">
+                      {review.strengths && (
+                        <div className="rounded-xl border border-white/[0.06] bg-white/[0.025] p-3.5">
+                          <h3 className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/40">Strengths</h3>
+                          <p className="mt-1.5 text-[13px] leading-snug text-white/80">
+                            {review.strengths}
+                          </p>
+                        </div>
+                      )}
+                      {review.focus_next && (
+                        <div className="rounded-xl border border-white/[0.06] bg-white/[0.025] p-3.5">
+                          <h3 className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/40">Focus Next</h3>
+                          <p className="mt-1.5 text-[13px] leading-snug text-white/80">
+                            {review.focus_next}
+                          </p>
+                        </div>
+                      )}
                     </div>
                   )}
                   {review.parent_summary && (
-                    <div className="bg-[#4ecde6]/5 border border-[#4ecde6]/10 rounded-lg p-4">
-                      <h3 className="text-sm font-medium mb-1">
+                    <div className="rounded-2xl border border-[#4ecde6]/20 bg-[#4ecde6]/[0.06] p-4">
+                      <h3 className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#4ecde6]/90">
                         Coach Summary
                       </h3>
-                      <p className="text-sm text-white/80">{review.parent_summary}</p>
+                      <p className="mt-1.5 text-sm leading-relaxed text-white/85">{review.parent_summary}</p>
                     </div>
                   )}
                 </div>
-              </Card>
+              </PremiumCard>
             ))}
           </div>
         </>

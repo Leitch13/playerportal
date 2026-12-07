@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { requireFeature } from '@/lib/features'
 import Card from '@/components/Card'
+import { LineIcon, type IconName } from '../../_premium/EmptyState'
 
 interface AwardRow {
   id: string
@@ -13,15 +14,16 @@ interface AwardRow {
   term: { id: string; name: string; is_active: boolean } | null
 }
 
-const awardIcons: Record<string, string> = {
-  player_of_term: '\u{1F3C6}',
-  most_improved: '\u{1F31F}',
-  best_attendance: '\u{2B50}',
-  coaches_award: '\u{1F451}',
-  golden_boot: '\u{26BD}',
-  team_player: '\u{1F91D}',
-  rising_star: '\u{1F525}',
-  custom: '\u{1F3C5}',
+// Line icons, never emoji (premium look, John 13 Oct 2026).
+const awardIcons: Record<string, IconName> = {
+  player_of_term: 'trophy',
+  most_improved: 'trendUp',
+  best_attendance: 'calendar',
+  coaches_award: 'thumbUp',
+  golden_boot: 'bolt',
+  team_player: 'users',
+  rising_star: 'star',
+  custom: 'badge',
 }
 
 const awardLabels: Record<string, string> = {
@@ -99,12 +101,10 @@ export default async function LeaderboardPage() {
   const totalAwards = awards.length
   const typeEntries = Object.entries(typeCounts).sort(([, a], [, b]) => b - a)
 
-  const rankEmoji = (i: number) => {
-    if (i === 0) return '\u{1F947}'
-    if (i === 1) return '\u{1F948}'
-    if (i === 2) return '\u{1F949}'
-    return `${i + 1}.`
-  }
+  // Rank as a number in a ring (cyan for the top three), not medal emoji.
+  const rankEmoji = (i: number) => (
+    <span className={`inline-flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold tabular-nums ${i < 3 ? 'border border-[#4ecde6]/40 bg-[#4ecde6]/10 text-[#4ecde6]' : 'text-white/50'}`}>{i + 1}</span>
+  )
 
   return (
     <div className="bg-[#080e18] -m-6 lg:-m-8 p-4 sm:p-6 lg:p-8 min-h-screen text-white">
@@ -122,7 +122,9 @@ export default async function LeaderboardPage() {
         {awards.length === 0 ? (
           <Card>
             <div className="text-center py-12 text-white/40">
-              <p className="text-4xl mb-3">&#127942;</p>
+              <span className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full border border-[#4ecde6]/25 bg-[#4ecde6]/10 text-[#4ecde6]">
+                <LineIcon name="trophy" className="h-7 w-7" />
+              </span>
               <p className="text-sm">No awards have been given yet.</p>
             </div>
           </Card>
@@ -139,15 +141,11 @@ export default async function LeaderboardPage() {
                       key={id}
                       className={`flex items-center gap-3 p-3 rounded-xl ${
                         i === 0
-                          ? 'bg-amber-500/10 border border-amber-500/20'
-                          : i === 1
-                          ? 'bg-gray-300/5 border border-gray-400/10'
-                          : i === 2
-                          ? 'bg-orange-700/10 border border-orange-700/15'
+                          ? 'bg-[#4ecde6]/[0.07] border border-[#4ecde6]/25'
                           : 'bg-white/[0.02] border border-white/5'
                       }`}
                     >
-                      <span className="text-xl w-8 text-center">{rankEmoji(i)}</span>
+                      <span className="flex w-8 justify-center">{rankEmoji(i)}</span>
                       <div className="flex-1 min-w-0">
                         <p className="font-medium text-white truncate">{name}</p>
                       </div>
@@ -165,7 +163,7 @@ export default async function LeaderboardPage() {
               <Card title="This Term">
                 <div className="space-y-2">
                   {currentTermAwards.map((a) => {
-                    const icon = awardIcons[a.award_type] || '\u{1F3C6}'
+                    const icon: IconName = awardIcons[a.award_type] || 'trophy'
                     const label = a.award_type === 'custom' ? (a.custom_title || 'Custom') : awardLabels[a.award_type]
                     return (
                       <Link
@@ -173,7 +171,7 @@ export default async function LeaderboardPage() {
                         href={`/dashboard/awards/certificate/${a.id}`}
                         className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/5 transition"
                       >
-                        <span className="text-xl">{icon}</span>
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#4ecde6]/25 bg-[#4ecde6]/10 text-[#4ecde6]"><LineIcon name={icon} className="h-[18px] w-[18px]" /></span>
                         <div className="flex-1 min-w-0">
                           <p className="font-medium text-white truncate">
                             {a.player ? `${a.player.first_name} ${a.player.last_name}` : 'Unknown'}
@@ -181,7 +179,7 @@ export default async function LeaderboardPage() {
                           <p className="text-xs text-white/40">{label}</p>
                         </div>
                         <span className="text-xs text-white/30">
-                          {new Date(a.created_at).toLocaleDateString()}
+                          {new Date(a.created_at).toLocaleDateString('en-GB')}
                         </span>
                       </Link>
                     )
@@ -196,11 +194,11 @@ export default async function LeaderboardPage() {
                 {typeEntries.map(([type, count]) => {
                   const pct = totalAwards > 0 ? (count / totalAwards) * 100 : 0
                   const color = awardColors[type] || '#6b7280'
-                  const icon = awardIcons[type] || '\u{1F3C5}'
+                  const icon: IconName = awardIcons[type] || 'badge'
                   const label = awardLabels[type] || type
                   return (
                     <div key={type} className="flex items-center gap-3">
-                      <span className="text-lg w-7 text-center">{icon}</span>
+                      <span className="flex w-7 shrink-0 justify-center text-[#4ecde6]"><LineIcon name={icon} className="h-5 w-5" /></span>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between mb-1">
                           <span className="text-sm text-white/70 truncate">{label}</span>

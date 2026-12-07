@@ -5,6 +5,7 @@ import { requireFeature } from '@/lib/features'
 import Card from '@/components/Card'
 import type { UserRole } from '@/lib/types'
 import AwardWall from './AwardWall'
+import { LineIcon, PremiumHeader, type IconName } from '../_premium/EmptyState'
 import GiveAward from './GiveAward'
 
 export default async function AwardsPage() {
@@ -79,8 +80,10 @@ export default async function AwardsPage() {
 
           <Card title="Recent Awards">
             {!awards || awards.length === 0 ? (
-              <div className="text-center py-12 text-white/40">
-                <p className="text-4xl mb-3">&#127942;</p>
+              <div className="flex flex-col items-center py-12 text-center text-white/40">
+                <span className="mb-3 flex h-14 w-14 items-center justify-center rounded-full border border-[#4ecde6]/25 bg-[#4ecde6]/10 text-[#4ecde6]">
+                  <LineIcon name="trophy" className="h-7 w-7" />
+                </span>
                 <p className="text-sm">No awards given yet. Start recognising your players!</p>
               </div>
             ) : (
@@ -96,14 +99,16 @@ export default async function AwardsPage() {
                       href={`/dashboard/awards/certificate/${a.id}`}
                       className="flex items-center gap-4 p-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/5 transition group"
                     >
-                      <span className="text-2xl">{icon}</span>
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#4ecde6]/25 bg-[#4ecde6]/10 text-[#4ecde6]">
+                        <LineIcon name={icon} className="h-5 w-5" />
+                      </span>
                       <div className="flex-1 min-w-0">
                         <p className="font-medium text-white truncate">
                           {player ? `${player.first_name} ${player.last_name}` : 'Unknown'}
                         </p>
                         <p className="text-sm text-white/50">{label}{term ? ` - ${term.name}` : ''}</p>
                       </div>
-                      <span className="text-xs text-white/30">{new Date(a.created_at as string).toLocaleDateString()}</span>
+                      <span className="text-xs text-white/30">{new Date(a.created_at as string).toLocaleDateString('en-GB')}</span>
                       <span className="text-white/20 group-hover:text-white/50 transition text-sm">View</span>
                     </Link>
                   )
@@ -138,34 +143,39 @@ export default async function AwardsPage() {
 
   return (
     <div className="bg-[#080e18] -m-6 lg:-m-8 p-4 sm:p-6 lg:p-8 min-h-screen text-white">
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold text-white">Awards</h1>
-          <Link
-            href="/dashboard/awards/leaderboard"
-            className="text-sm bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg px-4 py-2 text-white/70 hover:text-white transition"
-          >
-            View Leaderboard
-          </Link>
-        </div>
+      <div className="mx-auto max-w-4xl space-y-5">
+        <PremiumHeader
+          title="Awards"
+          subtitle="Awards and certificates your child's coach has given them."
+          action={
+            <Link
+              href="/dashboard/awards/leaderboard"
+              className="inline-flex items-center gap-2 rounded-xl border border-white/[0.14] px-4 py-2.5 text-sm font-semibold text-white/85 transition hover:border-white/30 hover:text-white"
+            >
+              <LineIcon name="chart" className="h-4 w-4 text-[#4ecde6]" />
+              View Leaderboard
+            </Link>
+          }
+        />
         <AwardWall awards={awards || []} orgName={org?.name || 'Academy'} />
       </div>
     </div>
   )
 }
 
-function getAwardIcon(type: string): string {
-  const icons: Record<string, string> = {
-    player_of_term: '\u{1F3C6}',
-    most_improved: '\u{1F31F}',
-    best_attendance: '\u{2B50}',
-    coaches_award: '\u{1F451}',
-    golden_boot: '\u{26BD}',
-    team_player: '\u{1F91D}',
-    rising_star: '\u{1F525}',
-    custom: '\u{1F3C5}',
+// Line icons, never emoji (premium look, John 13 Oct 2026).
+function getAwardIcon(type: string): IconName {
+  const icons: Record<string, IconName> = {
+    player_of_term: 'trophy',
+    most_improved: 'trendUp',
+    best_attendance: 'calendar',
+    coaches_award: 'thumbUp',
+    golden_boot: 'bolt',
+    team_player: 'users',
+    rising_star: 'star',
+    custom: 'badge',
   }
-  return icons[type] || '\u{1F3C6}'
+  return icons[type] || 'trophy'
 }
 
 function getAwardLabel(type: string): string {

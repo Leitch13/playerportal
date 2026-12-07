@@ -158,7 +158,7 @@ export default function BulkMessageForm({
     return (
       <button
         onClick={() => setOpen(true)}
-        className="px-4 py-2 bg-accent text-primary rounded-lg text-sm font-medium hover:bg-accent-light transition-colors"
+        className="inline-flex h-[42px] items-center justify-center rounded-[11px] bg-[#4ecde6] px-[18px] text-sm font-semibold text-[#04141a] transition-colors hover:bg-[#8fe3f2]"
       >
         Bulk Message
       </button>
@@ -176,15 +176,15 @@ export default function BulkMessageForm({
   return (
     // Sprint M1 (MF-1) — flex column + max-height so the action row sticks
     // to the bottom of the panel above the soft keyboard on mobile.
-    <div className="bg-[#0f1a2b] dark:bg-white/5 rounded-xl border border-[#1d2c42] p-4 sm:p-6 flex flex-col max-h-[calc(100dvh-8rem)]">
-      <h2 className="text-lg font-semibold mb-4 shrink-0">
+    <div className="relative overflow-hidden rounded-3xl border border-[#243652] bg-gradient-to-b from-[#132238] to-[#0d1726] p-5 shadow-[0_18px_50px_-24px_rgba(0,0,0,0.9)] sm:p-7 flex flex-col max-h-[calc(100dvh-8rem)]">
+      <h2 className="font-display text-xl font-extrabold tracking-[-0.01em] text-white mb-4 shrink-0">
         {hasCustom
           ? `Message ${customRecipientIds!.length} ${customRecipientIds!.length === 1 ? 'recipient' : 'recipients'}`
           : 'Bulk Message'}
       </h2>
 
       {sent > 0 && (
-        <div className="bg-cyan-50 border border-cyan-200 rounded-lg px-4 py-3 text-sm font-medium text-cyan-800 mb-4 shrink-0">
+        <div className="flex items-center gap-2 rounded-2xl border border-[#4ecde6]/30 bg-[#4ecde6]/[0.08] px-4 py-3 text-sm font-semibold text-[#4ecde6] mb-4 shrink-0">
           Sent to {sent} parent{sent !== 1 ? 's' : ''}!
         </div>
       )}
@@ -193,17 +193,17 @@ export default function BulkMessageForm({
         {/* Mode toggles — hidden when in custom-only mode for a cleaner UX */}
         {availableModes.length > 1 && (
           <div>
-            <label className="block text-sm font-medium mb-2">Send to</label>
+            <label className="block text-[13px] font-semibold text-[#c9d3e1] mb-2">Send to</label>
             <div className="flex flex-wrap gap-2">
               {availableModes.map((m) => (
                 <button
                   key={m}
                   type="button"
                   onClick={() => setMode(m)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                  className={`px-3.5 py-2 rounded-full border text-xs font-semibold transition-colors ${
                     mode === m
-                      ? 'bg-primary text-white dark:bg-accent dark:text-primary'
-                      : 'bg-white/5 text-white/60 hover:bg-border'
+                      ? 'border-[#4ecde6] bg-[#4ecde6] text-[#04141a]'
+                      : 'border-[#293b58] text-[#a9b6ca] hover:text-white'
                   }`}
                 >
                   {m === 'all' ? `All Parents (${parents.length})` :
@@ -218,12 +218,12 @@ export default function BulkMessageForm({
 
         {mode === 'group' && (
           <div>
-            <label className="block text-sm font-medium mb-1">Select Group</label>
+            <label className="block text-[13px] font-semibold text-[#c9d3e1] mb-1.5">Select Group</label>
             <select
               value={groupId}
               onChange={(e) => setGroupId(e.target.value)}
               required
-              className="w-full px-3 py-2 border border-[#1d2c42] rounded-lg bg-[#0f1a2b] dark:bg-white/5 focus:outline-none focus:ring-2 focus:ring-primary/20"
+              className="w-full rounded-[11px] border border-[#293b58] bg-[#0b1524] px-3.5 py-2.5 text-sm text-white placeholder-white/40 focus:border-[#4ecde6]/60 focus:outline-none focus:ring-2 focus:ring-[#4ecde6]/20"
             >
               <option value="">Choose a group...</option>
               {groups.map((g) => (
@@ -235,31 +235,31 @@ export default function BulkMessageForm({
 
         {mode === 'custom' && hasCustom && (
           <div>
-            <label className="block text-sm font-medium mb-1">Recipients ({customRecipientIds!.length})</label>
-            <div className="flex flex-wrap gap-1.5 p-3 rounded-lg border border-[#1d2c42] bg-white/[0.02] max-h-32 overflow-y-auto">
+            <label className="block text-[13px] font-semibold text-[#c9d3e1] mb-1.5">Recipients ({customRecipientIds!.length})</label>
+            <div className="flex flex-wrap gap-1.5 p-3 rounded-2xl border border-white/[0.07] bg-[#0b1524]/60 max-h-32 overflow-y-auto">
               {customNames.map((n, i) => (
                 <span key={i} className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#4ecde6]/15 text-[#4ecde6] border border-[#4ecde6]/30">
                   {n}
                 </span>
               ))}
             </div>
-            <p className="text-[11px] text-white/40 mt-1.5">Cohort pre-selected via deep-link. Each recipient gets one message in their dashboard + a notification email to the address on their profile.</p>
+            <p className="text-[12px] leading-relaxed text-[#8c9ab0] mt-1.5">Picked for you from the Parents page. Each person gets one message in their account and an email to the address on their profile.</p>
           </div>
         )}
 
         <div>
-          <label className="block text-sm font-medium mb-1">Subject</label>
+          <label className="block text-[13px] font-semibold text-[#c9d3e1] mb-1.5">Subject</label>
           <input
             type="text"
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
             placeholder=""
-            className="w-full px-3 py-2 border border-[#1d2c42] rounded-lg bg-[#0f1a2b] dark:bg-white/5 focus:outline-none focus:ring-2 focus:ring-primary/20"
+            className="w-full rounded-[11px] border border-[#293b58] bg-[#0b1524] px-3.5 py-2.5 text-sm text-white placeholder-white/40 focus:border-[#4ecde6]/60 focus:outline-none focus:ring-2 focus:ring-[#4ecde6]/20"
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium mb-1">Message *</label>
+          <label className="block text-[13px] font-semibold text-[#c9d3e1] mb-1.5">Message *</label>
           {/* MF-1 — textarea grows from 5 rows on desktop to ~40dvh max
               on mobile so the field gets big when the keyboard's not up
               and scrolls inside its bounds once you start typing. */}
@@ -269,29 +269,29 @@ export default function BulkMessageForm({
             required
             rows={5}
             placeholder="Write your message here..."
-            className="w-full px-3 py-2 border border-[#1d2c42] rounded-lg bg-[#0f1a2b] dark:bg-white/5 focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[120px] sm:min-h-[150px] max-h-[40dvh] resize-y"
+            className="w-full rounded-[11px] border border-[#293b58] bg-[#0b1524] px-3.5 py-2.5 text-sm text-white placeholder-white/40 focus:border-[#4ecde6]/60 focus:outline-none focus:ring-2 focus:ring-[#4ecde6]/20 min-h-[120px] sm:min-h-[150px] max-h-[40dvh] resize-y"
           />
         </div>
 
         {/* MF-5 — inline error + soft-fail warning. Replaces alert(). */}
         {error && (
-          <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs sm:text-sm text-rose-300">
+          <div className="rounded-2xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs sm:text-sm text-rose-300">
             <div className="font-medium">Couldn&apos;t send your message</div>
             <div className="text-rose-300/80 mt-0.5">{error}</div>
           </div>
         )}
         {warning && !error && (
-          <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs sm:text-sm text-amber-300">
+          <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-xs sm:text-sm text-amber-300">
             {warning}
           </div>
         )}
 
         {/* MF-1 — sticky action row above mobile keyboard. */}
-        <div className="sticky bottom-0 -mx-4 sm:-mx-6 -mb-4 sm:-mb-6 px-4 sm:px-6 py-3 mt-auto bg-[#0f1a2b] dark:bg-[#0f1a2b] border-t border-white/5 flex gap-2 flex-wrap shrink-0">
+        <div className="sticky bottom-0 -mx-5 sm:-mx-7 -mb-5 sm:-mb-7 px-5 sm:px-7 py-3 mt-auto bg-[#0d1726] border-t border-white/[0.07] flex gap-2 flex-wrap shrink-0">
           <button
             type="submit"
             disabled={loading}
-            className="px-4 py-2.5 sm:py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary-dark disabled:opacity-50 transition-colors flex-1 sm:flex-none min-h-[44px]"
+            className="px-[18px] py-2.5 sm:py-2 bg-[#4ecde6] text-[#04141a] rounded-[11px] text-sm font-semibold hover:bg-[#8fe3f2] disabled:opacity-50 transition-colors flex-1 sm:flex-none min-h-[44px]"
           >
             {loading
               ? 'Sending...'
@@ -303,7 +303,7 @@ export default function BulkMessageForm({
             <button
               type="button"
               onClick={handleRetry}
-              className="px-4 py-2.5 sm:py-2 bg-rose-500/15 text-rose-200 border border-rose-500/30 rounded-lg text-sm font-medium hover:bg-rose-500/25 transition-colors min-h-[44px]"
+              className="px-4 py-2.5 sm:py-2 bg-rose-500/15 text-rose-200 border border-rose-500/30 rounded-[11px] text-sm font-medium hover:bg-rose-500/25 transition-colors min-h-[44px]"
             >
               Retry
             </button>
@@ -311,7 +311,7 @@ export default function BulkMessageForm({
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="px-4 py-2.5 sm:py-2 border border-[#1d2c42] rounded-lg text-sm font-medium hover:bg-white/5 transition-colors min-h-[44px]"
+            className="px-4 py-2.5 sm:py-2 border border-white/[0.12] rounded-[11px] text-sm font-semibold text-white hover:border-[#4ecde6] transition-colors min-h-[44px]"
           >
             Cancel
           </button>

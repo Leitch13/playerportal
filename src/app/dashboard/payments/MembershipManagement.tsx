@@ -32,12 +32,12 @@ export default function MembershipManagement({
 }) {
   return (
     <section className="space-y-3" data-testid="membership-management">
-      <h2 className="text-sm font-bold uppercase tracking-wider text-white/50">Membership management</h2>
+      <h2 className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/40">Membership management</h2>
 
       {/* Policy summary — only shown when parent has an active sub */}
       {hasActiveSub && (
-        <div className="bg-white/[0.03] border border-white/[0.08] rounded-2xl p-4 space-y-1" data-testid="policy-summary">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-white/40">{academyName}&apos;s cancellation policy</p>
+        <div className="rounded-2xl border border-[#243652] bg-[#0b1524] p-4 space-y-1" data-testid="policy-summary">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/40">{academyName}&apos;s cancellation policy</p>
           <p className="text-sm text-white/85">
             {noticeDays > 0 ? (
               <>This academy requires <strong className="text-white">{noticeDays} day{noticeDays === 1 ? '' : 's'}</strong> notice for cancellation.</>
@@ -57,11 +57,11 @@ export default function MembershipManagement({
           ("Hi <academy>, this is <child>'s parent — quick question."). */}
       {academyWhatsappPhone && (
         <div
-          className="bg-emerald-500/[0.04] border border-emerald-500/20 rounded-2xl p-4 flex items-center gap-3 flex-wrap"
+          className="rounded-2xl border border-[#243652] bg-[#0b1524] p-4 flex items-center gap-3 flex-wrap"
           data-testid="parent-hub-whatsapp-card"
         >
           <div className="flex-1 min-w-0">
-            <p className="text-xs font-bold uppercase tracking-wider text-emerald-300/90">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/40 text-white/60">
               Contact academy on WhatsApp
             </p>
             <p className="text-[11px] text-white/55 mt-0.5">
@@ -81,7 +81,7 @@ export default function MembershipManagement({
       )}
 
       {/* Action grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5">
         <ActionCard
           href="/dashboard/schedule"
           icon=""
@@ -145,15 +145,34 @@ function ActionCard({
     <Link
       href={href}
       data-testid={testId}
-      className={`block p-4 rounded-2xl border transition-all hover:scale-[1.01] active:scale-[0.99] ${
+      className={`block p-4 rounded-2xl border transition-colors active:scale-[0.99] ${
         isDanger
-          ? 'bg-rose-500/5 border-rose-500/20 hover:border-rose-500/40 hover:bg-rose-500/10'
-          : 'bg-white/[0.03] border-white/[0.08] hover:border-[#4ecde6]/30 hover:bg-white/[0.05]'
+          ? 'bg-[#0b1524] border-[#e0736d]/25 hover:border-[#e0736d]/50'
+          : 'bg-[#0b1524] border-[#243652] hover:border-[#4ecde6]/40'
       }`}
     >
-      <div className="text-2xl mb-2" aria-hidden>{icon}</div>
-      <p className={`text-sm font-bold mb-0.5 ${isDanger ? 'text-rose-200' : 'text-white'}`}>{label}</p>
-      <p className={`text-[11px] ${isDanger ? 'text-rose-300/70' : 'text-white/50'}`}>{subline}</p>
+      {/* Line icon (never emoji); `icon` stays for callers that pass one */}
+      <div className={`mb-2.5 flex h-8 w-8 items-center justify-center rounded-lg border ${isDanger ? 'border-[#e0736d]/30 text-[#e0736d]' : 'border-[#243652] text-[#4ecde6]'}`} aria-hidden>
+        {icon || <ActionIcon testId={testId} />}
+      </div>
+      <p className={`text-sm font-bold mb-0.5 ${isDanger ? 'text-[#f0a29d]' : 'text-white'}`}>{label}</p>
+      <p className={`text-[11px] ${isDanger ? 'text-[#e0736d]/80' : 'text-white/50'}`}>{subline}</p>
     </Link>
+  )
+}
+
+// Small line icons for the action grid, picked by the card's test id.
+function ActionIcon({ testId }: { testId: string }) {
+  const d: Record<string, string> = {
+    'action-add-class': 'M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1zm7 9v4m-2-2h4',
+    'action-add-sibling': 'M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zm10-3v6m-3-3h6',
+    'action-upgrade': 'M5 15l7-7 7 7',
+    'action-message': 'M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.86 9.86 0 01-4-.8L3 20l1.3-3.9A7.96 7.96 0 013 12c0-4.418 4.03-8 9-8s9 3.582 9 8z',
+    'action-cancel-sub': 'M6 18L18 6M6 6l12 12',
+  }
+  return (
+    <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+      <path strokeLinecap="round" strokeLinejoin="round" d={d[testId] || 'M9 5l7 7-7 7'} />
+    </svg>
   )
 }

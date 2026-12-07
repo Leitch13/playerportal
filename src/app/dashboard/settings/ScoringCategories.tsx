@@ -288,11 +288,11 @@ export default function ScoringCategories({ orgId }: { orgId: string }) {
   }
 
   const inputClass =
-    'w-full bg-[#142236] border border-[#293b58] rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-accent/50 transition-all placeholder:text-white/30'
+    'w-full bg-[#0b1524] border border-[#293b58] rounded-[11px] px-4 py-2.5 text-sm text-white focus:outline-none focus:border-[#4ecde6]/60 focus:ring-2 focus:ring-[#4ecde6]/20 transition-all placeholder:text-white/40'
 
   if (loading) {
     return (
-      <div className="bg-[#0f1a2b] rounded-2xl border border-[#1d2c42] p-6">
+      <div className="relative overflow-hidden rounded-3xl border border-[#243652] bg-gradient-to-b from-[#132238] to-[#0d1726] p-5 shadow-[0_18px_50px_-24px_rgba(0,0,0,0.9)] sm:p-7">
         <div className="animate-pulse space-y-3">
           <div className="h-6 w-48 bg-white/10 rounded" />
           <div className="h-12 bg-white/5 rounded-xl" />
@@ -304,22 +304,22 @@ export default function ScoringCategories({ orgId }: { orgId: string }) {
   }
 
   return (
-    <div className="bg-[#0f1a2b] rounded-2xl border border-[#1d2c42] p-6 space-y-5">
+    <div className="relative overflow-hidden rounded-3xl border border-[#243652] bg-gradient-to-b from-[#132238] to-[#0d1726] p-5 shadow-[0_18px_50px_-24px_rgba(0,0,0,0.9)] sm:p-7 space-y-5">
       {toast && (
-        <div className="fixed top-4 right-4 z-50 bg-primary text-white px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium animate-in fade-in slide-in-from-top-2">
+        <div className="fixed top-4 right-4 z-50 border border-[#4ecde6]/40 bg-[#132238] text-white px-4 py-2.5 rounded-[11px] shadow-[0_18px_40px_rgba(0,0,0,0.45)] text-sm font-medium animate-in fade-in slide-in-from-top-2">
           {toast}
         </div>
       )}
 
       <div>
-        <h2 className="font-bold text-lg">Scoring Categories</h2>
-        <p className="text-[#888] text-sm mt-1">
+        <h2 className="font-display text-xl font-extrabold tracking-[-0.01em] text-white">Scoring Categories</h2>
+        <p className="text-[#a9b6ca] text-sm mt-1">
           Different class types can have different scoring sheets. Soccer Tots are scored differently to 1-2-1 players. Pick a tab below to manage that type&apos;s categories.
         </p>
       </div>
 
       {/* Class type tabs */}
-      <div className="border-b border-[#1d2c42] -mx-6 px-6">
+      <div className="border-b border-white/[0.07] -mx-5 px-5 sm:-mx-7 sm:px-7">
         <div className="flex gap-1 overflow-x-auto pb-px scrollbar-thin">
           {TAB_OPTIONS.map((tab) => {
             const count = tabCounts[tab.value] ?? 0
@@ -331,7 +331,7 @@ export default function ScoringCategories({ orgId }: { orgId: string }) {
                 className={`shrink-0 px-3 py-2.5 text-xs font-semibold transition-all relative whitespace-nowrap ${
                   isActive
                     ? 'text-white border-b-2 border-[#4ecde6] -mb-px'
-                    : 'text-white/40 hover:text-white/70 border-b-2 border-transparent'
+                    : 'text-[#8c9ab0] hover:text-white border-b-2 border-transparent'
                 }`}
               >
                 {tab.label}
@@ -411,7 +411,7 @@ export default function ScoringCategories({ orgId }: { orgId: string }) {
               <div
                 key={cat.id || `new-${globalIdx}`}
                 className={`flex items-center gap-3 p-3 rounded-xl border transition-colors ${
-                  cat.is_active ? 'border-[#1d2c42] bg-[#142236]' : 'border-[#1d2c42] bg-[#0f1a2b] opacity-50'
+                  cat.is_active ? 'border-white/[0.07] bg-[#0b1524]/60' : 'border-white/[0.07] bg-[#0b1524]/30 opacity-50'
                 }`}
               >
                 {/* Reorder arrows */}
@@ -493,11 +493,11 @@ export default function ScoringCategories({ orgId }: { orgId: string }) {
             <button
               onClick={addCategory}
               disabled={!newName.trim()}
-              className="px-4 py-2 rounded-lg text-xs font-semibold bg-accent text-white hover:opacity-90 disabled:opacity-30 transition-all"
+              className="px-4 py-2 rounded-[10px] text-xs font-semibold bg-[#4ecde6] text-[#04141a] hover:bg-[#8fe3f2] disabled:opacity-30 transition-colors"
             >
               Add
             </button>
-            <button onClick={() => setShowAdd(false)} className="px-4 py-2 rounded-lg text-xs font-semibold border border-[#293b58] text-white/60 hover:bg-[#1d2c42] transition-colors">
+            <button onClick={() => setShowAdd(false)} className="px-4 py-2 rounded-[10px] text-xs font-semibold border border-white/[0.12] text-white hover:border-[#4ecde6] transition-colors">
               Cancel
             </button>
           </div>
@@ -523,7 +523,7 @@ export default function ScoringCategories({ orgId }: { orgId: string }) {
       <button
         onClick={handleSave}
         disabled={saving}
-        className="px-6 py-2.5 rounded-xl font-semibold text-sm bg-accent text-white hover:opacity-90 disabled:opacity-50 transition-all"
+        className="inline-flex h-[42px] items-center justify-center rounded-[11px] bg-[#4ecde6] px-[18px] text-sm font-semibold text-[#04141a] transition-colors hover:bg-[#8fe3f2] disabled:opacity-50"
       >
         {saving ? 'Saving...' : 'Save All Categories'}
       </button>

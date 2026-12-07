@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { requireFeature } from '@/lib/features'
-import EmptyState from '@/components/EmptyState'
+import PremiumEmptyState, { PremiumHeader } from '../_premium/EmptyState'
 import type { UserRole } from '@/lib/types'
 import PhotoUploader from './PhotoUploader'
 import GalleryGrid from './GalleryGrid'
@@ -43,8 +43,11 @@ export default async function GalleryPage() {
 
   return (
     <div className="bg-[#080e18] -m-6 lg:-m-8 p-4 sm:p-6 lg:p-8 min-h-screen text-white">
-    <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-white">Photo Gallery</h1>
+    <div className="mx-auto max-w-5xl space-y-5">
+      <PremiumHeader
+        title="Photo Gallery"
+        subtitle={isStaff ? 'Photos from sessions. Hidden photos are only seen by staff.' : 'Photos from sessions, shared by your academy.'}
+      />
 
       {isStaff && (
         <PhotoUploader
@@ -55,7 +58,13 @@ export default async function GalleryPage() {
       )}
 
       {(photos || []).length === 0 ? (
-        <EmptyState message="No photos yet." />
+        <PremiumEmptyState
+          icon="photo"
+          title="No photos yet"
+          message={isStaff ? 'Photos you upload will show here.' : 'Photos from sessions will show here once your academy shares them.'}
+          action={isStaff ? undefined : { href: '/dashboard/schedule', label: 'View schedule' }}
+          testId="gallery-empty"
+        />
       ) : (
         <GalleryGrid photos={photos || []} isStaff={isStaff} />
       )}

@@ -283,12 +283,6 @@ export default function WeekCalendar({ groups, role, locations, classTypes }: Pr
     return () => clearInterval(interval)
   }, [])
 
-  // Scroll to current time on mount
-  useEffect(() => {
-    if (scrollRef.current && currentTimeTop !== null) {
-      scrollRef.current.scrollTop = Math.max(0, currentTimeTop - 120)
-    }
-  }, [currentTimeTop, viewMode])
 
   // Filter groups
   const filteredGroups = useMemo(() => {
@@ -311,6 +305,36 @@ export default function WeekCalendar({ groups, role, locations, classTypes }: Pr
     }
     return map
   }, [filteredGroups])
+
+  // Where the first session starts (px from the top of the grid) for what is on screen:
+  // the selected day in Day view, the whole week in Week view. null = nothing with a time.
+  const firstSessionTop = useMemo(() => {
+    const list = viewMode === 'day' ? (groupsByDay.get(selectedDay) || []) : filteredGroups
+    let min: number | null = null
+    for (const g of list) {
+      if (!g.time_slot) continue
+      const t = parseTime(g.time_slot)
+      if (!t) continue
+      const top = timeToTop(t.startHour, t.startMin)
+      if (min === null || top < min) min = top
+    }
+    return min
+  }, [viewMode, selectedDay, groupsByDay, filteredGroups])
+
+  // Scroll the grid once each time the view or day changes (not every minute, so a scroll the
+  // user made stays put). Day view opens at that day's first session instead of an empty 8am.
+  // Week view keeps opening at the current time, or at the first session when it is outside hours.
+  const scrolledFor = useRef('')
+  useEffect(() => {
+    const key = `${viewMode}|${viewMode === 'day' ? selectedDay : ''}`
+    if (!scrollRef.current || scrolledFor.current === key) return
+    let target: number | null = null
+    if (viewMode === 'day') target = firstSessionTop !== null ? firstSessionTop - 24 : null
+    else target = currentTimeTop !== null ? currentTimeTop - 120 : firstSessionTop !== null ? firstSessionTop - 24 : null
+    if (target === null) return
+    scrollRef.current.scrollTop = Math.max(0, target)
+    scrolledFor.current = key
+  }, [viewMode, selectedDay, firstSessionTop, currentTimeTop])
 
   const toggleTypeFilter = (type: string) => {
     setFilterTypes((prev) => {
@@ -344,19 +368,40 @@ export default function WeekCalendar({ groups, role, locations, classTypes }: Pr
   const todayName = getCurrentDayName()
   const totalHeight = (END_HOUR - START_HOUR) * SLOT_HEIGHT
 
+  // Premium look summary strip. Staff see places; parents see their own children's classes.
+  const scheduled = groups.filter((g) => DAYS.includes((g.day_of_week || '') as typeof DAYS[number]))
+  const todayCount = scheduled.filter((g) => g.day_of_week === todayName).length
+  const booked = scheduled.reduce((n, g) => n + (g.enrolledCount || 0), 0)
+  const capacity = scheduled.reduce((n, g) => n + (g.max_capacity || 0), 0)
+  const placesLeft = Math.max(0, capacity - booked)
+  const venues = new Set(scheduled.map((g) => g.location).filter(Boolean)).size
+  const summary: { label: string; value: number; note: string; tone: string }[] = scheduled.length === 0 ? [] : role === 'parent'
+    ? [
+        { label: 'Classes each week', value: scheduled.length, note: venues > 0 ? `across ${venues} ${venues === 1 ? 'venue' : 'venues'}` : 'on the timetable', tone: 'text-white' },
+        { label: 'Your children', value: scheduled.filter((g) => g.isMyChild).length, note: 'classes they go to', tone: 'text-[#4ecde6]' },
+        { label: 'Today', value: todayCount, note: todayCount === 1 ? 'class on today' : 'classes on today', tone: 'text-white' },
+        { label: 'Venues', value: venues, note: 'places classes run', tone: 'text-white' },
+      ]
+    : [
+        { label: 'Classes each week', value: scheduled.length, note: venues > 0 ? `across ${venues} ${venues === 1 ? 'venue' : 'venues'}` : 'on the timetable', tone: 'text-white' },
+        { label: 'Today', value: todayCount, note: todayCount === 1 ? 'class on today' : 'classes on today', tone: todayCount > 0 ? 'text-[#4ecde6]' : 'text-white' },
+        { label: 'Players booked', value: booked, note: 'places taken across the week', tone: 'text-white' },
+        { label: 'Places left', value: placesLeft, note: capacity > 0 ? `of ${capacity} places` : 'no class sizes set', tone: placesLeft > 0 ? 'text-[#7fd4ab]' : 'text-white' },
+      ]
+
   return (
-    <div className="space-y-5">
+    <div className="space-y-[22px]">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-white">Calendar</h1>
-          <p className="text-sm text-white/60 mt-0.5">Visual timetable of all training sessions</p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="font-display text-[28px] font-extrabold tracking-[-0.02em] text-white sm:text-[32px]">Calendar</h1>
+          <p className="mt-1 text-sm text-[#a9b6ca]">Visual timetable of all training sessions</p>
         </div>
         <div className="flex items-center gap-2">
           {role === 'admin' && (
             <a
               href="/dashboard/groups"
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#4ecde6] text-[#0a0a0a] rounded-lg text-sm font-bold hover:bg-[#3dbcd5] transition-colors"
+              className="inline-flex h-[42px] items-center gap-2 rounded-[11px] bg-[#4ecde6] px-[18px] text-sm font-semibold text-[#04141a] transition-colors hover:bg-[#8fe3f2]"
             >
               <IconPlus />
               Add Class
@@ -365,27 +410,40 @@ export default function WeekCalendar({ groups, role, locations, classTypes }: Pr
         </div>
       </div>
 
+      {/* Dec 2026 premium look — counted from the classes already on this page; nothing new is fetched. */}
+      {summary.length > 0 && (
+        <section aria-label="Your week at a glance" className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4" data-testid="calendar-summary">
+          {summary.map((c) => (
+            <div key={c.label} className="flex min-w-0 flex-col gap-2 rounded-[20px] border border-white/[0.06] bg-[#0f1a2b] p-4 shadow-[0_18px_40px_rgba(0,0,0,0.32)] sm:p-5">
+              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#8c9ab0]">{c.label}</p>
+              <p className={`font-display text-[28px] font-extrabold leading-none tracking-[-0.02em] tabular-nums sm:text-[30px] ${c.tone}`}>{c.value}</p>
+              <p className="text-[12.5px] text-[#8c9ab0]">{c.note}</p>
+            </div>
+          ))}
+        </section>
+      )}
+
       {/* Controls Row */}
-      <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between">
+      <div className="flex flex-col lg:flex-row gap-3 items-start lg:items-center justify-between">
         {/* View Toggle */}
         <div className="flex items-center gap-2">
-          <div className="inline-flex bg-[#0f1a2b] border border-[#1d2c42] rounded-lg p-0.5">
+          <div className="inline-flex rounded-[11px] border border-white/[0.07] bg-[#0f1a2b] p-1">
             <button
               onClick={() => setViewMode('week')}
-              className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all ${
+              className={`px-3.5 py-1.5 rounded-[8px] text-[13px] font-semibold transition-colors ${
                 viewMode === 'week'
-                  ? 'bg-[#4ecde6]/15 text-[#4ecde6]'
-                  : 'text-white/60 hover:text-white'
+                  ? 'bg-[#4ecde6] text-[#04141a]'
+                  : 'text-[#a9b6ca] hover:text-white'
               }`}
             >
               Week
             </button>
             <button
               onClick={() => setViewMode('day')}
-              className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all ${
+              className={`px-3.5 py-1.5 rounded-[8px] text-[13px] font-semibold transition-colors ${
                 viewMode === 'day'
-                  ? 'bg-[#4ecde6]/15 text-[#4ecde6]'
-                  : 'text-white/60 hover:text-white'
+                  ? 'bg-[#4ecde6] text-[#04141a]'
+                  : 'text-[#a9b6ca] hover:text-white'
               }`}
             >
               Day
@@ -396,23 +454,23 @@ export default function WeekCalendar({ groups, role, locations, classTypes }: Pr
             <div className="flex items-center gap-1">
               <button
                 onClick={() => navigateDay(-1)}
-                className="p-1.5 rounded-lg hover:bg-white/10 text-white/60 hover:text-white transition-colors"
+                className="p-1.5 rounded-[10px] border border-white/[0.12] text-[#c9d3e1] hover:border-[#4ecde6] hover:text-white transition-colors"
               >
                 <IconChevronLeft />
               </button>
-              <span className="text-sm font-semibold min-w-[90px] text-center">
+              <span className="font-display text-sm font-bold min-w-[90px] text-center text-white">
                 {selectedDay}
               </span>
               <button
                 onClick={() => navigateDay(1)}
-                className="p-1.5 rounded-lg hover:bg-white/10 text-white/60 hover:text-white transition-colors"
+                className="p-1.5 rounded-[10px] border border-white/[0.12] text-[#c9d3e1] hover:border-[#4ecde6] hover:text-white transition-colors"
               >
                 <IconChevronRight />
               </button>
               {selectedDay !== todayName && (
                 <button
                   onClick={() => setSelectedDay(todayName)}
-                  className="ml-1 px-2.5 py-1 rounded-md text-xs font-medium bg-[#4ecde6]/10 text-[#4ecde6] hover:bg-[#4ecde6]/20 transition-colors"
+                  className="ml-1 px-3 py-1.5 rounded-[10px] border border-white/[0.12] text-xs font-semibold text-white hover:border-[#4ecde6] transition-colors"
                 >
                   Today
                 </button>
@@ -423,7 +481,7 @@ export default function WeekCalendar({ groups, role, locations, classTypes }: Pr
           {viewMode === 'week' && selectedDay !== todayName && (
             <button
               onClick={() => setSelectedDay(todayName)}
-              className="px-2.5 py-1 rounded-md text-xs font-medium bg-[#4ecde6]/10 text-[#4ecde6] hover:bg-[#4ecde6]/20 transition-colors"
+              className="px-3 py-1.5 rounded-[10px] border border-white/[0.12] text-xs font-semibold text-white hover:border-[#4ecde6] transition-colors"
             >
               Today
             </button>
@@ -437,7 +495,7 @@ export default function WeekCalendar({ groups, role, locations, classTypes }: Pr
             <select
               value={filterLocation}
               onChange={(e) => setFilterLocation(e.target.value)}
-              className="bg-[#0f1a2b] border border-[#1d2c42] rounded-lg px-3 py-1.5 text-xs text-white/80 focus:outline-none focus:border-[#4ecde6]/50 appearance-none cursor-pointer"
+              className="max-w-full bg-[#0f1a2b] border border-white/[0.08] rounded-[10px] px-3 py-2 text-xs text-white focus:outline-none focus:border-[#4ecde6]/50 cursor-pointer"
             >
               <option value="" className="bg-[#142236] text-white">All Locations</option>
               {locations.map((loc) => (
@@ -454,11 +512,11 @@ export default function WeekCalendar({ groups, role, locations, classTypes }: Pr
               <button
                 key={type}
                 onClick={() => toggleTypeFilter(type)}
-                className="px-2.5 py-1 rounded-full text-xs font-medium border transition-all"
+                className="px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors"
                 style={{
                   backgroundColor: active ? `${color}20` : 'transparent',
-                  borderColor: active ? color : '#1e1e1e',
-                  color: active ? color : 'rgba(255,255,255,0.5)',
+                  borderColor: active ? color : '#293b58',
+                  color: active ? color : '#a9b6ca',
                 }}
               >
                 {formatTypeName(type)}
@@ -468,7 +526,7 @@ export default function WeekCalendar({ groups, role, locations, classTypes }: Pr
           {filterTypes.size > 0 && (
             <button
               onClick={() => setFilterTypes(new Set())}
-              className="px-2 py-1 text-xs text-white/40 hover:text-white/70 transition-colors"
+              className="px-2 py-1 text-xs font-semibold text-[#4ecde6] hover:underline"
             >
               Clear
             </button>
@@ -477,7 +535,7 @@ export default function WeekCalendar({ groups, role, locations, classTypes }: Pr
       </div>
 
       {/* Calendar Grid */}
-      <div className="bg-[#0f1a2b] border border-[#1d2c42] rounded-2xl overflow-hidden">
+      <div className="rounded-3xl border border-[#243652] bg-gradient-to-b from-[#132238] to-[#0d1726] shadow-[0_18px_50px_-24px_rgba(0,0,0,0.9)] overflow-x-auto overflow-y-hidden">
         {viewMode === 'week' ? (
           <WeekView
             days={DAYS}
@@ -508,18 +566,18 @@ export default function WeekCalendar({ groups, role, locations, classTypes }: Pr
 
       {/* Legend */}
       <div className="flex flex-wrap items-center gap-3 px-1">
-        <span className="text-xs text-white/40">Legend:</span>
+        <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#8c9ab0]">Legend:</span>
         {classTypes.map((type) => (
           <div key={type} className="flex items-center gap-1.5">
             <span
               className="w-2.5 h-2.5 rounded-sm"
               style={{ backgroundColor: getTypeColor(type) }}
             />
-            <span className="text-xs text-white/60">{formatTypeName(type)}</span>
+            <span className="text-xs text-[#c9d3e1]">{formatTypeName(type)}</span>
           </div>
         ))}
         {classTypes.length === 0 && (
-          <span className="text-xs text-white/40">No classes scheduled</span>
+          <span className="text-xs text-[#8c9ab0]">No classes scheduled</span>
         )}
       </div>
 
@@ -563,7 +621,7 @@ function WeekView({
   return (
     <div className="flex flex-col">
       {/* Day headers */}
-      <div className="flex border-b border-[#1d2c42]">
+      <div className="flex border-b border-white/[0.07]">
         <div className="w-16 shrink-0" />
         {days.map((day, i) => {
           const isToday = day === todayName
@@ -571,16 +629,16 @@ function WeekView({
           return (
             <div
               key={day}
-              className={`flex-1 min-w-[100px] py-3 px-2 text-center border-l border-[#1d2c42] cursor-pointer hover:bg-white/[0.02] transition-colors ${
+              className={`flex-1 min-w-[100px] py-3 px-2 text-center border-l border-white/[0.07] cursor-pointer hover:bg-white/[0.02] transition-colors ${
                 isToday ? 'bg-[#4ecde6]/[0.04]' : ''
               }`}
               onClick={() => onSwitchToDay(day)}
             >
-              <div className={`text-xs font-bold ${isToday ? 'text-[#4ecde6]' : 'text-white/80'}`}>
+              <div className={`text-xs font-bold ${isToday ? 'text-[#4ecde6]' : 'text-[#c9d3e1]'}`}>
                 {DAY_SHORT[i]}
               </div>
               {count > 0 && (
-                <div className="text-[10px] text-white/40 mt-0.5">
+                <div className="text-[10px] text-[#8c9ab0] mt-0.5">
                   {count} class{count !== 1 ? 'es' : ''}
                 </div>
               )}
@@ -602,7 +660,7 @@ function WeekView({
               return (
                 <div
                   key={hour}
-                  className="absolute left-0 right-0 text-right pr-2 text-[10px] text-white/40 -translate-y-1/2"
+                  className="absolute left-0 right-0 text-right pr-2 text-[10px] text-[#8c9ab0] -translate-y-1/2"
                   style={{ top: i * SLOT_HEIGHT }}
                 >
                   {hour.toString().padStart(2, '0')}:00
@@ -618,7 +676,7 @@ function WeekView({
             return (
               <div
                 key={day}
-                className={`flex-1 min-w-[100px] relative border-l border-[#1d2c42] ${
+                className={`flex-1 min-w-[100px] relative border-l border-white/[0.07] ${
                   isToday ? 'bg-[#4ecde6]/[0.02]' : ''
                 }`}
               >
@@ -626,7 +684,7 @@ function WeekView({
                 {Array.from({ length: END_HOUR - START_HOUR }, (_, i) => (
                   <div
                     key={i}
-                    className="absolute left-0 right-0 border-t border-[#1d2c42]"
+                    className="absolute left-0 right-0 border-t border-white/[0.07]"
                     style={{ top: i * SLOT_HEIGHT }}
                   />
                 ))}
@@ -634,7 +692,7 @@ function WeekView({
                 {Array.from({ length: END_HOUR - START_HOUR }, (_, i) => (
                   <div
                     key={`half-${i}`}
-                    className="absolute left-0 right-0 border-t border-[#1d2c42]/40"
+                    className="absolute left-0 right-0 border-t border-white/[0.07]/40"
                     style={{ top: i * SLOT_HEIGHT + HALF_SLOT }}
                   />
                 ))}
@@ -690,13 +748,13 @@ function WeekView({
                             {g.name}
                           </div>
                           {height > 40 && (
-                            <div className="text-[9px] text-white/50 truncate mt-0.5">
+                            <div className="text-[9px] text-white/70 truncate mt-0.5">
                               {formatTimeDisplay(startHour, startMin, endHour, endMin)}
                             </div>
                           )}
                         </div>
                         {height > 50 && (
-                          <div className="text-[9px] text-white/50 truncate">
+                          <div className="text-[9px] text-white/70 truncate">
                             {g.enrolledCount}/{capacity}
                           </div>
                         )}
@@ -755,7 +813,7 @@ function DayView({
       onTouchEnd={onTouchEnd}
     >
       {/* Day header */}
-      <div className="flex border-b border-[#1d2c42]">
+      <div className="flex border-b border-white/[0.07]">
         <div className="w-16 shrink-0" />
         <div className={`flex-1 py-3 px-4 ${isToday ? 'bg-[#4ecde6]/[0.04]' : ''}`}>
           <div className="flex items-center gap-2">
@@ -767,14 +825,24 @@ function DayView({
                 Today
               </span>
             )}
-            <span className="text-xs text-white/40">
+            <span className="text-xs text-[#8c9ab0]">
               {groups.length} class{groups.length !== 1 ? 'es' : ''}
             </span>
           </div>
         </div>
       </div>
 
-      {/* Time grid */}
+      {/* No sessions this day: a clean message rather than an empty hour grid. */}
+      {groups.length === 0 ? (
+        <div className="flex flex-col items-center justify-center px-6 py-16 text-center" data-testid="calendar-day-empty">
+          <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#4ecde6]/30 bg-[#4ecde6]/[0.08] text-[#4ecde6] [&_svg]:h-6 [&_svg]:w-6">
+            <IconCalendar />
+          </span>
+          <p className="mt-4 font-display text-lg font-bold text-white">No sessions this day</p>
+          <p className="mt-1 text-sm text-[#a9b6ca]">No classes on {day}. Use the arrows or swipe to see another day.</p>
+        </div>
+      ) : (
+      /* Time grid */
       <div ref={scrollRef} className="overflow-y-auto max-h-[600px] relative">
         <div className="flex" style={{ height: totalHeight }}>
           {/* Time labels */}
@@ -784,7 +852,7 @@ function DayView({
               return (
                 <div
                   key={hour}
-                  className="absolute left-0 right-0 text-right pr-2 text-[10px] text-white/40 -translate-y-1/2"
+                  className="absolute left-0 right-0 text-right pr-2 text-[10px] text-[#8c9ab0] -translate-y-1/2"
                   style={{ top: i * SLOT_HEIGHT }}
                 >
                   {hour.toString().padStart(2, '0')}:00
@@ -794,12 +862,12 @@ function DayView({
           </div>
 
           {/* Single day column */}
-          <div className={`flex-1 relative border-l border-[#1d2c42] ${isToday ? 'bg-[#4ecde6]/[0.02]' : ''}`}>
+          <div className={`flex-1 relative border-l border-white/[0.07] ${isToday ? 'bg-[#4ecde6]/[0.02]' : ''}`}>
             {/* Hour lines */}
             {Array.from({ length: END_HOUR - START_HOUR }, (_, i) => (
               <div
                 key={i}
-                className="absolute left-0 right-0 border-t border-[#1d2c42]"
+                className="absolute left-0 right-0 border-t border-white/[0.07]"
                 style={{ top: i * SLOT_HEIGHT }}
               />
             ))}
@@ -807,7 +875,7 @@ function DayView({
             {Array.from({ length: END_HOUR - START_HOUR }, (_, i) => (
               <div
                 key={`half-${i}`}
-                className="absolute left-0 right-0 border-t border-[#1d2c42]/40"
+                className="absolute left-0 right-0 border-t border-white/[0.07]/40"
                 style={{ top: i * SLOT_HEIGHT + HALF_SLOT }}
               />
             ))}
@@ -869,7 +937,7 @@ function DayView({
                           {formatTypeName(g.class_type)}
                         </span>
                       </div>
-                      <div className="flex items-center gap-3 mt-1.5 text-xs text-white/60">
+                      <div className="flex items-center gap-3 mt-1.5 text-xs text-[#c9d3e1]">
                         <span className="inline-flex items-center gap-1">
                           <IconClock />
                           {formatTimeDisplay(startHour, startMin, endHour, endMin)}
@@ -883,12 +951,12 @@ function DayView({
                       </div>
                     </div>
                     <div className="flex items-center justify-between mt-2">
-                      <div className="flex items-center gap-1.5 text-xs text-white/50">
+                      <div className="flex items-center gap-1.5 text-xs text-[#a9b6ca]">
                         <IconUsers />
                         <span>{g.enrolledCount} / {capacity}</span>
                       </div>
                       {g.coachName && (
-                        <div className="flex items-center gap-1 text-xs text-white/50">
+                        <div className="flex items-center gap-1 text-xs text-[#a9b6ca]">
                           <IconUser />
                           <span>{g.coachName}</span>
                         </div>
@@ -918,20 +986,10 @@ function DayView({
               )
             })}
 
-            {/* Empty state for no classes */}
-            {groups.length === 0 && (
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div className="text-center p-6">
-                  <div className="text-white/20 mb-2">
-                    <IconCalendar />
-                  </div>
-                  <p className="text-sm text-white/30">No classes on {day}</p>
-                </div>
-              </div>
-            )}
           </div>
         </div>
       </div>
+      )}
     </div>
   )
 }
@@ -969,11 +1027,11 @@ function ClassDetailModal({
       onClick={onClose}
     >
       {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
+      <div className="absolute inset-0 bg-black/65 backdrop-blur-sm" />
 
       {/* Modal */}
       <div
-        className="relative w-full max-w-md bg-[#0f1a2b] border border-[#1d2c42] rounded-2xl overflow-hidden"
+        className="relative w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-3xl border border-[#243652] bg-gradient-to-b from-[#132238] to-[#0d1726] shadow-[0_18px_50px_-24px_rgba(0,0,0,0.9)]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Color top bar */}
@@ -983,7 +1041,7 @@ function ClassDetailModal({
           {/* Header */}
           <div className="flex items-start justify-between">
             <div className="space-y-2">
-              <h2 className="text-lg font-bold text-white">{group.name}</h2>
+              <h2 className="font-display text-xl font-extrabold tracking-[-0.01em] text-white">{group.name}</h2>
               <span
                 className="inline-block px-2.5 py-0.5 text-xs font-semibold rounded-full"
                 style={{ backgroundColor: `${color}25`, color }}
@@ -993,7 +1051,7 @@ function ClassDetailModal({
             </div>
             <button
               onClick={onClose}
-              className="p-1 rounded-lg hover:bg-white/10 text-white/40 hover:text-white transition-colors"
+              className="p-1.5 rounded-[10px] border border-white/[0.12] text-[#c9d3e1] hover:border-[#4ecde6] hover:text-white transition-colors"
             >
               <IconX />
             </button>
@@ -1002,7 +1060,7 @@ function ClassDetailModal({
           {/* Details */}
           <div className="space-y-3">
             {/* Day + Time */}
-            <div className="flex items-center gap-2 text-sm text-white/70">
+            <div className="flex items-center gap-2 text-sm text-[#c9d3e1]">
               <IconCalendar />
               <span>
                 {group.day_of_week || 'Unscheduled'}
@@ -1014,7 +1072,7 @@ function ClassDetailModal({
 
             {/* Location */}
             {group.location && (
-              <div className="flex items-center gap-2 text-sm text-white/70">
+              <div className="flex items-center gap-2 text-sm text-[#c9d3e1]">
                 <IconMapPin />
                 <span>{group.location}</span>
               </div>
@@ -1022,7 +1080,7 @@ function ClassDetailModal({
 
             {/* Coach */}
             {group.coachName && (
-              <div className="flex items-center gap-2 text-sm text-white/70">
+              <div className="flex items-center gap-2 text-sm text-[#c9d3e1]">
                 <IconUser />
                 <span>Coach: {group.coachName}</span>
               </div>
@@ -1032,7 +1090,7 @@ function ClassDetailModal({
           {/* Capacity */}
           <div className="space-y-2">
             <div className="flex items-center justify-between text-sm">
-              <span className="text-white/60">Enrolled</span>
+              <span className="text-[#a9b6ca]">Enrolled</span>
               <span className="font-semibold text-white">
                 {group.enrolledCount} / {capacity}
                 {capacity - group.enrolledCount <= 3 && capacity - group.enrolledCount > 0 && (
@@ -1060,14 +1118,14 @@ function ClassDetailModal({
           {role === 'parent' && (
             <div className="pt-1">
               {group.isMyChild ? (
-                <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-[#4ecde6]/10 border border-[#4ecde6]/20">
+                <div className="flex items-center gap-2 px-4 py-3 rounded-2xl bg-[#4ecde6]/[0.08] border border-[#4ecde6]/25">
                   <IconStar />
                   <span className="text-sm font-medium text-[#4ecde6]">Your child is enrolled in this class</span>
                 </div>
               ) : (
                 <a
                   href="/dashboard/schedule"
-                  className="flex items-center justify-center gap-2 w-full px-4 py-3 rounded-xl bg-[#4ecde6] text-[#0a0a0a] font-semibold text-sm hover:bg-[#3dbcd5] transition-colors"
+                  className="flex items-center justify-center gap-2 w-full h-[44px] px-[18px] rounded-[11px] bg-[#4ecde6] text-[#04141a] font-semibold text-sm hover:bg-[#8fe3f2] transition-colors"
                 >
                   Book a Trial
                 </a>
@@ -1082,14 +1140,14 @@ function ClassDetailModal({
                 <div className="flex gap-2">
                   <a
                     href="/dashboard/groups"
-                    className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white/[0.05] border border-[#1d2c42] text-sm text-white/70 hover:text-white hover:bg-white/10 transition-colors"
+                    className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-[11px] border border-white/[0.12] text-sm font-semibold text-white hover:border-[#4ecde6] transition-colors"
                   >
                     <IconEdit />
                     Edit Class
                   </a>
                   <a
                     href="/dashboard/attendance"
-                    className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white/[0.05] border border-[#1d2c42] text-sm text-white/70 hover:text-white hover:bg-white/10 transition-colors"
+                    className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-[11px] border border-white/[0.12] text-sm font-semibold text-white hover:border-[#4ecde6] transition-colors"
                   >
                     <IconClipboard />
                     Attendance
@@ -1100,14 +1158,14 @@ function ClassDetailModal({
               {/* Enrolled players */}
               {group.enrolledPlayers.length > 0 && (
                 <div>
-                  <div className="text-xs text-white/40 font-medium uppercase tracking-wider mb-2">
+                  <div className="text-[10px] text-[#8c9ab0] font-bold uppercase tracking-[0.12em] mb-2">
                     Enrolled Players ({group.enrolledPlayers.length})
                   </div>
                   <div className="max-h-[180px] overflow-y-auto space-y-1 pr-1">
                     {group.enrolledPlayers.map((p) => (
                       <div
                         key={p.id}
-                        className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/[0.03] border border-[#1d2c42]/50"
+                        className="flex items-center gap-2 px-3 py-2 rounded-[11px] bg-[#0b1524]/60 border border-white/[0.06]"
                       >
                         <div
                           className="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold text-white"
@@ -1115,7 +1173,7 @@ function ClassDetailModal({
                         >
                           {p.name.charAt(0)}
                         </div>
-                        <span className="text-sm text-white/80">{p.name}</span>
+                        <span className="text-sm text-white">{p.name}</span>
                       </div>
                     ))}
                   </div>
@@ -1123,7 +1181,7 @@ function ClassDetailModal({
               )}
               {group.enrolledPlayers.length === 0 && (
                 <div className="text-center py-3">
-                  <p className="text-xs text-white/40">No players enrolled yet</p>
+                  <p className="text-xs text-[#8c9ab0]">No players enrolled yet</p>
                 </div>
               )}
             </div>

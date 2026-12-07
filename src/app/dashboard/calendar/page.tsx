@@ -132,7 +132,7 @@ export default async function CalendarPage() {
   }))
 
   return (
-    <div className="bg-[#080e18] -m-6 lg:-m-8 p-6 lg:p-8 min-h-screen text-white">
+    <div className="min-w-0 text-white">
       <WeekCalendar
         groups={calendarGroups}
         role={role}

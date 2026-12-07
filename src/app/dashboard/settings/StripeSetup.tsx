@@ -66,25 +66,25 @@ export default function StripeSetup() {
   if (loading) {
     return (
       <div className="animate-pulse space-y-4">
-        <div className="h-6 bg-[#0f1a2b] rounded w-48" />
-        <div className="h-32 bg-[#0f1a2b] rounded-xl" />
+        <div className="h-6 bg-white/[0.06] rounded w-48" />
+        <div className="h-32 rounded-3xl border border-[#243652] bg-[#132238]" />
       </div>
     )
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Stripe Connect Status */}
-      <div className="bg-white rounded-2xl border border-[#1d2c42] p-6 space-y-4">
-        <h3 className="font-bold text-lg">Stripe Connect</h3>
+      <div className="relative overflow-hidden rounded-3xl border border-[#243652] bg-gradient-to-b from-[#132238] to-[#0d1726] p-5 shadow-[0_18px_50px_-24px_rgba(0,0,0,0.9)] sm:p-7 space-y-4">
+        <h3 className="font-display text-xl font-extrabold tracking-[-0.01em] text-white">Stripe Connect</h3>
 
         {connectStatus?.connected ? (
           <div className="space-y-3">
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-              <span className="text-sm font-medium text-emerald-700">Connected</span>
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
+              <span className="text-sm font-semibold text-emerald-300">Connected</span>
               {connectStatus.business_name && (
-                <span className="text-sm text-[#93a2ba]">
+                <span className="text-sm text-[#a9b6ca]">
                   — {connectStatus.business_name}
                 </span>
               )}
@@ -107,14 +107,14 @@ export default function StripeSetup() {
               <button
                 onClick={startConnect}
                 disabled={connecting}
-                className="px-4 py-2 rounded-xl text-sm font-semibold bg-primary text-white hover:opacity-90 disabled:opacity-50 transition-all"
+                className="inline-flex h-[42px] items-center justify-center rounded-[11px] bg-[#4ecde6] px-[18px] text-sm font-semibold text-[#04141a] transition-colors hover:bg-[#8fe3f2] disabled:opacity-50"
               >
                 {connecting ? 'Redirecting...' : 'Complete Onboarding'}
               </button>
             )}
             {connectError && (
-              <div className="mt-3 p-3 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700">
-                <p className="font-medium"> Connection failed</p>
+              <div className="mt-3 p-3 rounded-2xl bg-red-500/10 border border-red-500/30 text-sm text-red-200">
+                <p className="font-semibold">Connection failed</p>
                 <p className="mt-1 text-xs">{connectError}</p>
               </div>
             )}
@@ -122,10 +122,10 @@ export default function StripeSetup() {
         ) : (
           <div className="space-y-3">
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-gray-300" />
-              <span className="text-sm font-medium text-[#93a2ba]">Not connected</span>
+              <span className="w-2.5 h-2.5 rounded-full bg-white/30" />
+              <span className="text-sm font-medium text-[#a9b6ca]">Not connected</span>
             </div>
-            <p className="text-sm text-[#93a2ba]">
+            <p className="text-sm text-[#a9b6ca]">
               Connect your Stripe account to start accepting payments from parents.
             </p>
             <button
@@ -136,8 +136,8 @@ export default function StripeSetup() {
               {connecting ? 'Setting up...' : 'Connect with Stripe'}
             </button>
             {connectError && (
-              <div className="mt-3 p-3 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700">
-                <p className="font-medium"> Connection failed</p>
+              <div className="mt-3 p-3 rounded-2xl bg-red-500/10 border border-red-500/30 text-sm text-red-200">
+                <p className="font-semibold">Connection failed</p>
                 <p className="mt-1 text-xs">{connectError}</p>
               </div>
             )}
@@ -147,9 +147,9 @@ export default function StripeSetup() {
 
       {/* Connected account — manage on Stripe */}
       {connectStatus?.connected && (
-        <div className="bg-white rounded-2xl border border-[#1d2c42] p-6 space-y-3">
-          <h3 className="font-bold text-lg">Your Stripe Account</h3>
-          <p className="text-sm text-[#93a2ba]">
+        <div className="relative overflow-hidden rounded-3xl border border-[#243652] bg-gradient-to-b from-[#132238] to-[#0d1726] p-5 shadow-[0_18px_50px_-24px_rgba(0,0,0,0.9)] sm:p-7 space-y-3">
+          <h3 className="font-display text-xl font-extrabold tracking-[-0.01em] text-white">Your Stripe Account</h3>
+          <p className="text-sm text-[#a9b6ca]">
             Manage your business details, bank account, and payouts directly in your Stripe dashboard.
           </p>
           <button
@@ -176,8 +176,8 @@ export default function StripeSetup() {
               <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
             </svg>
           </button>
-          <p className="text-xs text-[#93a2ba]">
-            Stripe will ask you to log in{stripeLoginEmail ? <> — your account is registered under <span className="font-semibold text-[#0f1a2b]">{stripeLoginEmail}</span></> : ''}. Never set a password? Use <span className="font-semibold">Forgot password</span> on that email.
+          <p className="text-xs text-[#a9b6ca]">
+            Stripe will ask you to log in{stripeLoginEmail ? <> — your account is registered under <span className="font-semibold text-white">{stripeLoginEmail}</span></> : ''}. Never set a password? Use <span className="font-semibold">Forgot password</span> on that email.
           </p>
         </div>
       )}
@@ -188,13 +188,13 @@ export default function StripeSetup() {
 function StatusBadge({ label, ok }: { label: string; ok?: boolean }) {
   return (
     <div
-      className={`flex items-center gap-2 px-3 py-2 rounded-xl text-sm ${
+      className={`flex items-center gap-2 px-3 py-2 rounded-[11px] text-sm ${
         ok
-          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-          : 'bg-red-50 text-red-600 border border-red-200'
+          ? 'bg-emerald-500/[0.08] text-emerald-200 border border-emerald-500/25'
+          : 'bg-red-500/[0.08] text-red-200 border border-red-500/25'
       }`}
     >
-      <span className={`w-2 h-2 rounded-full ${ok ? 'bg-emerald-500' : 'bg-red-400'}`} />
+      <span className={`w-2 h-2 rounded-full ${ok ? 'bg-emerald-400' : 'bg-red-400'}`} />
       <span className="font-medium">{label}</span>
     </div>
   )

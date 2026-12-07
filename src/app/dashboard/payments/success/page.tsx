@@ -50,7 +50,9 @@ export default async function SubscriptionSuccessPage({
     : { data: null }
 
   const firstName = (profile?.full_name || '').split(' ')[0] || 'there'
-  const brandColor = (org?.primary_color as string) || '#4ecde6'
+  // One cyan accent on every parent page (premium look, John 13 Oct 2026). The
+  // academy's own colour stayed royal blue for some academies and clashed.
+  const brandColor = '#4ecde6'
   const academyName = (org?.name as string) || 'your academy'
   const plan = latestSub?.plan as unknown as { name: string; amount: number; interval: string; sessions_per_week: number } | null
   const player = latestSub?.player as unknown as { first_name: string; last_name: string } | null
@@ -78,11 +80,8 @@ export default async function SubscriptionSuccessPage({
     <div className="min-h-screen bg-[#080e18] text-white -m-6 lg:-m-8 relative overflow-hidden">
       <SubscriptionSuccessConfetti color={brandColor} />
 
-      {/* Ambient brand glow */}
-      <div
-        className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[600px] rounded-full blur-[180px] opacity-30 pointer-events-none animate-success-glow"
-        style={{ background: brandColor }}
-      />
+      {/* Soft cyan glow at the top */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(60%_100%_at_50%_0%,rgba(78,205,230,0.18),transparent_70%)] animate-success-glow" />
       <div
         className="absolute inset-0 opacity-[0.025] pointer-events-none"
         style={{
@@ -91,22 +90,21 @@ export default async function SubscriptionSuccessPage({
         }}
       />
 
-      <div className="relative max-w-2xl mx-auto px-4 py-16 sm:py-24 text-center">
+
+      <div className="relative max-w-2xl mx-auto px-4 py-12 sm:py-20 text-center">
         {/* Big celebration check */}
         <div className="relative inline-flex items-center justify-center mb-8 animate-success-pop">
           <div
-            className="absolute inset-0 rounded-full blur-2xl opacity-60 animate-pulse-slow"
+            className="absolute inset-0 rounded-full blur-2xl opacity-40 animate-pulse-slow"
             style={{ background: brandColor }}
           />
           <div
-            className="relative w-24 h-24 rounded-full flex items-center justify-center border-2"
+            className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-full flex items-center justify-center border border-[#4ecde6]/40 bg-[#4ecde6]/15"
             style={{
-              background: `linear-gradient(135deg, ${brandColor}, ${brandColor}cc)`,
-              borderColor: '#ffffff',
-              boxShadow: `0 0 60px ${brandColor}90, 0 0 0 8px ${brandColor}20`,
+              boxShadow: `0 0 50px -6px ${brandColor}90, 0 0 0 8px ${brandColor}12`,
             }}
           >
-            <svg className="w-12 h-12 text-black" fill="none" stroke="currentColor" strokeWidth={3.5} viewBox="0 0 24 24">
+            <svg className="w-10 h-10 sm:w-12 sm:h-12 text-[#4ecde6]" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
             </svg>
           </div>
@@ -114,39 +112,35 @@ export default async function SubscriptionSuccessPage({
 
         {/* Headline */}
         <h1
-          className="text-4xl sm:text-5xl md:text-6xl font-black mb-3 tracking-tight animate-fade-up"
-          style={{
-            background: `linear-gradient(180deg, #ffffff 0%, ${brandColor} 100%)`,
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-            backgroundClip: 'text',
-          }}
+          className="text-3xl sm:text-5xl font-bold mb-3 tracking-tight text-white animate-fade-up"
         >
           You&apos;re in, {firstName}!
         </h1>
 
-        <p className="text-base sm:text-lg text-white/60 mb-10 max-w-md mx-auto animate-fade-up" style={{ animationDelay: '0.1s' }}>
+        <p className="text-base sm:text-lg text-white/60 mb-8 max-w-md mx-auto animate-fade-up" style={{ animationDelay: '0.1s' }}>
           Welcome to {academyName}. {player ? `${player.first_name}'s` : 'Your child\'s'} subscription is active.
         </p>
 
         {/* What just happened card */}
         {plan && (
-          <div className="rounded-2xl border border-white/[0.08] bg-[#0f1a2b] p-6 sm:p-7 mb-8 text-left max-w-md mx-auto animate-fade-up" style={{ animationDelay: '0.2s' }}>
-            <p className="text-[10px] uppercase tracking-widest text-white/40 font-bold mb-3">
+          <div className="relative overflow-hidden rounded-3xl border border-[#243652] bg-gradient-to-b from-[#132238] to-[#0d1726] shadow-[0_18px_50px_-24px_rgba(0,0,0,0.9)] p-5 sm:p-7 mb-5 text-left max-w-md mx-auto animate-fade-up" style={{ animationDelay: '0.2s' }}>
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-[radial-gradient(120%_100%_at_0%_0%,rgba(78,205,230,0.16),transparent_60%)]" />
+            <p className="relative inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.04] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-white/70 mb-3">
+              <i className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
               Subscription confirmed
             </p>
-            <div className="flex items-baseline justify-between gap-2 mb-1">
+            <div className="relative flex items-baseline justify-between gap-2 mb-1">
               <span className="text-lg font-bold text-white">{plan.name}</span>
               <span className="text-xl font-extrabold" style={{ color: brandColor }}>
                 £{Number(plan.amount).toFixed(0)}<span className="text-xs text-white/40">/{isQuarterly ? '3mo' : 'mo'}</span>
               </span>
             </div>
             {player && (
-              <p className="text-sm text-white/50">For {player.first_name} {player.last_name}</p>
+              <p className="relative text-sm text-white/50">For {player.first_name} {player.last_name}</p>
             )}
             {nextSessionLabel && (
-              <div className="mt-4 pt-4 border-t border-white/[0.06]">
-                <p className="text-[10px] uppercase tracking-widest text-white/40 font-bold mb-1.5">
+              <div className="relative mt-4 rounded-2xl border border-[#4ecde6]/20 bg-[#4ecde6]/[0.06] p-3.5">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#4ecde6]/90 mb-1.5">
                   Next session
                 </p>
                 <p className="text-sm font-semibold text-white">{nextSessionLabel}</p>
@@ -156,8 +150,8 @@ export default async function SubscriptionSuccessPage({
         )}
 
         {/* What happens next */}
-        <div className="rounded-2xl border border-white/[0.06] bg-white/[0.02] p-5 sm:p-6 mb-10 text-left max-w-md mx-auto animate-fade-up" style={{ animationDelay: '0.3s' }}>
-          <p className="text-[10px] uppercase tracking-widest text-white/40 font-bold mb-4">
+        <div className="rounded-3xl border border-[#243652] bg-gradient-to-b from-[#132238] to-[#0d1726] shadow-[0_18px_50px_-24px_rgba(0,0,0,0.9)] p-5 sm:p-6 mb-8 text-left max-w-md mx-auto animate-fade-up" style={{ animationDelay: '0.3s' }}>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/40 mb-4">
             What happens next
           </p>
           <ul className="space-y-3 text-sm">
@@ -177,21 +171,17 @@ export default async function SubscriptionSuccessPage({
         </div>
 
         {/* CTAs */}
-        <div className="flex flex-col sm:flex-row gap-3 justify-center animate-fade-up" style={{ animationDelay: '0.4s' }}>
+        <div className="flex flex-col sm:flex-row gap-3 justify-center max-w-md mx-auto animate-fade-up" style={{ animationDelay: '0.4s' }}>
           <Link
             href="/dashboard"
-            className="inline-block px-8 py-3.5 rounded-full font-bold text-base transition-all hover:scale-[1.03] active:scale-[0.98]"
-            style={{
-              background: 'white',
-              color: '#0a0a0a',
-              boxShadow: `0 0 40px ${brandColor}50, 0 0 0 3px ${brandColor}20`,
-            }}
+            className="inline-flex items-center justify-center rounded-xl bg-[#4ecde6] px-6 py-3.5 text-base font-bold text-[#06121f] transition hover:brightness-110 active:scale-[0.98]"
+            style={{ boxShadow: `0 0 40px -8px ${brandColor}80` }}
           >
             Go to your dashboard &rarr;
           </Link>
           <Link
             href="/dashboard/schedule"
-            className="inline-block px-8 py-3.5 rounded-full font-semibold text-base text-white/70 hover:text-white border border-white/[0.12] hover:border-white/25 transition-all"
+            className="inline-flex items-center justify-center rounded-xl border border-white/[0.14] px-6 py-3.5 text-base font-semibold text-white/85 transition hover:border-white/30 hover:text-white"
           >
             See the schedule
           </Link>

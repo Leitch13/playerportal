@@ -97,7 +97,7 @@ export default function AvailableUpgrades({
   return (
     <section className="space-y-3" data-testid="available-upgrades" id="available-upgrades">
       <div>
-        <h2 className="text-sm font-bold uppercase tracking-wider text-white/50 mb-1">
+        <h2 className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/40 mb-1">
           {hasActiveSub ? 'Available upgrades' : 'Available plans'}
         </h2>
         <p className="text-xs text-white/40">
@@ -109,7 +109,7 @@ export default function AvailableUpgrades({
       </div>
 
       {myChildren.length > 1 && (
-        <div className="bg-[#0f1a2b] border border-[#1d2c42] rounded-2xl p-4">
+        <div className="rounded-3xl border border-[#243652] bg-gradient-to-b from-[#132238] to-[#0d1726] p-4 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.9)]">
           <label htmlFor="upgrade-child" className="block text-xs font-semibold text-white/70 mb-2">
             Who is this for?
           </label>
@@ -118,7 +118,7 @@ export default function AvailableUpgrades({
             value={selectedChildId}
             onChange={(e) => setSelectedChildId(e.target.value)}
             data-testid="upgrade-child-select"
-            className="w-full px-3 py-2.5 rounded-xl bg-[#080e18] border border-[#1d2c42] text-white text-sm focus:outline-none focus:border-[#4ecde6]/50"
+            className="w-full px-3 py-2.5 rounded-xl bg-[#0b1524] border border-[#243652] text-white text-base sm:text-sm focus:outline-none focus:border-[#4ecde6]/50"
           >
             <option value="">Choose a child…</option>
             {myChildren.map((c) => (
@@ -152,7 +152,7 @@ export default function AvailableUpgrades({
           return (
             <div
               key={plan.id}
-              className="bg-[#0f1a2b] border border-[#1d2c42] rounded-2xl p-5 flex flex-col gap-3 hover:border-[#4ecde6]/30 transition-colors"
+              className="rounded-3xl border border-[#243652] bg-gradient-to-b from-[#132238] to-[#0d1726] p-5 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.9)] flex flex-col gap-3 hover:border-[#4ecde6]/30 transition-colors"
               data-testid="upgrade-plan-card"
             >
               <div>
@@ -186,7 +186,7 @@ export default function AvailableUpgrades({
                       value={chosenId}
                       onChange={(e) => setClassByPlan((m) => ({ ...m, [plan.id]: e.target.value }))}
                       data-testid="upgrade-class-select"
-                      className="w-full px-3 py-2.5 rounded-xl bg-[#080e18] border border-[#1d2c42] text-white text-sm focus:outline-none focus:border-[#4ecde6]/50"
+                      className="w-full px-3 py-2.5 rounded-xl bg-[#0b1524] border border-[#243652] text-white text-base sm:text-sm focus:outline-none focus:border-[#4ecde6]/50"
                     >
                       <option value="">Choose a class…</option>
                       {offered.map((c) => (

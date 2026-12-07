@@ -162,14 +162,19 @@ export default function PlanManager({
   const sessionsLabel = (n: number | null) =>
     n === 0 ? 'Unlimited sessions' : n && n > 1 ? `${n} sessions a week` : null
   const price = (n: number) => Number(n).toFixed(Number(n) % 1 ? 2 : 0)
-  const quietBtn = 'rounded-[9px] border border-[#293b58] px-2.5 py-1.5 text-xs font-medium text-[#93a2ba] transition-colors hover:border-[#4ecde6] hover:text-[#eef2f9]'
+  const quietBtn = 'rounded-[9px] border border-[#293b58] bg-white/[0.04] px-2.5 py-1.5 text-xs font-semibold text-[#c4cfdf] transition-colors hover:border-[#4ecde6] hover:text-[#eef2f9]'
+  const card = 'rounded-3xl border border-[#243652] bg-gradient-to-b from-[#132238] to-[#0d1726] shadow-[0_18px_40px_rgba(0,0,0,0.32)]'
+  const statCard = 'flex flex-col gap-2 rounded-3xl border border-[#243652] bg-gradient-to-b from-[#132238] to-[#0d1726] px-5 py-[18px] shadow-[0_18px_40px_rgba(0,0,0,0.32)]'
+  const statLabel = 'text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8c9ab0]'
+  const statNum = 'font-display text-[28px] font-extrabold leading-none tracking-[-0.02em] tabular-nums sm:text-[32px]'
+  const sectionHeading = 'mb-2 flex items-baseline gap-2 font-display text-[17px] font-bold tracking-[-0.01em] text-[#eef2f9]'
 
   const planRow = (plan: Plan, where: React.ReactNode | null, editHref: string) => (
-    <li key={plan.id} className={`flex flex-col gap-2 px-4 py-3.5 sm:flex-row sm:items-center sm:gap-4 sm:px-5 ${plan.is_active ? '' : 'opacity-60'}`}>
+    <li key={plan.id} className={`flex flex-col gap-2.5 px-4 py-4 sm:flex-row sm:items-center sm:gap-4 sm:px-5 ${plan.is_active ? '' : 'opacity-60'}`}>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-semibold text-[#eef2f9]">{plan.name}</p>
+        <p className="truncate text-[15px] font-semibold text-[#eef2f9]">{plan.name}</p>
         {(where || sessionsLabel(plan.sessions_per_week) || plan.description) && (
-          <p className="mt-0.5 truncate text-xs text-[#93a2ba]">
+          <p className="mt-0.5 truncate text-[12.5px] text-[#a9b6ca]">
             {where}
             {!where && [sessionsLabel(plan.sessions_per_week), plan.description].filter(Boolean).join(' · ')}
           </p>
@@ -177,12 +182,13 @@ export default function PlanManager({
       </div>
       <div className="flex flex-wrap items-center gap-3 sm:flex-nowrap sm:gap-4">
         <p className="text-sm tabular-nums text-[#eef2f9] sm:w-28 sm:text-right">
-          <span className="text-base font-semibold">&pound;{price(plan.amount)}</span>
-          <span className="text-xs text-[#93a2ba]"> a month</span>
+          <span className="font-display text-lg font-extrabold">&pound;{price(plan.amount)}</span>
+          <span className="text-xs text-[#a9b6ca]"> a month</span>
         </p>
-        <span className={`inline-flex w-[92px] justify-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${
-          plan.is_active ? 'border-[#67c79a]/40 text-[#67c79a]' : 'border-[#293b58] text-[#93a2ba]'
+        <span className={`inline-flex w-[104px] items-center justify-center gap-[7px] rounded-full px-2.5 py-1 text-xs font-semibold ${
+          plan.is_active ? 'bg-[#67c79a]/[0.12] text-[#7fd4ab]' : 'bg-white/[0.06] text-[#a9b6ca]'
         }`}>
+          <span className={`h-[7px] w-[7px] rounded-full ${plan.is_active ? 'bg-[#67c79a]' : 'bg-[#8c9ab0]'}`} aria-hidden />
           {plan.is_active ? 'On sale' : 'Switched off'}
         </span>
         <div className="ml-auto flex items-center gap-2 sm:ml-0">
@@ -192,7 +198,7 @@ export default function PlanManager({
           </button>
           <details className="relative">
             <summary className={`${quietBtn} cursor-pointer list-none [&::-webkit-details-marker]:hidden`} aria-label={`More for ${plan.name}`}>More</summary>
-            <div className="absolute right-0 z-10 mt-1 w-44 overflow-hidden rounded-[11px] border border-[#293b58] bg-[#142236] py-1 shadow-xl">
+            <div className="absolute right-0 z-10 mt-1 w-44 overflow-hidden rounded-xl border border-[#293b58] bg-[#132238] py-1 shadow-xl">
               {!plan.training_group_id && (
                 <button onClick={() => handleDuplicate(plan)} className="block w-full px-3 py-2 text-left text-xs text-[#eef2f9] hover:bg-white/[0.06]">Make a copy</button>
               )}
@@ -207,15 +213,43 @@ export default function PlanManager({
   const onSale = plans.filter((p) => p.is_active).length
   const sortPlans = (list: Plan[]) => [...list].sort((x, y) => Number(y.is_active) - Number(x.is_active) || Number(x.amount) - Number(y.amount))
 
+  const amounts = plans.filter((p) => p.is_active).map((p) => Number(p.amount))
+
   return (
     <div className="space-y-7">
+      {plans.length > 0 && (
+        <section aria-label="Your plans at a glance" className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4" data-testid="plans-summary">
+          <div className={statCard}>
+            <p className={statLabel}>On sale</p>
+            <p className={`${statNum} text-white`}>{onSale}</p>
+            <p className="text-[12.5px] text-[#a9b6ca]">{plans.length - onSale > 0 ? `${plans.length - onSale} switched off` : 'every plan is on sale'}</p>
+          </div>
+          <div className={statCard}>
+            <p className={statLabel}>Lowest price</p>
+            <p className={`${statNum} text-white`}>{amounts.length ? <>&pound;{price(Math.min(...amounts))}</> : '–'}</p>
+            <p className="text-[12.5px] text-[#a9b6ca]">a month, on sale now</p>
+          </div>
+          <div className={statCard}>
+            <p className={statLabel}>Highest price</p>
+            <p className={`${statNum} text-white`}>{amounts.length ? <>&pound;{price(Math.max(...amounts))}</> : '–'}</p>
+            <p className="text-[12.5px] text-[#a9b6ca]">a month, on sale now</p>
+          </div>
+          <div className={statCard}>
+            <p className={statLabel}>One class only</p>
+            <p className={`${statNum} text-white`}>{classSpecific.length}</p>
+            <p className="text-[12.5px] text-[#a9b6ca]">{classSpecific.length ? 'set from a class page' : 'every plan covers a class type'}</p>
+          </div>
+        </section>
+      )}
+
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-[#93a2ba]">
+        <p className="text-sm text-[#a9b6ca]">
           {plans.length === 0 ? 'No plans yet.' : `${onSale} on sale${plans.length - onSale > 0 ? ` · ${plans.length - onSale} switched off` : ''}. A plan shows on every class of its type.`}
         </p>
         {!showAdd && (
-          <button onClick={() => setShowAdd(true)} className="rounded-[10px] bg-[#4ecde6] px-3.5 py-2 text-xs font-semibold text-[#04141a] transition-colors hover:bg-[#7fdcee]">
-            + Add plan
+          <button onClick={() => setShowAdd(true)} className="inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-[#4ecde6] px-4 text-[13px] font-semibold text-[#04141a] transition-colors hover:bg-[#8fe3f2]">
+            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2} aria-hidden><path strokeLinecap="round" d="M12 5v14M5 12h14" /></svg>
+            Add plan
           </button>
         )}
       </div>
@@ -226,11 +260,11 @@ export default function PlanManager({
         if (typePlans.length === 0) return null
         return (
           <section key={type.value} data-testid="plans-type-list">
-            <h2 className="mb-2 flex items-baseline gap-2 text-[15px] font-semibold text-[#eef2f9]">
+            <h2 className={sectionHeading}>
               {type.label}
-              <span className="text-xs font-normal tabular-nums text-[#7d8ba3]">{typePlans.length} {typePlans.length === 1 ? 'plan' : 'plans'}</span>
+              <span className="font-sans text-xs font-normal tabular-nums text-[#8c9ab0]">{typePlans.length} {typePlans.length === 1 ? 'plan' : 'plans'}</span>
             </h2>
-            <ul className="divide-y divide-[#1d2c42] rounded-[15px] border border-[#1d2c42] bg-[#0f1a2b]">
+            <ul className={`divide-y divide-white/[0.06] ${card}`}>
               {sortPlans(typePlans).map(plan => planRow(plan, null, '/dashboard/payments?tab=manage'))}
             </ul>
           </section>
@@ -240,12 +274,12 @@ export default function PlanManager({
       {/* Plans with no class type: the fallback when a class has nothing else. Previously not listed here at all. */}
       {unlinked.length > 0 && (
         <section data-testid="plans-unlinked">
-          <h2 className="mb-1 flex items-baseline gap-2 text-[15px] font-semibold text-[#eef2f9]">
+          <h2 className={`${sectionHeading} !mb-1`}>
             Any class
-            <span className="text-xs font-normal tabular-nums text-[#7d8ba3]">{unlinked.length} {unlinked.length === 1 ? 'plan' : 'plans'}</span>
+            <span className="font-sans text-xs font-normal tabular-nums text-[#8c9ab0]">{unlinked.length} {unlinked.length === 1 ? 'plan' : 'plans'}</span>
           </h2>
-          <p className="mb-2 text-xs text-[#93a2ba]">No class type set. These show on a class only when it has no plan of its own type.</p>
-          <ul className="divide-y divide-[#1d2c42] rounded-[15px] border border-[#1d2c42] bg-[#0f1a2b]">
+          <p className="mb-2.5 text-[13px] text-[#a9b6ca]">No class type set. These show on a class only when it has no plan of its own type.</p>
+          <ul className={`divide-y divide-white/[0.06] ${card}`}>
             {sortPlans(unlinked).map(plan => planRow(plan, null, '/dashboard/payments?tab=manage'))}
           </ul>
         </section>
@@ -254,12 +288,12 @@ export default function PlanManager({
       {/* Plans attached to one specific class. */}
       {classSpecific.length > 0 && (
         <section data-testid="class-specific-plans">
-          <h2 className="mb-1 flex items-baseline gap-2 text-[15px] font-semibold text-[#eef2f9]">
+          <h2 className={`${sectionHeading} !mb-1`}>
             One class only
-            <span className="text-xs font-normal tabular-nums text-[#7d8ba3]">{classSpecific.length} {classSpecific.length === 1 ? 'plan' : 'plans'}</span>
+            <span className="font-sans text-xs font-normal tabular-nums text-[#8c9ab0]">{classSpecific.length} {classSpecific.length === 1 ? 'plan' : 'plans'}</span>
           </h2>
-          <p className="mb-2 text-xs text-[#93a2ba]">These show on one class instead of every class of that type. Parents booking that class see only these.</p>
-          <ul className="divide-y divide-[#1d2c42] rounded-[15px] border border-[#1d2c42] bg-[#0f1a2b]">
+          <p className="mb-2.5 text-[13px] text-[#a9b6ca]">These show on one class instead of every class of that type. Parents booking that class see only these.</p>
+          <ul className={`divide-y divide-white/[0.06] ${card}`}>
             {sortPlans(classSpecific).map(plan => {
               const cls = classById.get(plan.training_group_id as string)
               return planRow(
@@ -276,20 +310,20 @@ export default function PlanManager({
 
       {/* Empty state for types with no plans */}
       {Object.keys(grouped).length === 0 && classSpecific.length === 0 && unlinked.length === 0 && (
-        <div className="text-center py-12">
-          <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-white/[0.07] bg-white/[0.04]"><svg className="h-6 w-6 text-white/25" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.6}>{PALETTE_ICON_PATHS['card']}</svg></span>
-          <h3 className="font-bold text-lg mb-1">No plans yet</h3>
-          <p className="text-white/40 text-sm mb-4">Create your first plan — it&apos;ll apply to all classes of that type</p>
+        <div className={`${card} px-6 py-12 text-center`}>
+          <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-[#4ecde6]/30 bg-[#4ecde6]/15"><svg className="h-6 w-6 text-[#4ecde6]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.6}>{PALETTE_ICON_PATHS['card']}</svg></span>
+          <h3 className="mb-1 font-display text-lg font-extrabold">No plans yet</h3>
+          <p className="text-sm text-[#a9b6ca]">Create your first plan — it&apos;ll apply to all classes of that type</p>
         </div>
       )}
 
       {/* Add plan form */}
       {showAdd ? (
-        <div className="bg-[#0f1a2b] border border-[#293b58] rounded-[15px] p-5 space-y-4">
-          <h3 className="font-bold text-white">New Plan</h3>
+        <div className={`${card} space-y-4 p-5 sm:p-6`}>
+          <h3 className="font-display text-[17px] font-bold text-white">New Plan</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-medium text-white/60 mb-1.5">Class Type *</label>
+              <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8c9ab0]">Class Type *</label>
               <select value={newClassType} onChange={(e) => setNewClassType(e.target.value)} className={inputCls + ' appearance-none'}>
                 {CLASS_TYPES.map(t => (
                   <option key={t.value} value={t.value} className="bg-[#142236]">{t.label}</option>
@@ -297,15 +331,15 @@ export default function PlanManager({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-white/60 mb-1.5">Plan Name *</label>
+              <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8c9ab0]">Plan Name *</label>
               <input type="text" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="e.g. 1 Session / Week" className={inputCls} />
             </div>
             <div>
-              <label className="block text-xs font-medium text-white/60 mb-1.5">Price (£/month) *</label>
+              <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8c9ab0]">Price (£/month) *</label>
               <input type="number" value={newAmount} onChange={(e) => setNewAmount(e.target.value)} placeholder="30" step="0.01" className={inputCls} />
             </div>
             <div>
-              <label className="block text-xs font-medium text-white/60 mb-1.5">Sessions / Week</label>
+              <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8c9ab0]">Sessions / Week</label>
               <select value={newSessions} onChange={(e) => setNewSessions(e.target.value)} className={inputCls + ' appearance-none'}>
                 <option value="1" className="bg-[#142236]">1 session</option>
                 <option value="2" className="bg-[#142236]">2 sessions</option>
@@ -315,26 +349,26 @@ export default function PlanManager({
               </select>
             </div>
             <div className="sm:col-span-2">
-              <label className="block text-xs font-medium text-white/60 mb-1.5">Description</label>
+              <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8c9ab0]">Description</label>
               <input type="text" value={newDescription} onChange={(e) => setNewDescription(e.target.value)} placeholder="Optional description" className={inputCls} />
             </div>
           </div>
           <div className="flex gap-3">
-            <button onClick={handleAddPlan} disabled={loading || !newName || !newAmount} className="px-5 py-2.5 bg-[#4ecde6] text-[#0a0a0a] rounded-xl text-sm font-bold hover:bg-[#6dd8ee] disabled:opacity-50 transition-colors">
+            <button onClick={handleAddPlan} disabled={loading || !newName || !newAmount} className="h-10 rounded-[10px] bg-[#4ecde6] px-5 text-sm font-semibold text-[#04141a] transition-colors hover:bg-[#8fe3f2] disabled:opacity-50">
               {loading ? 'Adding...' : 'Create Plan'}
             </button>
-            <button onClick={() => setShowAdd(false)} className="px-5 py-2.5 text-sm text-white/50 hover:text-white transition-colors">Cancel</button>
+            <button onClick={() => setShowAdd(false)} className="h-10 rounded-[10px] border border-[#293b58] px-5 text-sm font-semibold text-[#c4cfdf] transition-colors hover:bg-white/[0.06] hover:text-white">Cancel</button>
           </div>
         </div>
       ) : null}
 
       {/* Applies to info */}
-      <details className="rounded-[15px] border border-[#1d2c42] bg-[#0f1a2b] px-5 py-4">
-        <summary className="cursor-pointer text-sm font-semibold text-[#eef2f9]">Which plans does a parent see on a class?</summary>
-        <div className="mt-3 space-y-2 text-xs text-white/50">
-          <p>1. If a class has <strong className="text-white/70">class-specific plans</strong> (set from Classes → Plans), those show first</p>
-          <p>2. If not, plans matching the <strong className="text-white/70">class type</strong> (created here) are shown</p>
-          <p>3. If neither exist, <strong className="text-white/70">org-wide plans</strong> (no type set) are shown as fallback</p>
+      <details className={`${card} px-5 py-4`}>
+        <summary className="cursor-pointer text-[15px] font-semibold text-[#eef2f9]">Which plans does a parent see on a class?</summary>
+        <div className="mt-3 space-y-2 text-[13px] leading-relaxed text-[#a9b6ca]">
+          <p>1. If a class has <strong className="text-white">class-specific plans</strong> (set from Classes → Plans), those show first</p>
+          <p>2. If not, plans matching the <strong className="text-white">class type</strong> (created here) are shown</p>
+          <p>3. If neither exist, <strong className="text-white">org-wide plans</strong> (no type set) are shown as fallback</p>
         </div>
       </details>
     </div>

@@ -96,7 +96,7 @@ export default function PlatformBilling({
     return (
       <div className="animate-pulse space-y-4">
         <div className="h-6 bg-white/5 rounded w-48" />
-        <div className="h-40 bg-white/5 rounded-2xl" />
+        <div className="h-40 rounded-3xl border border-[#243652] bg-[#132238]" />
       </div>
     )
   }
@@ -120,24 +120,23 @@ export default function PlatformBilling({
     data.status === 'active'
       ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'
       : data.status === 'trial'
-        ? 'bg-blue-500/20 text-blue-400 border-blue-500/30'
+        ? 'bg-[#4ecde6]/[0.12] text-[#4ecde6] border-[#4ecde6]/30'
         : data.status === 'past_due'
           ? 'bg-amber-500/20 text-amber-400 border-amber-500/30'
           : 'bg-red-500/20 text-red-400 border-red-500/30'
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Current Plan Card - Dark Glass */}
-      <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-gray-900/95 via-gray-800/95 to-gray-900/95 backdrop-blur-xl p-6 shadow-2xl">
+      <div className="relative overflow-hidden rounded-3xl border border-[#243652] bg-gradient-to-b from-[#132238] to-[#0d1726] p-5 shadow-[0_18px_50px_-24px_rgba(0,0,0,0.9)] sm:p-7">
         {/* Glow effect */}
-        <div className="absolute -top-24 -right-24 w-48 h-48 bg-accent/20 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-24 -left-24 w-48 h-48 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-[radial-gradient(120%_100%_at_0%_0%,rgba(78,205,230,0.16),transparent_60%)]" />
 
         <div className="relative space-y-5">
-          <div className="flex items-start justify-between">
+          <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h3 className="text-lg font-bold text-white">Platform Plan</h3>
-              <p className="text-sm text-gray-400 mt-0.5">
+              <h3 className="font-display text-xl font-extrabold tracking-[-0.01em] text-white">Platform Plan</h3>
+              <p className="text-sm text-[#a9b6ca] mt-0.5">
                 {currentPlan ? currentPlan.name : 'No plan selected'}
               </p>
             </div>
@@ -151,20 +150,20 @@ export default function PlatformBilling({
           {/* Plan details */}
           {currentPlan && (
             <div className="grid grid-cols-2 gap-4">
-              <div className="rounded-xl bg-white/5 border border-white/10 p-4">
-                <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">
+              <div className="rounded-2xl bg-[#0b1524]/60 border border-white/[0.07] p-4">
+                <p className="text-[#8c9ab0] uppercase tracking-[0.12em] font-bold text-[10px]">
                   Monthly Price
                 </p>
-                <p className="text-2xl font-bold text-white mt-1">
+                <p className="font-display text-[28px] font-extrabold leading-none tracking-[-0.02em] tabular-nums text-white mt-2">
                   &pound;{Number(currentPlan.monthly_price).toFixed(0)}
-                  <span className="text-sm font-normal text-gray-500">/mo</span>
+                  <span className="text-sm font-normal text-[#8c9ab0]">/mo</span>
                 </p>
               </div>
-              <div className="rounded-xl bg-white/5 border border-white/10 p-4">
-                <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">
+              <div className="rounded-2xl bg-[#0b1524]/60 border border-white/[0.07] p-4">
+                <p className="text-[#8c9ab0] uppercase tracking-[0.12em] font-bold text-[10px]">
                   Transaction Fee
                 </p>
-                <p className="text-2xl font-bold text-white mt-1">
+                <p className="font-display text-[28px] font-extrabold leading-none tracking-[-0.02em] tabular-nums text-white mt-2">
                   {`${Number(currentPlan.transaction_fee_percent)}%`}
                 </p>
               </div>
@@ -173,13 +172,13 @@ export default function PlatformBilling({
 
           {/* All features included */}
           <div className="space-y-3">
-            <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">
+            <p className="text-[#8c9ab0] uppercase tracking-[0.12em] font-bold text-[10px]">
               Your Plan Includes
             </p>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {ALL_FEATURES.map((feat) => (
-                <div key={feat} className="flex items-center gap-2 text-xs text-gray-300">
-                  <svg className="w-3.5 h-3.5 text-accent shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                <div key={feat} className="flex items-center gap-2 text-xs text-[#c9d3e1]">
+                  <svg className="w-3.5 h-3.5 text-[#4ecde6] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                   </svg>
                   {feat}
@@ -190,17 +189,17 @@ export default function PlatformBilling({
 
           {/* Usage stats (no limits) */}
           <div className="grid grid-cols-3 gap-3">
-            <div className="rounded-xl bg-white/5 border border-white/10 p-3 text-center">
-              <p className="text-xs text-gray-500">Players</p>
-              <p className="text-lg font-bold text-white">{usage.players}</p>
+            <div className="rounded-2xl bg-[#0b1524]/60 border border-white/[0.07] p-3 text-center">
+              <p className="text-xs text-[#8c9ab0]">Players</p>
+              <p className="font-display text-xl font-extrabold tabular-nums text-white">{usage.players}</p>
             </div>
-            <div className="rounded-xl bg-white/5 border border-white/10 p-3 text-center">
-              <p className="text-xs text-gray-500">Coaches</p>
-              <p className="text-lg font-bold text-white">{usage.coaches}</p>
+            <div className="rounded-2xl bg-[#0b1524]/60 border border-white/[0.07] p-3 text-center">
+              <p className="text-xs text-[#8c9ab0]">Coaches</p>
+              <p className="font-display text-xl font-extrabold tabular-nums text-white">{usage.coaches}</p>
             </div>
-            <div className="rounded-xl bg-white/5 border border-white/10 p-3 text-center">
-              <p className="text-xs text-gray-500">Classes</p>
-              <p className="text-lg font-bold text-white">{usage.classes}</p>
+            <div className="rounded-2xl bg-[#0b1524]/60 border border-white/[0.07] p-3 text-center">
+              <p className="text-xs text-[#8c9ab0]">Classes</p>
+              <p className="font-display text-xl font-extrabold tabular-nums text-white">{usage.classes}</p>
             </div>
           </div>
 
@@ -208,7 +207,7 @@ export default function PlatformBilling({
           <div className="flex flex-wrap gap-3 pt-2">
             <button
               onClick={() => setShowPlans(!showPlans)}
-              className="px-5 py-2.5 rounded-xl text-sm font-semibold bg-accent text-white hover:opacity-90 transition-all"
+              className="inline-flex h-[42px] items-center justify-center rounded-[11px] bg-[#4ecde6] px-[18px] text-sm font-semibold text-[#04141a] transition-colors hover:bg-[#8fe3f2] disabled:opacity-50"
             >
               {showPlans ? 'Hide Plans' : 'Change Plan'}
             </button>
@@ -216,7 +215,7 @@ export default function PlatformBilling({
               <button
                 onClick={handleManageBilling}
                 disabled={subscribing === 'manage'}
-                className="px-5 py-2.5 rounded-xl text-sm font-semibold bg-white/10 text-white border border-white/20 hover:bg-white/20 disabled:opacity-50 transition-all"
+                className="inline-flex h-[42px] items-center px-[18px] text-sm font-semibold disabled:opacity-50 rounded-[10px] border border-white/[0.12] text-white transition-colors hover:border-[#4ecde6]"
               >
                 {subscribing === 'manage' ? 'Loading...' : 'Manage Billing'}
               </button>
@@ -239,14 +238,14 @@ export default function PlatformBilling({
             return (
               <div
                 key={plan.id}
-                className={`relative overflow-hidden rounded-2xl border p-5 transition-all ${
+                className={`relative overflow-hidden rounded-3xl border p-5 transition-all ${
                   isPro
-                    ? 'border-accent/50 bg-gradient-to-br from-gray-900/95 via-gray-800/95 to-gray-900/95 shadow-xl shadow-accent/10'
-                    : 'border-white/10 bg-gradient-to-br from-gray-900/90 to-gray-800/90'
+                    ? 'border-[#4ecde6]/50 bg-gradient-to-b from-[#132238] to-[#0d1726] shadow-[0_18px_50px_-24px_rgba(0,0,0,0.9)]'
+                    : 'border-[#243652] bg-gradient-to-b from-[#132238] to-[#0d1726]'
                 }`}
               >
                 {isPro && (
-                  <div className="absolute top-0 right-0 bg-accent text-white text-[10px] font-bold px-3 py-1 rounded-bl-xl">
+                  <div className="absolute top-0 right-0 bg-[#4ecde6] text-[#04141a] text-[10px] font-bold tracking-[0.12em] px-3 py-1 rounded-bl-xl">
                     POPULAR
                   </div>
                 )}
@@ -255,12 +254,12 @@ export default function PlatformBilling({
                   <div>
                     <h4 className="text-base font-bold text-white">{plan.name}</h4>
                     <div className="flex items-baseline gap-1 mt-1">
-                      <span className="text-3xl font-bold text-white">
+                      <span className="font-display text-3xl font-extrabold tabular-nums text-white">
                         &pound;{Number(plan.monthly_price).toFixed(0)}
                       </span>
-                      <span className="text-sm text-gray-500">/mo</span>
+                      <span className="text-sm text-[#8c9ab0]">/mo</span>
                     </div>
-                    <p className="text-xs text-gray-400 mt-1">
+                    <p className="text-xs text-[#a9b6ca] mt-1">
                       {`${Number(plan.transaction_fee_percent)}% transaction fee`}
                     </p>
                   </div>
@@ -269,10 +268,10 @@ export default function PlatformBilling({
                     {features.map((feature, i) => (
                       <li
                         key={i}
-                        className="flex items-start gap-2 text-xs text-gray-300"
+                        className="flex items-start gap-2 text-xs text-[#c9d3e1]"
                       >
                         <svg
-                          className="w-3.5 h-3.5 text-accent shrink-0 mt-0.5"
+                          className="w-3.5 h-3.5 text-[#4ecde6] shrink-0 mt-0.5"
                           fill="none"
                           viewBox="0 0 24 24"
                           stroke="currentColor"
@@ -292,12 +291,12 @@ export default function PlatformBilling({
                   <button
                     onClick={() => handleSubscribe(plan.slug)}
                     disabled={isCurrentPlan || subscribing === plan.slug}
-                    className={`w-full py-2.5 rounded-xl text-sm font-semibold transition-all ${
+                    className={`w-full py-2.5 rounded-[11px] text-sm font-semibold transition-all ${
                       isCurrentPlan
-                        ? 'bg-white/5 text-gray-500 border border-white/10 cursor-default'
+                        ? 'bg-white/[0.04] text-[#8c9ab0] border border-white/[0.08] cursor-default'
                         : isPro
-                          ? 'bg-accent text-white hover:opacity-90 disabled:opacity-50'
-                          : 'bg-white/10 text-white border border-white/20 hover:bg-white/20 disabled:opacity-50'
+                          ? 'bg-[#4ecde6] text-[#04141a] hover:bg-[#8fe3f2] disabled:opacity-50'
+                          : 'text-white border border-white/[0.12] hover:border-[#4ecde6] disabled:opacity-50'
                     }`}
                   >
                     {isCurrentPlan

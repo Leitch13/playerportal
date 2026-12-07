@@ -30,10 +30,10 @@ export default async function PlansPage() {
     : { data: [] }
 
   return (
-    <div className="bg-[#080e18] -m-6 lg:-m-8 p-4 sm:p-6 lg:p-8 min-h-screen text-white space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Plans &amp; Pricing</h1>
-        <p className="text-[#93a2ba] text-sm mt-1">What parents can sign up to, and what each costs a month.</p>
+    <div className="space-y-6 text-white">
+      <div className="min-w-0">
+        <h1 className="font-display text-[28px] font-extrabold tracking-[-0.02em] text-white sm:text-[32px]">Plans &amp; Pricing</h1>
+        <p className="mt-1 text-sm text-[#a9b6ca]">What parents can sign up to, and what each costs a month.</p>
       </div>
 
       <PlanManager

@@ -14,7 +14,7 @@ import type { PlanForClass } from '@/lib/plans-for-class'
 export default function SignUpPage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen flex items-center justify-center bg-[#060606]">
+      <div className="min-h-screen flex items-center justify-center bg-[#080e18]">
         <Spinner size={24} />
       </div>
     }>
@@ -469,29 +469,33 @@ function SignUp() {
   function handleSkipPlan() { router.push('/dashboard'); router.refresh() }
 
   const stepLabels = isStaffInvite ? ['Create Account'] : ['Account', 'Child Details', 'Choose Plan']
-  const primaryColor = orgColor
-  const inputCls = "w-full px-3.5 py-3 sm:px-4 sm:py-3.5 rounded-xl bg-[#1a1a1a] border border-[#2a2a2a] text-white placeholder:text-white/25 focus:outline-none focus:border-white/20 focus:ring-1 focus:ring-white/10 transition-all"
+  // Sign-up looks the same for every academy: Player Portal cyan is the one accent (the academy's logo and name still show).
+  void orgColor
+  const primaryColor = '#4ecde6'
+  const inputCls = "w-full px-3.5 py-3 sm:px-4 sm:py-3.5 rounded-xl bg-[#0b1524] border border-[#243652] text-base text-white placeholder:text-white/25 focus:outline-none focus:border-[#4ecde6]/60 focus:ring-2 focus:ring-[#4ecde6]/25 transition-all"
 
   return (
-    <div className="min-h-screen bg-[#060606] flex items-center justify-center px-4 py-6 sm:py-8 relative overflow-hidden">
-      <div className="absolute top-0 left-1/4 w-[600px] h-[600px] rounded-full blur-[200px] opacity-20" style={{ background: primaryColor }} />
-      <div className="absolute bottom-0 right-1/4 w-[400px] h-[400px] rounded-full blur-[150px] opacity-10" style={{ background: primaryColor }} />
+    <div className="min-h-screen bg-[#080e18] flex items-center justify-center px-4 py-6 sm:py-8 relative overflow-hidden">
+      <div className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[520px] h-[520px] max-w-[140vw] rounded-full blur-[180px] opacity-[0.16]" style={{ background: primaryColor }} />
+      <div className="pointer-events-none absolute bottom-0 right-0 w-[360px] h-[360px] max-w-[100vw] rounded-full blur-[150px] opacity-[0.08]" style={{ background: primaryColor }} />
 
       <div className="relative w-full max-w-lg">
         <div className="text-center mb-5 sm:mb-6">
           {orgLogo && orgName && (
-            <img src={orgLogo} alt={orgName} className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl object-cover mx-auto mb-2.5 sm:mb-3 bg-[#1a1a1a]" />
+            <img src={orgLogo} alt={orgName} className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl object-cover mx-auto mb-2.5 sm:mb-3 bg-[#0b1524] ring-2 ring-[#4ecde6]/40" />
           )}
-          <h1 className="text-xl sm:text-2xl font-bold text-white mb-1">{orgName ? orgName : 'Player Portal'}</h1>
-          {orgName && <p className="text-xs sm:text-sm text-white/40">Create your account to get started</p>}
-          {!orgName && !searchParams.get('org') && <p className="text-xs sm:text-sm text-white/40">Sign up to join your academy</p>}
-          <a href="/help/parents#booking" target="_blank" rel="noopener" data-testid="how-to-videos-link" className="mt-2 inline-block text-xs sm:text-sm font-semibold text-white/60 underline underline-offset-2 hover:text-white">First time? Watch how it works (30 seconds)</a>
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white mb-1">{orgName ? orgName : 'Player Portal'}</h1>
+          {orgName && <p className="text-sm text-white/55">Create your account to get started</p>}
+          {!orgName && !searchParams.get('org') && <p className="text-sm text-white/55">Sign up to join your academy</p>}
+          <a href="/help/parents#booking" target="_blank" rel="noopener" data-testid="how-to-videos-link" className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-[#243652] bg-[#0b1524] px-3 py-1.5 text-xs sm:text-sm font-semibold text-white/75 hover:border-[#4ecde6]/50 hover:text-white"><svg aria-hidden className="h-3.5 w-3.5 text-[#4ecde6]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><circle cx="12" cy="12" r="9" /><path strokeLinecap="round" strokeLinejoin="round" d="M10 9l5 3-5 3V9z" /></svg>First time? Watch how it works (30 seconds)</a>
         </div>
 
-        {isTrial && <div className="rounded-xl px-3.5 py-2.5 sm:px-4 sm:py-3 mb-3 sm:mb-4 border border-green-500/20 bg-green-500/10 backdrop-blur-xl"><p className="text-xs sm:text-sm font-medium text-green-400 text-center">&#127881; Free Trial — try a class with no commitment!</p></div>}
-        {referrerName && <div className="rounded-xl px-3.5 py-2.5 sm:px-4 sm:py-3 mb-3 sm:mb-4 border border-purple-500/20 bg-purple-500/10 backdrop-blur-xl flex items-center justify-center gap-2"><span className="text-lg">&#127873;</span><p className="text-xs sm:text-sm font-medium text-purple-400">Referred by {referrerName}!</p></div>}
+        {isTrial && <div className="rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 mb-3 sm:mb-4 border border-[#4ecde6]/25 bg-[#4ecde6]/[0.06]"><p className="text-xs sm:text-sm font-medium text-[#4ecde6] text-center flex items-center justify-center gap-2"><svg aria-hidden className="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>Free Trial — try a class with no commitment!</p></div>}
+        {referrerName && <div className="rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 mb-3 sm:mb-4 border border-[#243652] bg-[#0b1524] flex items-center justify-center gap-2"><svg aria-hidden className="h-4 w-4 shrink-0 text-[#4ecde6]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 110-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 100-5C13 2 12 7 12 7z" /></svg><p className="text-xs sm:text-sm font-medium text-white/80">Referred by {referrerName}!</p></div>}
 
-        <div className="rounded-2xl border border-[#1e1e1e] bg-[#141414] p-4 sm:p-8 shadow-2xl">
+        <div className="relative overflow-hidden rounded-3xl border border-[#243652] bg-gradient-to-b from-[#132238] to-[#0d1726] p-5 sm:p-8 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.9)]">
+          <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-44 w-44 rounded-full bg-[#4ecde6]/10 blur-3xl" />
+          <div className="relative">
           {detectingSession ? (
             <div className="flex flex-col items-center justify-center py-16">
               <Spinner size={32} />
@@ -511,7 +515,7 @@ function SignUp() {
           {step === 1 && showAcademySearch && !orgName && (
             <div className="space-y-3 sm:space-y-4">
               <div>
-                <label className="block text-xs sm:text-sm text-white/50 mb-1 sm:mb-1.5">Find Your Academy *</label>
+                <label className="block text-[10px] font-semibold uppercase tracking-[0.12em] text-white/50 mb-1.5">Find Your Academy *</label>
                 <AcademySearch
                   onSelect={(academy) => {
                     setOrgSlug(academy.slug)
@@ -523,13 +527,13 @@ function SignUp() {
                   inputClassName={inputCls}
                 />
               </div>
-              <div className="relative flex items-center gap-3 text-white/20 text-xs">
+              <div className="relative flex items-center gap-3 text-white/35 text-xs">
                 <div className="flex-1 border-t border-white/10" />
                 <span>or enter code</span>
                 <div className="flex-1 border-t border-white/10" />
               </div>
               <div>
-                <label className="block text-xs sm:text-sm text-white/50 mb-1 sm:mb-1.5">Organisation Code</label>
+                <label className="block text-[10px] font-semibold uppercase tracking-[0.12em] text-white/50 mb-1.5">Organisation Code</label>
                 <input type="text" value={orgSlug} onChange={(e) => { setOrgSlug(e.target.value); setOrgError(''); setOrgName(null) }} onBlur={() => lookupOrg(orgSlug)} placeholder="e.g. jsl" className={inputCls} />
                 {orgError && <p className="text-xs text-red-400 mt-1">{orgError}</p>}
               </div>
@@ -545,18 +549,18 @@ function SignUp() {
                 </div>
               )}
               {orgName && !searchParams.get('org') && (
-                <div className="flex items-center gap-3 rounded-xl px-4 py-3 border bg-[#0e0e0e]" style={{ borderColor: `${primaryColor}30` }}>
-                  {orgLogo && <img src={orgLogo} alt="" className="w-8 h-8 rounded-lg object-cover bg-[#2a2a2a]" />}
+                <div className="flex items-center gap-3 rounded-xl px-4 py-3 border bg-[#4ecde6]/[0.06]" style={{ borderColor: `${primaryColor}30` }}>
+                  {orgLogo && <img src={orgLogo} alt="" className="w-8 h-8 rounded-lg object-cover bg-[#0b1524]" />}
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium truncate" style={{ color: primaryColor }}>{orgName}</p>
                   </div>
-                  <button type="button" onClick={() => { setOrgName(null); setOrgSlug(''); setOrgLogo(null); setOrgColor('#4ecde6'); setShowAcademySearch(true) }} className="text-xs text-white/30 hover:text-white/60 transition-colors">Change</button>
+                  <button type="button" onClick={() => { setOrgName(null); setOrgSlug(''); setOrgLogo(null); setOrgColor('#4ecde6'); setShowAcademySearch(true) }} className="rounded-lg border border-[#243652] px-2.5 py-1 text-xs font-semibold text-white/70 hover:border-white/30 hover:text-white transition-colors">Change</button>
                 </div>
               )}
-              <div><label className="block text-xs sm:text-sm text-white/50 mb-1 sm:mb-1.5">Your Full Name *</label><input type="text" value={fullName} onChange={(e) => setFullName(e.target.value)} required placeholder="John Smith" className={inputCls} /></div>
-              <div><label className="block text-xs sm:text-sm text-white/50 mb-1 sm:mb-1.5">Email *</label><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="you@email.com" className={inputCls} /></div>
-              <div><label className="block text-xs sm:text-sm text-white/50 mb-1 sm:mb-1.5">Phone</label><input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="07xxx xxxxxx" className={inputCls} /></div>
-              <div><label className="block text-xs sm:text-sm text-white/50 mb-1 sm:mb-1.5">Password *</label><div className="relative"><input type={showPassword ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} placeholder="Min 6 characters" className={inputCls + ' pr-10'} /><button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/30 hover:text-white/60 transition-colors">{showPassword ? (<svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-5 0-9.27-3.11-11-7.5a11.72 11.72 0 013.168-4.477M6.343 6.343A9.97 9.97 0 0112 5c5 0 9.27 3.11 11 7.5a11.7 11.7 0 01-4.373 5.157M6.343 6.343L3 3m3.343 3.343l2.829 2.829M17.657 17.657L21 21m-3.343-3.343l-2.829-2.829M9.878 9.878a3 3 0 104.243 4.243" /></svg>) : (<svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>)}</button></div></div>
+              <div><label className="block text-[10px] font-semibold uppercase tracking-[0.12em] text-white/50 mb-1.5">Your Full Name *</label><input type="text" value={fullName} onChange={(e) => setFullName(e.target.value)} required placeholder="John Smith" className={inputCls} /></div>
+              <div><label className="block text-[10px] font-semibold uppercase tracking-[0.12em] text-white/50 mb-1.5">Email *</label><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="you@email.com" className={inputCls} /></div>
+              <div><label className="block text-[10px] font-semibold uppercase tracking-[0.12em] text-white/50 mb-1.5">Phone</label><input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="07xxx xxxxxx" className={inputCls} /></div>
+              <div><label className="block text-[10px] font-semibold uppercase tracking-[0.12em] text-white/50 mb-1.5">Password *</label><div className="relative"><input type={showPassword ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} placeholder="Min 6 characters" className={inputCls + ' pr-10'} /><button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Hide password' : 'Show password'} className="absolute right-1.5 top-1/2 -translate-y-1/2 p-2 text-white/40 hover:text-white/70 transition-colors">{showPassword ? (<svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-5 0-9.27-3.11-11-7.5a11.72 11.72 0 013.168-4.477M6.343 6.343A9.97 9.97 0 0112 5c5 0 9.27 3.11 11 7.5a11.7 11.7 0 01-4.373 5.157M6.343 6.343L3 3m3.343 3.343l2.829 2.829M17.657 17.657L21 21m-3.343-3.343l-2.829-2.829M9.878 9.878a3 3 0 104.243 4.243" /></svg>) : (<svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>)}</button></div></div>
               <div className="flex items-start gap-2.5 sm:gap-3">
                 <input type="checkbox" id="terms" checked={agreedToTerms} onChange={(e) => setAgreedToTerms(e.target.checked)} className="mt-0.5 sm:mt-1 w-4 h-4 rounded border-white/20 bg-transparent cursor-pointer shrink-0" style={{ accentColor: primaryColor }} />
                 <label htmlFor="terms" className="text-[11px] sm:text-xs text-white/40 cursor-pointer leading-relaxed">
@@ -565,59 +569,59 @@ function SignUp() {
                   . I confirm I am the parent or legal guardian of the child being registered.
                 </label>
               </div>
-              {error && <div className="px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm">{error}</div>}
+              {error && <div className="px-4 py-3 rounded-xl bg-[#e0736d]/10 border border-[#e0736d]/30 text-[#f0a29d] text-sm">{error}</div>}
               {alreadyRegistered && (
-                <Link href={`/auth/signin?mode=link${orgSlug.trim() ? `&org=${encodeURIComponent(orgSlug.trim().toLowerCase())}` : ''}`} data-testid="signup-existing-account-signin" className="block w-full text-center py-3 rounded-xl font-bold text-sm" style={{ backgroundColor: primaryColor, color: '#0a0a0a' }}>
+                <Link href={`/auth/signin?mode=link${orgSlug.trim() ? `&org=${encodeURIComponent(orgSlug.trim().toLowerCase())}` : ''}`} data-testid="signup-existing-account-signin" className="block w-full text-center py-3 rounded-xl font-bold text-sm bg-[#4ecde6] text-[#04141a] shadow-[0_10px_30px_-12px_rgba(78,205,230,0.7)] hover:brightness-105">
                   Sign in to my account
                 </Link>
               )}
-              <button type="submit" disabled={loading || !agreedToTerms} className="w-full py-3.5 sm:py-4 rounded-xl font-bold text-base sm:text-lg transition-all hover:scale-[1.01] active:scale-[0.99] disabled:opacity-40 flex items-center justify-center gap-2" style={{ backgroundColor: primaryColor, color: '#0a0a0a' }}>
+              <button type="submit" disabled={loading || !agreedToTerms} className="w-full py-3.5 sm:py-4 rounded-xl font-bold text-base sm:text-lg transition-all active:scale-[0.99] disabled:opacity-40 flex items-center justify-center gap-2 bg-[#4ecde6] text-[#04141a] shadow-[0_10px_30px_-12px_rgba(78,205,230,0.7)] hover:brightness-105">
                 {loading ? <><Spinner size={20} />Creating account...</> : 'Next \u2192'}
               </button>
-              <p className="text-xs sm:text-sm text-white/40 text-center">Already have an account? <Link href="/auth/signin" className="underline hover:text-white/60" style={{ color: primaryColor }}>Sign in</Link></p>
+              <p className="text-xs sm:text-sm text-white/40 text-center">Already have an account? <Link href="/auth/signin" className="font-semibold text-[#4ecde6] hover:underline">Sign in</Link></p>
             </form>
           )}
 
           {step === 2 && (
             <form onSubmit={handleAddChild} className="space-y-3 sm:space-y-4">
-              <div className="rounded-xl px-3.5 py-2.5 sm:px-4 sm:py-3 mb-2 border bg-[#0e0e0e]" style={{ borderColor: `${primaryColor}30` }}><p className="text-xs sm:text-sm font-medium" style={{ color: primaryColor }}>Account created! Now add your child&apos;s details.</p></div>
+              <div className="rounded-xl px-3.5 py-2.5 sm:px-4 sm:py-3 mb-2 border bg-[#4ecde6]/[0.06]" style={{ borderColor: `${primaryColor}30` }}><p className="text-xs sm:text-sm font-medium" style={{ color: primaryColor }}>Account created! Now add your child&apos;s details.</p></div>
               <div className="grid grid-cols-2 gap-3">
-                <div><label className="block text-xs sm:text-sm text-white/50 mb-1 sm:mb-1.5">Child&apos;s First Name *</label><input type="text" value={childFirstName} onChange={(e) => setChildFirstName(e.target.value)} required placeholder="First name" className={inputCls} /></div>
-                <div><label className="block text-xs sm:text-sm text-white/50 mb-1 sm:mb-1.5">Last Name *</label><input type="text" value={childLastName} onChange={(e) => setChildLastName(e.target.value)} required placeholder="Last name" className={inputCls} /></div>
+                <div><label className="block text-[10px] font-semibold uppercase tracking-[0.12em] text-white/50 mb-1.5">Child&apos;s First Name *</label><input type="text" value={childFirstName} onChange={(e) => setChildFirstName(e.target.value)} required placeholder="First name" className={inputCls} /></div>
+                <div><label className="block text-[10px] font-semibold uppercase tracking-[0.12em] text-white/50 mb-1.5">Last Name *</label><input type="text" value={childLastName} onChange={(e) => setChildLastName(e.target.value)} required placeholder="Last name" className={inputCls} /></div>
               </div>
-              <div><label className="block text-xs sm:text-sm text-white/50 mb-1 sm:mb-1.5">Date of Birth</label><input type="date" value={childDob} onChange={(e) => setChildDob(e.target.value)} className={`${inputCls} [color-scheme:dark]`} /></div>
+              <div><label className="block text-[10px] font-semibold uppercase tracking-[0.12em] text-white/50 mb-1.5">Date of Birth</label><input type="date" value={childDob} onChange={(e) => setChildDob(e.target.value)} className={`${inputCls} [color-scheme:dark]`} /></div>
               <div>
-                <label className="block text-xs sm:text-sm text-white/50 mb-1 sm:mb-1.5">Player Level</label>
+                <label className="block text-[10px] font-semibold uppercase tracking-[0.12em] text-white/50 mb-1.5">Player Level</label>
                 <select value={childLevel} onChange={(e) => setChildLevel(e.target.value)} className={inputCls + ' appearance-none'}>
-                  <option value="beginner" className="bg-[#1a1a1a]">Beginner — Just starting out</option>
-                  <option value="development" className="bg-[#1a1a1a]">Development — Learning the basics</option>
-                  <option value="intermediate" className="bg-[#1a1a1a]">Intermediate — Good understanding</option>
-                  <option value="advanced" className="bg-[#1a1a1a]">Advanced — Strong technical ability</option>
-                  <option value="elite" className="bg-[#1a1a1a]">Elite — Academy/representative level</option>
+                  <option value="beginner" className="bg-[#0b1524]">Beginner — Just starting out</option>
+                  <option value="development" className="bg-[#0b1524]">Development — Learning the basics</option>
+                  <option value="intermediate" className="bg-[#0b1524]">Intermediate — Good understanding</option>
+                  <option value="advanced" className="bg-[#0b1524]">Advanced — Strong technical ability</option>
+                  <option value="elite" className="bg-[#0b1524]">Elite — Academy/representative level</option>
                 </select>
               </div>
               <div>
-                <label className="block text-xs sm:text-sm text-white/50 mb-1 sm:mb-1.5">League Level</label>
+                <label className="block text-[10px] font-semibold uppercase tracking-[0.12em] text-white/50 mb-1.5">League Level</label>
                 <select value={childLeague} onChange={(e) => setChildLeague(e.target.value)} className={inputCls + ' appearance-none'}>
-                  <option value="" className="bg-[#1a1a1a]">Select league level...</option>
-                  <option value="recreational" className="bg-[#1a1a1a]">Recreational</option>
-                  <option value="grassroots" className="bg-[#1a1a1a]">Grassroots</option>
-                  <option value="b_league" className="bg-[#1a1a1a]">B League</option>
-                  <option value="a_league" className="bg-[#1a1a1a]">A League</option>
-                  <option value="academy" className="bg-[#1a1a1a]">Academy</option>
-                  <option value="professional" className="bg-[#1a1a1a]">Professional Development</option>
+                  <option value="" className="bg-[#0b1524]">Select league level...</option>
+                  <option value="recreational" className="bg-[#0b1524]">Recreational</option>
+                  <option value="grassroots" className="bg-[#0b1524]">Grassroots</option>
+                  <option value="b_league" className="bg-[#0b1524]">B League</option>
+                  <option value="a_league" className="bg-[#0b1524]">A League</option>
+                  <option value="academy" className="bg-[#0b1524]">Academy</option>
+                  <option value="professional" className="bg-[#0b1524]">Professional Development</option>
                 </select>
               </div>
-              <div><label className="block text-xs sm:text-sm text-white/50 mb-1 sm:mb-1.5">Medical / Allergies</label><input type="text" value={childMedical} onChange={(e) => setChildMedical(e.target.value)} placeholder="Any medical conditions or allergies" className={inputCls} /></div>
+              <div><label className="block text-[10px] font-semibold uppercase tracking-[0.12em] text-white/50 mb-1.5">Medical / Allergies</label><input type="text" value={childMedical} onChange={(e) => setChildMedical(e.target.value)} placeholder="Any medical conditions or allergies" className={inputCls} /></div>
               <div className="grid grid-cols-2 gap-3">
-                <div><label className="block text-xs sm:text-sm text-white/50 mb-1 sm:mb-1.5">Emergency Contact</label><input type="text" value={emergencyName} onChange={(e) => setEmergencyName(e.target.value)} placeholder="Contact name" className={inputCls} /></div>
-                <div><label className="block text-xs sm:text-sm text-white/50 mb-1 sm:mb-1.5">Emergency Phone</label><input type="tel" value={emergencyPhone} onChange={(e) => setEmergencyPhone(e.target.value)} placeholder="Phone number" className={inputCls} /></div>
+                <div><label className="block text-[10px] font-semibold uppercase tracking-[0.12em] text-white/50 mb-1.5">Emergency Contact</label><input type="text" value={emergencyName} onChange={(e) => setEmergencyName(e.target.value)} placeholder="Contact name" className={inputCls} /></div>
+                <div><label className="block text-[10px] font-semibold uppercase tracking-[0.12em] text-white/50 mb-1.5">Emergency Phone</label><input type="tel" value={emergencyPhone} onChange={(e) => setEmergencyPhone(e.target.value)} placeholder="Phone number" className={inputCls} /></div>
               </div>
-              {error && <div className="px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm">{error}</div>}
-              <button type="submit" disabled={loading} className="w-full py-3.5 sm:py-4 rounded-xl font-bold text-base sm:text-lg transition-all hover:scale-[1.01] active:scale-[0.99] disabled:opacity-40 flex items-center justify-center gap-2" style={{ backgroundColor: primaryColor, color: '#0a0a0a' }}>
+              {error && <div className="px-4 py-3 rounded-xl bg-[#e0736d]/10 border border-[#e0736d]/30 text-[#f0a29d] text-sm">{error}</div>}
+              <button type="submit" disabled={loading} className="w-full py-3.5 sm:py-4 rounded-xl font-bold text-base sm:text-lg transition-all active:scale-[0.99] disabled:opacity-40 flex items-center justify-center gap-2 bg-[#4ecde6] text-[#04141a] shadow-[0_10px_30px_-12px_rgba(78,205,230,0.7)] hover:brightness-105">
                 {loading ? <><Spinner size={20} />Saving...</> : 'Next \u2192 Choose Plan'}
               </button>
-              <button type="button" onClick={() => setStep(1)} className="w-full py-2 text-sm text-white/40 hover:text-white/60 font-medium transition-colors flex items-center justify-center gap-1">
+              <button type="button" onClick={() => setStep(1)} className="w-full py-2.5 rounded-xl border border-[#243652] text-sm text-white/70 hover:text-white hover:border-white/30 font-semibold transition-colors flex items-center justify-center gap-1">
                 <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" /></svg>
                 Back
               </button>
@@ -626,7 +630,7 @@ function SignUp() {
 
           {step === 3 && (
             <div className="space-y-3 sm:space-y-4">
-              <div className="rounded-xl px-3.5 py-2.5 sm:px-4 sm:py-3 mb-2 border bg-[#0e0e0e]" style={{ borderColor: `${primaryColor}30` }}>
+              <div className="rounded-xl px-3.5 py-2.5 sm:px-4 sm:py-3 mb-2 border bg-[#4ecde6]/[0.06]" style={{ borderColor: `${primaryColor}30` }}>
                 <p className="text-xs sm:text-sm font-medium" style={{ color: primaryColor }}>{childFirstName} is registered! Choose a subscription plan below.</p>
                 {billedFrom ? (
                   <p className="text-xs text-white/40 mt-1">
@@ -645,9 +649,9 @@ function SignUp() {
                   {/* Migration links are monthly-only (deferred first charge can't apply to a one-off quarterly payment).
                       Quarterly toggle also hidden globally while quarterly billing is disabled (safety kill-switch). */}
                   {!billedFrom && isQuarterlyEnabledForOrgPublic(orgId, orgQuarterlyEnabled) && (
-                  <div className="bg-[#1a1a1a] rounded-xl p-1 flex">
-                    <button type="button" onClick={() => setBillingOption('monthly')} className={`flex-1 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-all ${billingOption === 'monthly' ? 'bg-[#2a2a2a] text-white shadow-sm' : 'text-white/40 hover:text-white/60'}`}>Pay Monthly</button>
-                    <button type="button" onClick={() => setBillingOption('quarterly')} className={`flex-1 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-all relative ${billingOption === 'quarterly' ? 'bg-[#2a2a2a] text-white shadow-sm' : 'text-white/40 hover:text-white/60'}`}>Pay 3 Months<span className="absolute -top-2 -right-1 bg-green-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">Save 10%</span></button>
+                  <div className="bg-[#0b1524] border border-[#243652] rounded-xl p-1 flex">
+                    <button type="button" onClick={() => setBillingOption('monthly')} className={`flex-1 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-all ${billingOption === 'monthly' ? 'bg-[#4ecde6]/15 text-[#4ecde6] ring-1 ring-[#4ecde6]/40' : 'text-white/40 hover:text-white/60'}`}>Pay Monthly</button>
+                    <button type="button" onClick={() => setBillingOption('quarterly')} className={`flex-1 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-all relative ${billingOption === 'quarterly' ? 'bg-[#4ecde6]/15 text-[#4ecde6] ring-1 ring-[#4ecde6]/40' : 'text-white/40 hover:text-white/60'}`}>Pay 3 Months<span className="absolute -top-2 -right-1 bg-green-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">Save 10%</span></button>
                   </div>
                   )}
                   {plans.map((plan) => {
@@ -655,7 +659,7 @@ function SignUp() {
                     const quarterly = getQuarterlyPrice(monthly)
                     const isSelected = selectedPlanId === plan.id
                     return (
-                      <button key={plan.id} type="button" onClick={() => setSelectedPlanId(plan.id)} className={`w-full text-left rounded-xl border-2 p-3.5 sm:p-4 transition-all ${isSelected ? 'bg-[#1a1a1a]' : 'border-[#1e1e1e] hover:border-white/[0.12]'}`} style={isSelected ? { borderColor: `${primaryColor}60`, boxShadow: `0 0 30px ${primaryColor}15, 0 0 60px ${primaryColor}08` } : undefined}>
+                      <button key={plan.id} type="button" onClick={() => setSelectedPlanId(plan.id)} className={`w-full text-left rounded-2xl border-2 p-3.5 sm:p-4 transition-all ${isSelected ? 'bg-[#4ecde6]/[0.05]' : 'border-[#243652] bg-[#0b1524]/60 hover:border-white/[0.18]'}`} style={isSelected ? { borderColor: `${primaryColor}60`, boxShadow: `0 0 30px ${primaryColor}15, 0 0 60px ${primaryColor}08` } : undefined}>
                         <div className="flex items-center justify-between gap-3">
                           <div className="min-w-0"><div className="font-bold text-sm sm:text-base text-white">{plan.name}</div>{plan.description && <div className="text-xs text-white/40 mt-0.5">{plan.description}</div>}<div className="text-xs text-white/30 mt-1">{plan.sessions_per_week} session{plan.sessions_per_week !== 1 ? 's' : ''} per week</div></div>
                           <div className="text-right shrink-0">{billingOption === 'monthly' ? (<><div className="text-xl sm:text-2xl font-bold" style={{ color: isSelected ? primaryColor : 'white' }}>&pound;{monthly.toFixed(0)}</div><div className="text-xs text-white/40">/month</div></>) : (<><div className="text-xl sm:text-2xl font-bold text-green-400">&pound;{quarterly.discounted.toFixed(0)}</div><div className="text-xs text-white/30 line-through">&pound;{quarterly.total.toFixed(0)}</div><div className="text-[10px] font-semibold text-green-400 mt-0.5">Save &pound;{quarterly.saving.toFixed(0)}</div></>)}</div>
@@ -665,14 +669,14 @@ function SignUp() {
                     )
                   })}
                   {!preSelectedClassId && selectedPlanId && (
-                    <div className="rounded-xl border border-[#1e1e1e] bg-[#0e0e0e] p-3.5 sm:p-4" data-testid="signup-class">
+                    <div className="rounded-2xl border border-[#243652] bg-[#0b1524] p-3.5 sm:p-4" data-testid="signup-class">
                       {offeredClasses.length === 0 ? (
                         <p className="text-xs text-amber-300/80" data-testid="signup-class-none">This academy has no class open to join yet. Please ask them to add you to a class.</p>
                       ) : offeredClasses.length === 1 ? (
                         <p className="text-xs text-white/40" data-testid="signup-class-implied">Class: <span className="text-white/70 font-medium">{classLabel(offeredClasses[0])}</span></p>
                       ) : (
                         <>
-                          <label htmlFor="signup-class-select" className="block text-xs sm:text-sm text-white/50 mb-1.5">Which class is this for? *</label>
+                          <label htmlFor="signup-class-select" className="block text-[10px] font-semibold uppercase tracking-[0.12em] text-white/50 mb-1.5">Which class is this for? *</label>
                           <select id="signup-class-select" data-testid="signup-class-select" value={classForThisPayment} onChange={(e) => setChosenClassId(e.target.value)} className={inputCls}>
                             <option value="">Choose a class…</option>
                             {offeredClasses.map((c) => <option key={c.id} value={c.id}>{classLabel(c)}</option>)}
@@ -683,24 +687,25 @@ function SignUp() {
                     </div>
                   )}
                   {billingOption === 'monthly' && selectedPlanId && <DiscountCodeBox planId={selectedPlanId} context="subscription" onChange={setDiscountCode} accent={primaryColor} />}
-                  <button onClick={handleSubscribe} disabled={!selectedPlanId || !classForThisPayment || subscribing} className="w-full py-3.5 sm:py-4 rounded-xl font-bold text-base sm:text-lg transition-all hover:scale-[1.01] active:scale-[0.99] disabled:opacity-40 flex items-center justify-center gap-2" style={{ backgroundColor: billingOption === 'quarterly' ? '#22c55e' : primaryColor, color: billingOption === 'quarterly' ? 'white' : '#0a0a0a' }}>
+                  <button onClick={handleSubscribe} disabled={!selectedPlanId || !classForThisPayment || subscribing} className="w-full py-3.5 sm:py-4 rounded-xl font-bold text-base sm:text-lg transition-all hover:scale-[1.01] active:scale-[0.99] disabled:opacity-40 flex items-center justify-center gap-2" style={{ backgroundColor: primaryColor, color: '#04141a', boxShadow: '0 10px 30px -12px rgba(78,205,230,0.7)' }}>
                     {subscribing ? <><Spinner size={20} />Setting up payment...</> : billingOption === 'quarterly' ? 'Pay 3 Months & Save 10% \u2192' : 'Subscribe & Pay \u2192'}
                   </button>
                   {billingOption === 'quarterly' && selectedPlanId && <p className="text-xs text-center text-green-400 font-medium">One payment of &pound;{getQuarterlyPrice(Number(plans.find(p => p.id === selectedPlanId)?.amount || 0)).discounted.toFixed(2)} covers 3 full months</p>}
                 </div>
               ) : <div className="text-center py-6"><p className="text-sm text-white/40">No plans available yet. Your coach will set these up.</p></div>}
-              {error && <div className="px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm">{error}</div>}
-              <button type="button" onClick={() => setStep(2)} className="w-full py-2 text-sm text-white/40 hover:text-white/60 font-medium transition-colors flex items-center justify-center gap-1">
+              {error && <div className="px-4 py-3 rounded-xl bg-[#e0736d]/10 border border-[#e0736d]/30 text-[#f0a29d] text-sm">{error}</div>}
+              <button type="button" onClick={() => setStep(2)} className="w-full py-2.5 rounded-xl border border-[#243652] text-sm text-white/70 hover:text-white hover:border-white/30 font-semibold transition-colors flex items-center justify-center gap-1">
                 <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" /></svg>
                 Back
               </button>
-              <button onClick={handleSkipPlan} className="w-full py-2 text-sm text-white/40 hover:text-white/60 font-medium transition-colors">Skip for now — I&apos;ll choose later</button>
+              <button onClick={handleSkipPlan} className="w-full py-2 text-sm text-white/45 hover:text-white/70 font-medium transition-colors">Skip for now — I&apos;ll choose later</button>
             </div>
           )}
           </>
           )}
+          </div>
         </div>
-        <p className="text-center text-xs text-white/20 mt-5 sm:mt-6">Powered by Player Portal</p>
+        <p className="text-center text-xs text-white/30 mt-5 sm:mt-6">Powered by Player Portal</p>
       </div>
     </div>
   )

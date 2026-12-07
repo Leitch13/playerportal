@@ -39,7 +39,7 @@ export default function SlotTypeFields({ players, oneToOnePence, twoToOnePence }
             <option value="">Add the second keeper later</option>
             {players.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
           </select>
-          <span className="mt-1 block text-[11px] leading-relaxed text-white/45">Pick both now and they are paired with the same coach, day and time. Each parent gets their own pay link.</span>
+          <span className="mt-1 block text-[11px] leading-relaxed text-[#a9b6ca]">Pick both now and they are paired with the same coach, day and time. Each parent gets their own pay link.</span>
         </Field>
       )}
     </>

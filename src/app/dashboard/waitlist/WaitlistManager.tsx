@@ -16,12 +16,13 @@ interface WaitlistEntry {
   parentEmail: string
 }
 
+// Dec 2026 premium look: one accent (cyan) plus the quiet green/gold/red the other pages use.
 const statusConfig: Record<string, { bg: string; text: string; label: string }> = {
-  waiting: { bg: 'bg-yellow-500/20', text: 'text-yellow-400', label: 'Waiting' },
-  offered: { bg: 'bg-blue-500/20', text: 'text-blue-400', label: 'Offered' },
-  accepted: { bg: 'bg-green-500/20', text: 'text-green-400', label: 'Accepted' },
-  declined: { bg: 'bg-orange-500/20', text: 'text-orange-400', label: 'Declined' },
-  expired: { bg: 'bg-red-500/20', text: 'text-red-400', label: 'Expired' },
+  waiting: { bg: 'border-white/[0.12] bg-white/[0.04]', text: 'text-[#c4cfdf]', label: 'Waiting' },
+  offered: { bg: 'border-[#4ecde6]/40 bg-[#4ecde6]/10', text: 'text-[#4ecde6]', label: 'Offered' },
+  accepted: { bg: 'border-[#67c79a]/40 bg-[#67c79a]/10', text: 'text-[#7fd4ab]', label: 'Accepted' },
+  declined: { bg: 'border-[#d8a95a]/40 bg-[#d8a95a]/10', text: 'text-[#e2bc7a]', label: 'Declined' },
+  expired: { bg: 'border-[#ef8a84]/40 bg-[#ef8a84]/10', text: 'text-[#f3a29d]', label: 'Expired' },
 }
 
 function CountdownTimer({ expiresAt }: { expiresAt: string }) {
@@ -49,7 +50,8 @@ function CountdownTimer({ expiresAt }: { expiresAt: string }) {
   }, [calcRemaining])
 
   return (
-    <span className={`text-[11px] font-mono px-2 py-0.5 rounded-full ${urgent ? 'text-red-400 bg-red-500/10' : 'text-blue-400 bg-blue-500/10'}`}>
+    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums ${urgent ? 'bg-[#ef8a84]/10 text-[#f3a29d]' : 'bg-[#4ecde6]/10 text-[#4ecde6]'}`}>
+      <svg className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden><circle cx="12" cy="12" r="9" /><path strokeLinecap="round" d="M12 7v5l3 2" /></svg>
       {remaining}
     </span>
   )
@@ -101,81 +103,74 @@ export default function WaitlistManager({ entries, groupId }: { entries: Waitlis
     <div>
       {/* Active offer banner */}
       {hasOffered && (
-        <div className="mx-6 mt-4 mb-2 bg-blue-500/10 border border-blue-500/30 rounded-xl px-4 py-3 flex items-center gap-3">
-          <div className="w-2 h-2 bg-blue-400 rounded-full animate-pulse" />
-          <p className="text-sm text-blue-300">
+        <div className="mx-5 mt-4 mb-1 flex items-center gap-3 rounded-xl border border-[#4ecde6]/25 bg-[#4ecde6]/[0.06] px-4 py-3 sm:mx-6">
+          <div className="h-2 w-2 shrink-0 rounded-full bg-[#4ecde6] animate-pulse" />
+          <p className="text-[13px] text-[#c4cfdf]">
             A spot is currently being offered. Waiting for response.
           </p>
         </div>
       )}
 
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="border-b border-white/[0.08]">
-            <th className="text-left px-6 py-2.5 font-semibold text-white/60">#</th>
-            <th className="text-left px-3 py-2.5 font-semibold text-white/60">Player</th>
-            <th className="text-left px-3 py-2.5 font-semibold text-white/60 hidden sm:table-cell">Parent</th>
-            <th className="text-left px-3 py-2.5 font-semibold text-white/60 hidden md:table-cell">Waiting</th>
-            <th className="text-left px-3 py-2.5 font-semibold text-white/60">Status</th>
-            <th className="text-right px-6 py-2.5 font-semibold text-white/60">Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {entries.map((e) => {
-            const config = statusConfig[e.status] || statusConfig.waiting
-            return (
-              <tr key={e.id} className="border-b border-white/[0.05] hover:bg-white/[0.03]">
-                <td className="px-6 py-3">
-                  <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-white/[0.08] text-sm font-bold text-white/70">
-                    {e.position}
-                  </span>
-                </td>
-                <td className="px-3 py-3 font-medium">{e.playerName}</td>
-                <td className="px-3 py-3 hidden sm:table-cell">
-                  <p className="font-medium">{e.parentName}</p>
-                  <p className="text-xs text-white/60">{e.parentEmail}</p>
-                </td>
-                <td className="px-3 py-3 text-white/60 hidden md:table-cell">{timeAgo(e.created_at)}</td>
-                <td className="px-3 py-3">
-                  <span className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-medium ${config.bg} ${config.text}`}>
-                    {config.label}
-                  </span>
-                  {e.status === 'offered' && e.expires_at && (
-                    <div className="mt-1">
-                      <CountdownTimer expiresAt={e.expires_at} />
-                    </div>
-                  )}
-                </td>
-                <td className="px-6 py-3 text-right">
-                  {e.status === 'waiting' && (
-                    <button
-                      onClick={() => handleRemove(e.id)}
-                      disabled={loading === e.id}
-                      className="text-xs text-red-400 hover:text-red-300 font-medium transition-colors disabled:opacity-50"
-                    >
-                      {loading === e.id ? '...' : 'Remove'}
-                    </button>
-                  )}
-                  {e.status === 'offered' && (
-                    <span className="text-xs text-blue-400 font-medium">Awaiting response</span>
-                  )}
-                </td>
-              </tr>
-            )
-          })}
-        </tbody>
-      </table>
+      {/* Column labels (wide screens) */}
+      <div className="hidden grid-cols-[44px_minmax(0,1fr)_minmax(0,1.2fr)_110px_170px_150px] gap-4 px-6 pt-4 pb-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8c9ab0] lg:grid">
+        <span>#</span><span>Player</span><span>Parent</span><span>Waiting</span><span>Status</span><span className="text-right">Actions</span>
+      </div>
 
-      <div className="px-6 py-4 border-t border-white/[0.08] flex items-center gap-3">
+      <div>
+        {entries.map((e) => {
+          const config = statusConfig[e.status] || statusConfig.waiting
+          return (
+            <div key={e.id} className="grid grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-t border-white/[0.05] px-5 py-3.5 first:border-t-0 hover:bg-white/[0.02] sm:px-6 lg:grid-cols-[44px_minmax(0,1fr)_minmax(0,1.2fr)_110px_170px_150px] lg:gap-x-4 lg:first:border-t lg:first:border-white/[0.05]">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1b2b44] font-display text-[13px] font-bold tabular-nums text-[#c4cfdf]">
+                {e.position}
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-[14.5px] font-semibold text-white">{e.playerName}</p>
+                <p className="truncate text-[12.5px] text-[#8c9ab0] lg:hidden">{e.parentName}{e.parentEmail ? ` · ${e.parentEmail}` : ''} · {timeAgo(e.created_at)}</p>
+              </div>
+              <div className="hidden min-w-0 lg:block">
+                <p className="truncate text-[13.5px] font-medium text-[#c4cfdf]">{e.parentName}</p>
+                <p className="truncate text-[12px] text-[#8c9ab0]">{e.parentEmail}</p>
+              </div>
+              <span className="hidden text-[13px] text-[#a9b6ca] lg:block">{timeAgo(e.created_at)}</span>
+              <div className="flex flex-col items-end gap-1 lg:items-start">
+                <span className={`inline-block rounded-full border px-2.5 py-0.5 text-[11.5px] font-semibold ${config.bg} ${config.text}`}>
+                  {config.label}
+                </span>
+                {e.status === 'offered' && e.expires_at && (
+                  <CountdownTimer expiresAt={e.expires_at} />
+                )}
+              </div>
+              <div className="col-span-3 flex justify-end lg:col-span-1">
+                {e.status === 'waiting' && (
+                  <button
+                    onClick={() => handleRemove(e.id)}
+                    disabled={loading === e.id}
+                    className="inline-flex h-9 items-center rounded-[9px] border border-white/[0.12] px-3 text-[13px] font-medium text-[#f3a29d] transition-colors hover:border-[#ef8a84]/60 disabled:opacity-50"
+                  >
+                    {loading === e.id ? '...' : 'Remove'}
+                  </button>
+                )}
+                {e.status === 'offered' && (
+                  <span className="text-[12.5px] font-medium text-[#4ecde6]">Awaiting response</span>
+                )}
+              </div>
+            </div>
+          )
+        })}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-3 border-t border-white/[0.06] px-5 py-4 sm:px-6">
         <button
           onClick={handlePromote}
           disabled={loading === 'promote' || !hasWaiting}
-          className="px-4 py-2 rounded-lg text-sm font-bold bg-[#4ecde6] text-[#0a0a0a] hover:bg-[#3dbcd5] disabled:opacity-40 transition-colors"
+          className="inline-flex h-11 items-center gap-2 rounded-[11px] bg-[#4ecde6] px-4 text-sm font-semibold text-[#04141a] transition hover:bg-[#7fdcee] disabled:opacity-40"
         >
+          <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24" aria-hidden><path strokeLinecap="round" strokeLinejoin="round" d="M12 19V5m0 0l-6 6m6-6l6 6" /></svg>
           {loading === 'promote' ? 'Promoting...' : 'Promote Next'}
         </button>
         {!hasWaiting && (
-          <span className="text-xs text-white/40">No one waiting to promote</span>
+          <span className="text-[12.5px] text-[#8c9ab0]">No one waiting to promote</span>
         )}
       </div>
     </div>

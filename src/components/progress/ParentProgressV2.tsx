@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import Card from '@/components/Card'
+import PremiumEmptyState, { PremiumCard } from '@/app/dashboard/_premium/EmptyState'
 import ReportPremiumTop from '@/components/reports/ReportPremiumTop'
 import ProgressTrend from '@/app/dashboard/feedback/ProgressTrend'
 import RadarChart from '@/components/RadarChart'
@@ -18,6 +18,15 @@ function fmtDate(d: string | null): string {
   const t = Date.parse(d)
   if (Number.isNaN(t)) return ''
   return new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+}
+// Premium card with a 10px caps title (the look John approved for parent pages).
+function Card({ title, children }: { title?: string; children: React.ReactNode }) {
+  return (
+    <PremiumCard className="p-5 sm:p-6" glow={false}>
+      {title && <h2 className="mb-4 text-[10px] font-semibold uppercase tracking-[0.12em] text-white/40">{title}</h2>}
+      {children}
+    </PremiumCard>
+  )
 }
 function fmtNum(n: number): string {
   return Number.isInteger(n) ? String(n) : n.toFixed(1)
@@ -39,11 +48,13 @@ export default function ParentProgressV2({
 
   if (journeys.length === 0) {
     return (
-      <div className="space-y-6 max-w-3xl">
+      <div className="mx-auto max-w-3xl space-y-5">
         {Header}
-        <Card>
-          <p className="text-sm text-white/60">No children are linked to your account yet. Your academy will add them when you enrol.</p>
-        </Card>
+        <PremiumEmptyState
+          icon="users"
+          title="No children linked yet"
+          message="No children are linked to your account yet. Your academy will add them when you enrol."
+        />
       </div>
     )
   }
@@ -52,7 +63,7 @@ export default function ParentProgressV2({
   const multi = journeys.length > 1
 
   return (
-    <div className="space-y-6 max-w-3xl">
+    <div className="mx-auto max-w-3xl space-y-5">
       {Header}
 
       {/* Child selector — searchParams-driven, no client JS */}
@@ -68,7 +79,7 @@ export default function ParentProgressV2({
                 aria-selected={active}
                 className={`px-4 py-2 rounded-full text-sm font-semibold border transition-colors ${
                   active
-                    ? 'bg-accent text-[#0a0a0a] border-accent'
+                    ? 'bg-[#4ecde6] text-[#06121f] border-[#4ecde6]'
                     : 'bg-white/[0.04] text-white/60 border-white/10 hover:text-white'
                 }`}
               >
@@ -81,24 +92,17 @@ export default function ParentProgressV2({
 
       {selected.hero === null ? (
         // ── No reports for this child ──
-        <Card>
-          <div className="py-6 text-center">
-            <p className="text-base font-semibold text-white">No reports for {selected.firstName} yet</p>
-            <p className="text-sm text-white/50 mt-1 max-w-md mx-auto">
-              Your coach will add a progress report after sessions. {selected.firstName}&rsquo;s development journey will appear here.
-            </p>
-            <Link
-              href="/dashboard/schedule"
-              className="inline-block mt-4 px-4 py-2 rounded-lg text-sm font-semibold bg-white/[0.06] text-white hover:bg-white/[0.1] transition-colors"
-            >
-              View schedule
-            </Link>
-          </div>
-        </Card>
+        <PremiumEmptyState
+          icon="chart"
+          title={`No reports for ${selected.firstName} yet`}
+          message={<>Your coach will add a progress report after sessions. {selected.firstName}&rsquo;s development journey will appear here.</>}
+          action={{ href: '/dashboard/schedule', label: 'View schedule' }}
+          testId="progress-empty"
+        />
       ) : (
         <>
           {/* ── Latest report — premium hero in a white report card ── */}
-          <div className="bg-white rounded-2xl border border-[#1d2c42] overflow-hidden">
+          <div className="overflow-hidden rounded-3xl border border-[#243652] bg-white shadow-[0_18px_50px_-24px_rgba(0,0,0,0.9)]">
             <ReportPremiumTop
               firstName={selected.hero.firstName}
               verdict={selected.hero.verdict}
@@ -133,8 +137,8 @@ export default function ParentProgressV2({
                 </div>
               )}
 
-              <div className="rounded-2xl border border-white/10 bg-[#0f1a2b] p-4" data-testid="engagement-strip">
-                <p className="mb-3 text-xs font-medium uppercase tracking-wider text-white/40">Engagement &amp; value</p>
+              <div className="rounded-3xl border border-[#243652] bg-gradient-to-b from-[#132238] to-[#0d1726] p-5 shadow-[0_18px_50px_-24px_rgba(0,0,0,0.9)]" data-testid="engagement-strip">
+                <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-white/40">Engagement &amp; value</p>
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                   <div>
                     <p className="text-2xl font-bold text-white">
@@ -147,7 +151,7 @@ export default function ParentProgressV2({
                     <p className="text-[11px] text-white/40">Sessions attended</p>
                   </div>
                   <div>
-                    <p className="text-2xl font-bold text-white">{selected.engagement.streak > 0 ? ` ${selected.engagement.streak}` : '—'}</p>
+                    <p className="text-2xl font-bold text-white">{selected.engagement.streak > 0 ? selected.engagement.streak : '—'}</p>
                     <p className="text-[11px] text-white/40">In a row</p>
                   </div>
                   <div>
@@ -221,7 +225,7 @@ export default function ParentProgressV2({
                     )}
                   </div>
                   {h.rating != null && (
-                    <span className="text-sm font-bold text-accent shrink-0">
+                    <span className="text-sm font-bold text-[#4ecde6] shrink-0">
                       {fmtNum(h.rating)}
                       <span className="text-xs text-white/40">/5</span>
                     </span>
@@ -234,7 +238,7 @@ export default function ParentProgressV2({
           {/* ── View full report ── */}
           <Link
             href={`/dashboard/players/${selected.playerId}/report`}
-            className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-bold bg-accent text-[#0a0a0a] hover:opacity-90 transition-opacity"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#4ecde6] px-5 py-3 text-sm font-bold text-[#06121f] transition hover:brightness-110 sm:w-auto"
           >
             View {selected.firstName}&rsquo;s full report
             <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">

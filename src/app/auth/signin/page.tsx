@@ -91,17 +91,20 @@ function SignInForm() {
     }
   }
 
-  const inputCls = 'w-full px-3.5 py-3 sm:px-4 sm:py-3.5 bg-[#1a1a1a] border border-[#2a2a2a] text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-white/10 focus:border-white/20 placeholder:text-white/25 transition-all'
+  const inputCls = 'w-full px-3.5 py-3 sm:px-4 sm:py-3.5 bg-[#0b1524] border border-[#243652] text-base text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#4ecde6]/25 focus:border-[#4ecde6]/60 placeholder:text-white/25 transition-all'
+  // The one primary button: Player Portal cyan on every sign-in, whichever academy sent the parent.
+  const primaryCls = 'w-full py-3.5 sm:py-4 rounded-xl bg-[#4ecde6] font-bold text-base sm:text-lg text-[#04141a] shadow-[0_10px_30px_-12px_rgba(78,205,230,0.7)] transition-all hover:brightness-105 active:scale-[0.99] disabled:opacity-50'
+  const labelCls = 'block text-[10px] font-semibold uppercase tracking-[0.12em] text-white/50 mb-1.5'
 
   return (
-    <div className="min-h-screen bg-[#060606] flex items-center justify-center px-4 py-6 sm:py-12 relative overflow-hidden">
+    <div className="min-h-screen bg-[#080e18] flex items-center justify-center px-4 py-6 sm:py-12 relative overflow-hidden">
       {/* Ambient brand-colour gradient blobs — animate gently for depth */}
       <div
-        className="absolute top-0 left-1/4 w-[600px] h-[600px] rounded-full blur-[200px] opacity-20 pointer-events-none animate-blob-1"
+        className="absolute -top-40 left-1/2 -translate-x-1/2 w-[520px] h-[520px] max-w-[140vw] rounded-full blur-[180px] opacity-[0.16] pointer-events-none animate-blob-1"
         style={{ background: orgColor }}
       />
       <div
-        className="absolute bottom-0 right-1/4 w-[400px] h-[400px] rounded-full blur-[150px] opacity-10 pointer-events-none animate-blob-2"
+        className="absolute bottom-0 right-0 w-[360px] h-[360px] max-w-[100vw] rounded-full blur-[150px] opacity-[0.08] pointer-events-none animate-blob-2"
         style={{ background: orgColor }}
       />
       {/* Subtle grain overlay for premium feel */}
@@ -137,7 +140,7 @@ function SignInForm() {
         <div className="text-center mb-5 sm:mb-6">
           {orgLogo ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={orgLogo} alt={orgName || ''} className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl object-cover mx-auto mb-2.5 sm:mb-3 bg-[#1a1a1a] border border-white/[0.08]" />
+            <img src={orgLogo} alt={orgName || ''} className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl object-cover mx-auto mb-2.5 sm:mb-3 bg-[#0b1524] ring-2 ring-[#4ecde6]/40" />
           ) : (
             // eslint-disable-next-line @next/next/no-img-element
             <img src="/logo.png" alt="Player Portal" className="h-9 sm:h-10 w-auto object-contain mx-auto mb-2.5 sm:mb-3" />
@@ -145,7 +148,7 @@ function SignInForm() {
           <h1 className="text-2xl sm:text-3xl font-extrabold text-white mb-1 tracking-tight">
             {orgName ? `Welcome back to ${orgName}` : 'Welcome back'}
           </h1>
-          <p className="text-xs sm:text-sm text-white/40">
+          <p className="text-sm text-white/55">
             {orgName ? 'Sign in to manage your bookings' : 'Sign in to your Player Portal account'}
           </p>
         </div>
@@ -153,26 +156,28 @@ function SignInForm() {
         {message && (
           <div
             className="mb-4 px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-xl border text-xs sm:text-sm font-medium text-center"
-            style={{ borderColor: `${orgColor}30`, background: `${orgColor}10`, color: orgColor }}
+            style={{ borderColor: '#4ecde64d', background: '#4ecde614', color: '#4ecde6' }}
           >
             {message}
           </div>
         )}
 
-        <div className="rounded-2xl border border-white/[0.08] bg-[#141414] p-4 sm:p-8 shadow-2xl">
+        <div className="relative overflow-hidden rounded-3xl border border-[#243652] bg-gradient-to-b from-[#132238] to-[#0d1726] p-5 sm:p-8 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.9)]">
+          <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-44 w-44 rounded-full bg-[#4ecde6]/10 blur-3xl" />
+          <div className="relative">
           {/* Mode toggle */}
-          <div className="grid grid-cols-2 gap-1 mb-5 sm:mb-6 p-1 bg-white/[0.04] rounded-full">
+          <div className="grid grid-cols-2 gap-1 mb-5 sm:mb-6 p-1 bg-[#0b1524] border border-[#243652] rounded-full">
             <button
               type="button"
               onClick={() => { setMode('password'); setError(''); setMagicSent(false) }}
-              className={`py-2 rounded-full text-xs font-semibold transition-all ${mode === 'password' ? 'bg-white text-black' : 'text-white/50 hover:text-white/80'}`}
+              className={`py-2.5 rounded-full text-sm font-semibold transition-all ${mode === 'password' ? 'bg-[#4ecde6]/15 text-[#4ecde6] ring-1 ring-[#4ecde6]/40' : 'text-white/50 hover:text-white/80'}`}
             >
               Use password
             </button>
             <button
               type="button"
               onClick={() => { setMode('magic'); setError('') }}
-              className={`py-2 rounded-full text-xs font-semibold transition-all ${mode === 'magic' ? 'bg-white text-black' : 'text-white/50 hover:text-white/80'}`}
+              className={`py-2.5 rounded-full text-sm font-semibold transition-all ${mode === 'magic' ? 'bg-[#4ecde6]/15 text-[#4ecde6] ring-1 ring-[#4ecde6]/40' : 'text-white/50 hover:text-white/80'}`}
             >
               Email link
             </button>
@@ -180,8 +185,8 @@ function SignInForm() {
 
           {magicSent ? (
             <div className="text-center py-6 sm:py-8">
-              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl mx-auto mb-3 sm:mb-4 flex items-center justify-center" style={{ background: `${orgColor}15` }}>
-                <svg className="w-7 h-7 sm:w-8 sm:h-8" fill="none" stroke={orgColor} strokeWidth={2} viewBox="0 0 24 24">
+              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl mx-auto mb-3 sm:mb-4 flex items-center justify-center" style={{ background: '#4ecde615' }}>
+                <svg className="w-7 h-7 sm:w-8 sm:h-8" fill="none" stroke="#4ecde6" strokeWidth={2} viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                 </svg>
               </div>
@@ -195,7 +200,7 @@ function SignInForm() {
               <button
                 type="button"
                 onClick={() => { setMagicSent(false); setMode('password') }}
-                className="mt-5 sm:mt-6 text-xs text-white/40 hover:text-white/70 transition-colors"
+                className="mt-5 sm:mt-6 rounded-xl border border-[#243652] px-4 py-2.5 text-sm font-semibold text-white/80 hover:border-white/30 hover:text-white transition-colors"
               >
                 Use a password instead
               </button>
@@ -203,7 +208,7 @@ function SignInForm() {
           ) : mode === 'password' ? (
             <form onSubmit={handlePasswordSubmit} className="space-y-3 sm:space-y-4">
               <div>
-                <label className="block text-xs sm:text-sm font-medium text-white/70 mb-1 sm:mb-1.5">Email</label>
+                <label className={labelCls}>Email</label>
                 <input
                   type="email"
                   value={email}
@@ -215,9 +220,9 @@ function SignInForm() {
                 />
               </div>
               <div>
-                <div className="flex items-center justify-between mb-1 sm:mb-1.5">
-                  <label className="block text-xs sm:text-sm font-medium text-white/70">Password</label>
-                  <Link href="/auth/forgot-password" className="text-xs text-white/40 hover:text-white/70 transition-colors">
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className={labelCls + ' mb-0'}>Password</label>
+                  <Link href="/auth/forgot-password" className="text-xs font-semibold text-[#4ecde6] hover:underline">
                     Forgot password?
                   </Link>
                 </div>
@@ -231,7 +236,7 @@ function SignInForm() {
                     className={inputCls + ' pr-10'}
                     autoComplete="current-password"
                   />
-                  <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/30 hover:text-white/60 transition-colors">
+                  <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Hide password' : 'Show password'} className="absolute right-1.5 top-1/2 -translate-y-1/2 p-2 text-white/40 hover:text-white/70 transition-colors">
                     {showPassword ? (
                       <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-5 0-9.27-3.11-11-7.5a11.72 11.72 0 013.168-4.477M6.343 6.343A9.97 9.97 0 0112 5c5 0 9.27 3.11 11 7.5a11.7 11.7 0 01-4.373 5.157M6.343 6.343L3 3m3.343 3.343l2.829 2.829M17.657 17.657L21 21m-3.343-3.343l-2.829-2.829M9.878 9.878a3 3 0 104.243 4.243" /></svg>
                     ) : (
@@ -241,10 +246,10 @@ function SignInForm() {
                 </div>
               </div>
               {error && (
-                <div className="px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-xs sm:text-sm">
+                <div className="px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-xl bg-[#e0736d]/10 border border-[#e0736d]/30 text-[#f0a29d] text-xs sm:text-sm">
                   {error}
                   {noMatch && email && (
-                    <button type="button" onClick={(e) => { setMode('magic'); void handleMagicLinkSubmit(e as unknown as React.FormEvent) }} disabled={magicLoading} className="mt-2 block w-full rounded-lg bg-white px-3 py-2 text-sm font-bold text-black" data-testid="signin-email-link-instead">
+                    <button type="button" onClick={(e) => { setMode('magic'); void handleMagicLinkSubmit(e as unknown as React.FormEvent) }} disabled={magicLoading} className="mt-2.5 block w-full rounded-xl bg-[#4ecde6] px-3 py-2.5 text-sm font-bold text-[#04141a]" data-testid="signin-email-link-instead">
                       {magicLoading ? 'Sending link…' : `Email a login link to ${email}`}
                     </button>
                   )}
@@ -253,12 +258,7 @@ function SignInForm() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3.5 sm:py-4 rounded-xl font-bold text-base sm:text-lg transition-all hover:scale-[1.01] active:scale-[0.99] disabled:opacity-50"
-                style={{
-                  background: 'white',
-                  color: '#0a0a0a',
-                  boxShadow: !loading ? `0 0 28px ${orgColor}40` : 'none',
-                }}
+                className={primaryCls}
               >
                 {loading ? 'Signing in…' : 'Sign In'}
               </button>
@@ -266,7 +266,7 @@ function SignInForm() {
           ) : (
             <form onSubmit={handleMagicLinkSubmit} className="space-y-3 sm:space-y-4">
               <div>
-                <label className="block text-xs sm:text-sm font-medium text-white/70 mb-1 sm:mb-1.5">Email</label>
+                <label className={labelCls}>Email</label>
                 <input
                   type="email"
                   value={email}
@@ -281,31 +281,27 @@ function SignInForm() {
                 </p>
               </div>
               {error && (
-                <div className="px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-xs sm:text-sm">
+                <div className="px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-xl bg-[#e0736d]/10 border border-[#e0736d]/30 text-[#f0a29d] text-xs sm:text-sm">
                   {error}
                 </div>
               )}
               <button
                 type="submit"
                 disabled={magicLoading}
-                className="w-full py-3.5 sm:py-4 rounded-xl font-bold text-base sm:text-lg transition-all hover:scale-[1.01] active:scale-[0.99] disabled:opacity-50"
-                style={{
-                  background: 'white',
-                  color: '#0a0a0a',
-                  boxShadow: !magicLoading ? `0 0 28px ${orgColor}40` : 'none',
-                }}
+                className={primaryCls}
               >
                 {magicLoading ? 'Sending link…' : 'Email me a sign-in link'}
               </button>
             </form>
           )}
 
-          <p className="text-xs sm:text-sm text-white/40 mt-5 sm:mt-6 text-center">
+          <p className="text-sm text-white/50 mt-5 sm:mt-6 pt-5 border-t border-white/[0.06] text-center">
             New here?{' '}
-            <Link href={`/auth/signup${searchParams.get('org') ? `?org=${searchParams.get('org')}` : ''}`} className="font-semibold hover:underline" style={{ color: orgColor }}>
+            <Link href={`/auth/signup${searchParams.get('org') ? `?org=${searchParams.get('org')}` : ''}`} className="font-semibold text-[#4ecde6] hover:underline">
               Create an account
             </Link>
           </p>
+          </div>
         </div>
 
         {!orgName && (
@@ -313,7 +309,7 @@ function SignInForm() {
             <button
               type="button"
               onClick={() => setShowAcademySearch(!showAcademySearch)}
-              className="text-xs text-white/30 hover:text-white/60 transition-colors"
+              className="text-sm text-white/45 hover:text-white/75 transition-colors"
             >
               {showAcademySearch ? 'Hide search' : 'Looking for your academy?'}
             </button>
@@ -330,7 +326,7 @@ function SignInForm() {
           </div>
         )}
 
-        <p className="text-center text-[11px] sm:text-xs text-white/20 mt-5 sm:mt-6">
+        <p className="text-center text-[11px] sm:text-xs text-white/30 mt-5 sm:mt-6">
           Powered by Player Portal {orgName && '· Trusted by academies across the UK'}
         </p>
       </div>
@@ -341,7 +337,7 @@ function SignInForm() {
 export default function SignInPage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen flex items-center justify-center bg-[#060606]">
+      <div className="min-h-screen flex items-center justify-center bg-[#080e18]">
         <div className="text-white/40 text-sm">Loading…</div>
       </div>
     }>

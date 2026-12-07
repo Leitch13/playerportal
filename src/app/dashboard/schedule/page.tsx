@@ -7,9 +7,14 @@ import CancelBookingButton from './CancelBookingButton'
 import CalendarTabs from './CalendarTabs'
 import type { CalendarSession, CalendarEvent } from './CalendarTabs'
 import type { UserRole } from '@/lib/types'
-import ScheduleTopV2 from '@/components/schedule/ScheduleTopV2'
+import ParentScheduleTop from './ParentScheduleTop'
 import { PARENT_SCHEDULE_V2_ENABLED, upcomingSessions, isThisWeek, type ScheduleSlot } from '@/lib/schedule-v2'
 import TermInfo from '@/components/TermInfo'
+
+// The premium card John approved (12 Oct 2026) — the same look as the parent home page.
+const P_CARD = 'relative overflow-hidden rounded-3xl border border-[#243652] bg-gradient-to-b from-[#132238] to-[#0d1726] p-4 sm:p-6 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.9)]'
+const P_GLOW = <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-44 w-44 rounded-full bg-[#4ecde6]/10 blur-3xl" />
+const P_EYEBROW = 'text-[10px] font-semibold uppercase tracking-[0.12em] text-white/40'
 
 const DAY_ORDER = [
   'Monday',
@@ -565,113 +570,89 @@ async function ParentSchedule({
   const heroSession = upcoming[0] || null
   const thisWeekSessions = upcoming.filter((s) => isThisWeek(s.whenMs, nowMs))
 
+  // One accent on parent pages (premium look): Player Portal cyan. The academy colour still feeds the calendar.
+  const accent = '#4ecde6'
+
   return (
     <div
-      className="bg-[#080e18] -m-6 lg:-m-8 p-4 sm:p-6 lg:p-8 min-h-screen text-white"
+      className="bg-[#080e18] -m-6 lg:-m-8 px-4 py-5 sm:p-6 lg:p-8 min-h-screen text-white overflow-x-hidden"
       style={{ ['--brand' as string]: brandColor }}
     >
-    <div className="space-y-5 sm:space-y-6">
-      {/* Branded hero — academy logo + name + personalised greeting */}
-      <div
-        className="relative overflow-hidden rounded-3xl border border-[#1d2c42] p-4 sm:p-8"
-        style={{
-          background: academyHero
-            ? `linear-gradient(135deg, ${brandColor}20 0%, rgba(8,14,24,0.7) 50%, #080e18 100%)`
-            : `linear-gradient(135deg, ${brandColor}15 0%, ${brandColor}05 50%, #080e18 100%)`,
-        }}
-      >
+    <div className="mx-auto max-w-5xl space-y-4 sm:space-y-6">
+      {/* Header — academy logo + name, today's date and the page title (premium card) */}
+      <div className={P_CARD}>
         {academyHero && (
           <div
-            className="absolute inset-0 bg-cover bg-center opacity-20 pointer-events-none"
+            className="absolute inset-0 bg-cover bg-center opacity-[0.12] pointer-events-none"
             style={{ backgroundImage: `url(${academyHero})` }}
           />
         )}
-        <div
-          className="absolute -top-24 -right-24 w-72 h-72 rounded-full blur-[80px] pointer-events-none"
-          style={{ background: `${brandColor}25` }}
-        />
+        {P_GLOW}
         <div className="relative flex items-center gap-3 sm:gap-5">
           {academyLogo ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={academyLogo}
               alt={academyName}
-              className="w-12 h-12 sm:w-20 sm:h-20 rounded-2xl object-cover shadow-2xl border-2"
-              style={{ borderColor: `${brandColor}40` }}
+              className="w-12 h-12 sm:w-16 sm:h-16 shrink-0 rounded-2xl object-cover ring-2 ring-[#4ecde6]/40"
             />
           ) : (
-            // Polished fallback: gradient tile with football icon + initial overlay
-            // Looks deliberate (not "we couldn't find a logo") until the academy uploads one.
-            <div
-              className="relative w-12 h-12 sm:w-20 sm:h-20 rounded-2xl flex items-center justify-center shadow-2xl border-2 overflow-hidden"
-              style={{
-                background: `linear-gradient(135deg, ${brandColor}30 0%, ${brandColor}10 100%)`,
-                borderColor: `${brandColor}60`,
-              }}
-            >
-              {/* Football icon */}
+            // Fallback until the academy uploads a logo: football line icon with the initial on top.
+            <div className="relative w-12 h-12 sm:w-16 sm:h-16 shrink-0 rounded-2xl flex items-center justify-center overflow-hidden bg-[#0b1524] ring-2 ring-[#4ecde6]/40">
               <svg
-                className="absolute inset-0 m-auto w-7 h-7 sm:w-12 sm:h-12 opacity-30"
+                className="absolute inset-0 m-auto w-7 h-7 sm:w-10 sm:h-10 opacity-25"
                 viewBox="0 0 24 24"
                 fill="none"
-                stroke={brandColor}
+                stroke={accent}
                 strokeWidth={1.5}
               >
                 <circle cx="12" cy="12" r="10" />
-                <polygon points="12,7 16,10 14.5,15 9.5,15 8,10" fill={brandColor} fillOpacity="0.4" />
+                <polygon points="12,7 16,10 14.5,15 9.5,15 8,10" />
                 <line x1="12" y1="2" x2="12" y2="7" />
                 <line x1="22" y1="12" x2="16" y2="10" />
                 <line x1="18.5" y1="20" x2="14.5" y2="15" />
                 <line x1="5.5" y1="20" x2="9.5" y2="15" />
                 <line x1="2" y1="12" x2="8" y2="10" />
               </svg>
-              {/* Initial overlay on top, bold */}
-              <span
-                className="relative text-xl sm:text-3xl font-extrabold drop-shadow-md"
-                style={{ color: brandColor }}
-              >
+              <span className="relative text-xl sm:text-2xl font-extrabold text-[#4ecde6]">
                 {academyName.charAt(0).toUpperCase()}
               </span>
             </div>
           )}
           <div className="flex-1 min-w-0">
-            <p className="text-[10px] sm:text-xs font-bold uppercase tracking-widest mb-1" style={{ color: `${brandColor}` }}>
+            <p className="text-sm text-white/45">
               {new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}
             </p>
-            <h1 className="text-xl sm:text-3xl font-extrabold text-white leading-tight">
+            <h1 className="mt-0.5 text-[24px] sm:text-3xl font-extrabold tracking-tight text-white leading-tight">
               {parentFirstName ? `${parentFirstName}'s Schedule` : 'Your Schedule'}
             </h1>
-            <p className="text-xs sm:text-sm text-white/60 mt-0.5 sm:mt-1 truncate">
-              at <strong className="text-white">{academyName}</strong>
+            <p className="text-sm text-white/55 mt-0.5 truncate">
+              at <strong className="font-semibold text-white">{academyName}</strong>
             </p>
           </div>
         </div>
+        {/* Phase 1B — current term (only when the parent's enrolled class has a term assigned). */}
+        {currentTermForParent && (
+          <div className="relative mt-4 flex flex-wrap items-center gap-2 border-t border-white/[0.06] pt-3 text-xs sm:text-sm" data-testid="schedule-current-term">
+            <span className={P_EYEBROW}>
+              Currently in:
+            </span>
+            <TermInfo
+              variant="inline"
+              name={currentTermForParent.name}
+              start_date={currentTermForParent.start_date}
+              end_date={currentTermForParent.end_date}
+            />
+          </div>
+        )}
       </div>
 
-      {/* Phase 1B — one-line current term indicator (only when the parent's
-          enrolled class has a term assigned). Subtle row beneath the hero. */}
-      {currentTermForParent && (
-        <div className="flex items-center gap-2 text-xs sm:text-sm" data-testid="schedule-current-term">
-          <span className="text-white/40 uppercase tracking-wider text-[10px] font-semibold">
-            Currently in:
-          </span>
-          <TermInfo
-            variant="inline"
-            name={currentTermForParent.name}
-            start_date={currentTermForParent.start_date}
-            end_date={currentTermForParent.end_date}
-          />
-        </div>
-      )}
-
-      {/* Parent Schedule 2.0 (Phase 1A) — child-first top: Next Session · This Week · My Schedule. Flag OFF ⇒ not rendered. */}
+      {/* Parent Schedule 2.0 (Phase 1A) — the next session once (with Directions), then everything booked. Flag OFF ⇒ not rendered. */}
       {PARENT_SCHEDULE_V2_ENABLED && (
-        <ScheduleTopV2
+        <ParentScheduleTop
           hero={heroSession}
           thisWeek={thisWeekSessions}
           mySchedule={bookedSlots}
-          brandColor={brandColor}
-          parentFirstName={parentFirstName}
           nowMs={nowMs}
           retentionEnabled={retentionEnabled}
           retentionPercent={retentionPercent}
@@ -679,92 +660,57 @@ async function ParentSchedule({
         />
       )}
 
-      {/* Stat cards — punchier than the old generic boxes */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
-        <div className="relative overflow-hidden rounded-2xl border border-[#1d2c42] bg-gradient-to-br from-[#4ecde6]/10 via-[#0f1818] to-[#080e18] p-3 sm:p-4">
-          <div className="absolute -top-4 -right-4 w-20 h-20 rounded-full bg-[#4ecde6]/10 blur-2xl pointer-events-none" />
-          <div className="relative flex items-center justify-between">
-            <div>
-              <p className="text-xl sm:text-2xl font-extrabold text-white tabular-nums">{bookedGroups}</p>
-              <p className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#4ecde6]/80 mt-1">Classes Booked</p>
+      {/* At a glance — one strip, 10px caps labels and big numbers */}
+      <section className="overflow-hidden rounded-3xl border border-[#243652] bg-[#243652]/60">
+        <div className="grid grid-cols-2 gap-px sm:grid-cols-4">
+          {[
+            { label: 'Classes booked', value: bookedGroups },
+            { label: 'Available', value: totalClasses },
+            { label: 'Children', value: (myPlayers || []).length },
+            { label: 'Events', value: calendarEvents.length },
+          ].map((st) => (
+            <div key={st.label} className="min-w-0 bg-[#0b1524] px-3.5 py-3">
+              <p className={P_EYEBROW}>{st.label}</p>
+              <p className="mt-1 text-[22px] font-bold tabular-nums text-white">{st.value}</p>
             </div>
-            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-[#4ecde6]/15 border border-[#4ecde6]/30 flex items-center justify-center text-[#4ecde6]">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-              </svg>
-            </div>
-          </div>
+          ))}
         </div>
+      </section>
 
-        <div className="relative overflow-hidden rounded-2xl border border-[#1d2c42] bg-gradient-to-br from-white/[0.04] via-[#0f1416] to-[#080e18] p-3 sm:p-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-xl sm:text-2xl font-extrabold text-white tabular-nums">{totalClasses}</p>
-              <p className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-white/50 mt-1">Available</p>
-            </div>
-            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-white/[0.05] border border-white/[0.1] flex items-center justify-center text-white/60">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
-                <rect x="3" y="4" width="18" height="18" rx="2" />
-                <line x1="16" y1="2" x2="16" y2="6" />
-                <line x1="8" y1="2" x2="8" y2="6" />
-                <line x1="3" y1="10" x2="21" y2="10" />
-              </svg>
-            </div>
-          </div>
+      {/* Full calendar — tucked away: the list above and the classes below cover most visits */}
+      <details className={`${P_CARD} group`}>
+        {P_GLOW}
+        <summary className="relative flex cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
+          <span className="flex items-center gap-2.5">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#243652] bg-[#0b1524] text-[#4ecde6]">
+              <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></svg>
+            </span>
+            <span>
+              <span className="block text-sm font-semibold text-white">Calendar</span>
+              <span className="block text-[11px] text-white/45">Every class and event by week</span>
+            </span>
+          </span>
+          <span className="text-xs font-semibold text-[#4ecde6] group-open:hidden">Show</span>
+          <span className="hidden text-xs font-semibold text-[#4ecde6] group-open:inline">Hide</span>
+        </summary>
+        <div className="relative mt-4 -mx-2 sm:mx-0">
+          <CalendarTabs
+            sessions={calendarSessions}
+            events={calendarEvents}
+            role="parent"
+            brandColor={brandColor}
+          />
         </div>
-
-        <div className="relative overflow-hidden rounded-2xl border border-[#1d2c42] bg-gradient-to-br from-white/[0.04] via-[#0f1416] to-[#080e18] p-3 sm:p-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-xl sm:text-2xl font-extrabold text-white tabular-nums">{(myPlayers || []).length}</p>
-              <p className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-white/50 mt-1">Children</p>
-            </div>
-            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-white/[0.05] border border-white/[0.1] flex items-center justify-center text-white/60">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
-                <circle cx="9" cy="7" r="4" />
-              </svg>
-            </div>
-          </div>
-        </div>
-
-        <div className="relative overflow-hidden rounded-2xl border border-[#1d2c42] bg-gradient-to-br from-purple-500/10 via-[#0f1418] to-[#080e18] p-3 sm:p-4">
-          <div className="absolute -top-4 -right-4 w-20 h-20 rounded-full bg-purple-500/10 blur-2xl pointer-events-none" />
-          <div className="relative flex items-center justify-between">
-            <div>
-              <p className="text-xl sm:text-2xl font-extrabold text-white tabular-nums">{calendarEvents.length}</p>
-              <p className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-purple-300/80 mt-1">Events</p>
-            </div>
-            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-300">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
-              </svg>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Full Calendar with Tabs */}
-      <div className="bg-white/[0.05] backdrop-blur-xl border border-white/[0.08] rounded-2xl p-3 sm:p-5">
-        <CalendarTabs
-          sessions={calendarSessions}
-          events={calendarEvents}
-          role="parent"
-          brandColor={brandColor}
-        />
-      </div>
-
-      {/* Divider */}
-      <div className="h-px" style={{ background: `linear-gradient(to right, transparent, ${brandColor}40, transparent)` }} />
+      </details>
 
       {/* ═══ ALL CLASSES — single unified list (booked status + book actions on each card) ═══ */}
       <div className="space-y-4 sm:space-y-5">
         <div className="flex items-end justify-between flex-wrap gap-2 sm:gap-3">
           <div>
-            <h2 className="text-xl sm:text-2xl font-extrabold text-white">{PARENT_SCHEDULE_V2_ENABLED ? 'Browse & book more classes' : 'Classes'}</h2>
+            <h2 className="text-lg sm:text-2xl font-extrabold tracking-tight text-white">{PARENT_SCHEDULE_V2_ENABLED ? 'Browse & book more classes' : 'Classes'}</h2>
             <p className="text-xs sm:text-sm text-white/50 mt-0.5">All weekly sessions — book your child in with one click.</p>
           </div>
-          <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-white/40">
+          <span className={P_EYEBROW}>
             {sortedDays.length} day{sortedDays.length !== 1 ? 's' : ''} this week
           </span>
         </div>
@@ -783,7 +729,7 @@ async function ParentSchedule({
                   <div className="flex items-center gap-2 sm:gap-2.5">
                     <h3
                       className={`text-base sm:text-lg font-extrabold ${isToday ? '' : 'text-white'}`}
-                      style={isToday ? { color: brandColor } : undefined}
+                      style={isToday ? { color: accent } : undefined}
                     >
                       {day}
                     </h3>
@@ -791,12 +737,12 @@ async function ParentSchedule({
                       <span
                         className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] rounded-full font-bold uppercase tracking-wider"
                         style={{
-                          backgroundColor: `${brandColor}15`,
-                          color: brandColor,
-                          border: `1px solid ${brandColor}30`,
+                          backgroundColor: `${accent}15`,
+                          color: accent,
+                          border: `1px solid ${accent}30`,
                         }}
                       >
-                        <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: brandColor }} />
+                        <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: accent }} />
                         Today
                       </span>
                     )}
@@ -824,15 +770,14 @@ async function ParentSchedule({
                       return (
                         <div
                           key={group.id}
-                          className="relative overflow-hidden rounded-2xl border bg-gradient-to-br from-[#0f1a2b] via-[#0f1416] to-[#080e18] p-3 sm:p-4 transition-all hover:shadow-[0_8px_28px_rgba(0,0,0,0.4)]"
+                          className="relative overflow-hidden rounded-3xl border bg-gradient-to-b from-[#132238] to-[#0d1726] p-4 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.9)] transition-all"
                           style={{
-                            borderColor: allBooked ? `${brandColor}55` : '#1e1e1e',
-                            boxShadow: allBooked ? `inset 0 0 20px ${brandColor}10` : undefined,
+                            borderColor: allBooked ? `${accent}55` : '#243652',
                           }}
                         >
                           {/* Booked-checkmark watermark in corner */}
                           {allBooked && (
-                            <div className="absolute top-3 right-3 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold" style={{ background: `${brandColor}20`, color: brandColor, border: `1px solid ${brandColor}40` }}>
+                            <div className="absolute top-3 right-3 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold" style={{ background: `${accent}20`, color: accent, border: `1px solid ${accent}40` }}>
                               <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={3} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>
                               Booked
                             </div>
@@ -842,19 +787,18 @@ async function ParentSchedule({
                           <div className="flex items-center gap-3 mb-3">
                             {group.time_slot && (
                               <div
-                                className="shrink-0 flex flex-col items-center justify-center min-w-[60px] rounded-xl px-2 py-2"
-                                style={{ background: `${brandColor}15`, border: `1px solid ${brandColor}30` }}
+                                className="shrink-0 flex flex-col items-center justify-center min-w-[60px] rounded-xl px-2 py-2 border border-[#4ecde6]/25 bg-[#4ecde6]/[0.06]"
                               >
-                                <span className="text-[9px] font-bold uppercase tracking-wider" style={{ color: `${brandColor}99` }}>Time</span>
-                                <span className="text-xs font-extrabold whitespace-nowrap leading-tight mt-0.5" style={{ color: brandColor }}>{group.time_slot}</span>
+                                <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#4ecde6]/70">Time</span>
+                                <span className="text-xs font-extrabold whitespace-nowrap leading-tight mt-0.5" style={{ color: accent }}>{group.time_slot}</span>
                               </div>
                             )}
                             <div className="flex-1 min-w-0">
-                              <h4 className="font-bold text-sm text-white truncate">{group.name}</h4>
+                              <h4 className={`font-bold text-[15px] text-white truncate ${allBooked ? 'pr-20' : ''}`}>{group.name}</h4>
                               <div className="flex flex-wrap items-center gap-2 mt-1 text-[11px] text-white/50">
                                 {group.location && (
-                                  <span className="inline-flex items-center gap-1">
-                                    <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z" /><circle cx="12" cy="11" r="3" /></svg>
+                                  <span className="inline-flex min-w-0 items-center gap-1">
+                                    <svg className="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z" /><circle cx="12" cy="11" r="3" /></svg>
                                     {group.location}
                                   </span>
                                 )}
@@ -879,7 +823,7 @@ async function ParentSchedule({
                                     ? 'linear-gradient(90deg, #f43f5e, #be123c)'
                                     : isAlmostFull
                                     ? 'linear-gradient(90deg, #f59e0b, #d97706)'
-                                    : `linear-gradient(90deg, ${brandColor}, ${brandColor}99)`,
+                                    : `linear-gradient(90deg, ${accent}, ${accent}99)`,
                                 }}
                               />
                             </div>
@@ -895,7 +839,7 @@ async function ParentSchedule({
                           </div>
 
                           {/* Per-child status + actions */}
-                          <div className="space-y-1.5 pt-2 border-t border-white/[0.05]">
+                          <div className="space-y-2 pt-3 border-t border-white/[0.06]">
                             {(myPlayers || []).map((player) => {
                               const enrolmentId = enrolmentLookup[`${player.id}:${group.id}`]
                               const isEnrolled = !!enrolmentId
@@ -904,7 +848,7 @@ async function ParentSchedule({
                                   <div className="flex items-center gap-2 min-w-0">
                                     <span
                                       className="w-1.5 h-1.5 rounded-full shrink-0"
-                                      style={{ background: isEnrolled ? brandColor : '#3a3a3a' }}
+                                      style={{ background: isEnrolled ? accent : '#2b3b55' }}
                                     />
                                     <span className={`text-xs font-medium truncate ${isEnrolled ? 'text-white' : 'text-white/50'}`}>
                                       {player.first_name}
@@ -938,7 +882,7 @@ async function ParentSchedule({
 
                           {/* Per-class booking options — quick links to full detail page + trial booking */}
                           {academySlug && (
-                            <div className="flex items-center gap-2 mt-3 pt-3 border-t border-white/[0.05]">
+                            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-3 pt-3 border-t border-white/[0.06]">
                               <a
                                 href={`/book/${academySlug}/class/${group.id}`}
                                 target="_blank"
@@ -956,7 +900,7 @@ async function ParentSchedule({
                                 href={`/book/${academySlug}/trial/quick`}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-300/80 hover:text-emerald-200 transition-colors"
+                                className="inline-flex items-center gap-1 text-[11px] font-semibold text-white/60 hover:text-white transition-colors"
                               >
                                 <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
                                   <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
@@ -971,7 +915,7 @@ async function ParentSchedule({
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="inline-flex items-center gap-1 text-[11px] font-semibold hover:underline transition-colors"
-                                    style={{ color: brandColor }}
+                                    style={{ color: accent }}
                                   >
                                     Subscribe →
                                   </a>
@@ -1001,14 +945,13 @@ async function ParentSchedule({
       {/* ═══ CAMPS & EVENTS — upcoming holiday camps the parent can book ═══ */}
       {upcomingCamps.length > 0 && (
         <>
-          <div className="h-px" style={{ background: `linear-gradient(to right, transparent, ${brandColor}40, transparent)` }} />
           <div className="space-y-4 sm:space-y-5">
             <div className="flex items-end justify-between flex-wrap gap-2">
               <div>
-                <h2 className="text-xl sm:text-2xl font-extrabold text-white">Camps &amp; Events</h2>
+                <h2 className="text-lg sm:text-2xl font-extrabold tracking-tight text-white">Camps &amp; Events</h2>
                 <p className="text-xs sm:text-sm text-white/50 mt-0.5">Holiday camps &amp; one-off events — book a place for your child.</p>
               </div>
-              <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-white/40">
+              <span className={P_EYEBROW}>
                 {upcomingCamps.length} upcoming
               </span>
             </div>
@@ -1029,29 +972,29 @@ async function ParentSchedule({
                     href={`/book/${academySlug}/camps/${camp.id}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group flex gap-3 rounded-2xl border border-[#1d2c42] bg-gradient-to-br from-[#0f1a2b] to-[#080e18] p-3 transition-all hover:-translate-y-0.5"
-                    style={{ ['--tw-ring-color' as string]: brandColor }}
+                    className="group flex gap-3 rounded-3xl border border-[#243652] bg-gradient-to-b from-[#132238] to-[#0d1726] p-3 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.9)] transition-all hover:border-[#4ecde6]/40"
+                    style={{ ['--tw-ring-color' as string]: accent }}
                   >
                     {/* Thumbnail */}
                     <div
                       className="shrink-0 w-20 h-20 rounded-xl bg-cover bg-center relative overflow-hidden"
                       style={camp.image_url
                         ? { backgroundImage: `url(${camp.image_url})` }
-                        : { background: `linear-gradient(135deg, #080e18, ${brandColor}66)` }}
+                        : { background: `linear-gradient(135deg, #080e18, ${accent}66)` }}
                     >
                       {isEarlyBird && (
-                        <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded-md text-[8px] font-bold uppercase bg-green-500 text-white">Early</span>
+                        <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded-md text-[9px] font-bold uppercase bg-[#4ecde6] text-[#04141a]">Early</span>
                       )}
                     </div>
                     <div className="flex-1 min-w-0">
                       <h4 className="font-bold text-sm text-white truncate">{camp.name}</h4>
-                      <div className="text-[11px] text-white/50 mt-0.5"> {dateLabel}</div>
-                      {camp.location && <div className="text-[11px] text-white/40 truncate"> {camp.location}</div>}
+                      <div className="text-[11px] text-white/55 mt-0.5">{dateLabel}</div>
+                      {camp.location && <div className="text-[11px] text-white/40 truncate">{camp.location}</div>}
                       <div className="flex items-center justify-between mt-1.5">
                         {price != null && (
-                          <span className="text-base font-extrabold" style={{ color: brandColor }}>£{price.toFixed(0)}</span>
+                          <span className="text-base font-extrabold" style={{ color: accent }}>£{price.toFixed(0)}</span>
                         )}
-                        <span className="text-[11px] font-bold group-hover:underline" style={{ color: brandColor }}>Book →</span>
+                        <span className="text-[11px] font-bold group-hover:underline" style={{ color: accent }}>Book →</span>
                       </div>
                     </div>
                   </a>
@@ -1063,12 +1006,12 @@ async function ParentSchedule({
       )}
 
       {/* Help footer — compact */}
-      <div className="rounded-2xl border border-[#1d2c42] bg-white/[0.02] p-3 sm:p-4 text-center">
-        <p className="text-[11px] sm:text-xs text-white/40">
+      <div className="rounded-3xl border border-[#243652] bg-[#0b1524]/70 p-4 text-center">
+        <p className="text-xs text-white/50">
           Need help? Message your coach via{' '}
-          <a href="/dashboard/messages" className="font-semibold hover:underline" style={{ color: brandColor }}>Messages</a>
+          <a href="/dashboard/messages" className="font-semibold hover:underline" style={{ color: accent }}>Messages</a>
           {' '}· Payment handled through your{' '}
-          <a href="/dashboard/payments" className="font-semibold hover:underline" style={{ color: brandColor }}>subscription</a>.
+          <a href="/dashboard/payments" className="font-semibold hover:underline" style={{ color: accent }}>subscription</a>.
         </p>
       </div>
     </div>

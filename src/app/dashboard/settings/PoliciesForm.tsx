@@ -77,20 +77,20 @@ export default function PoliciesForm({
     }
   }
 
-  const inputCls = 'w-full px-4 py-2.5 bg-[#142236] border border-[#293b58] rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary placeholder:text-white/30'
+  const inputCls = 'w-full px-4 py-2.5 bg-[#0b1524] border border-[#293b58] rounded-[11px] text-white focus:outline-none focus:ring-2 focus:ring-[#4ecde6]/20 focus:border-[#4ecde6]/60 placeholder:text-white/40'
 
   return (
-    <form onSubmit={handleSave} className="bg-[#0f1a2b] border border-[#1d2c42] rounded-2xl p-6 space-y-6">
+    <form onSubmit={handleSave} className="relative overflow-hidden rounded-3xl border border-[#243652] bg-gradient-to-b from-[#132238] to-[#0d1726] p-5 shadow-[0_18px_50px_-24px_rgba(0,0,0,0.9)] sm:p-7 space-y-6">
       <div>
-        <h2 className="text-lg font-bold text-white">Academy Policies</h2>
-        <p className="text-sm text-white/50 mt-1">
+        <h2 className="font-display text-xl font-extrabold tracking-[-0.01em] text-white">Academy Policies</h2>
+        <p className="text-sm text-[#a9b6ca] mt-1">
           Set your notice period, refund policy, and T&amp;Cs. Shown to parents at signup and on your booking page.
         </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium text-white/70 mb-1.5">
+          <label className="block text-[13px] font-semibold text-[#c9d3e1] mb-1.5">
             Cancellation notice period
           </label>
           <div className="relative">
@@ -103,15 +103,15 @@ export default function PoliciesForm({
               placeholder="0"
               className={inputCls + ' pr-14'}
             />
-            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-white/40">days</span>
+            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#8c9ab0]">days</span>
           </div>
-          <p className="text-xs text-white/40 mt-1.5">
+          <p className="text-[12px] leading-relaxed text-[#8c9ab0] mt-1.5">
             How much notice parents must give to cancel. 0 = immediate. 30 is standard for UK academies.
           </p>
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-white/70 mb-1.5">
+          <label className="block text-[13px] font-semibold text-[#c9d3e1] mb-1.5">
             Late-payment grace period
           </label>
           <div className="relative">
@@ -124,16 +124,16 @@ export default function PoliciesForm({
               placeholder="0"
               className={inputCls + ' pr-14'}
             />
-            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-white/40">days</span>
+            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#8c9ab0]">days</span>
           </div>
-          <p className="text-xs text-white/40 mt-1.5">
+          <p className="text-[12px] leading-relaxed text-[#8c9ab0] mt-1.5">
             Days after a failed payment before access is suspended. 7 is reasonable.
           </p>
         </div>
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-white/70 mb-1.5">
+        <label className="block text-[13px] font-semibold text-[#c9d3e1] mb-1.5">
           Cancellation policy
         </label>
         <textarea
@@ -144,13 +144,13 @@ export default function PoliciesForm({
           className={inputCls + ' resize-none'}
           data-testid="cancellation-policy-textarea"
         />
-        <p className="text-xs text-white/40 mt-1.5">
+        <p className="text-[12px] leading-relaxed text-[#8c9ab0] mt-1.5">
           Shown to parents in the cancel flow before they confirm. Falls back to a generic notice if blank.
         </p>
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-white/70 mb-1.5">
+        <label className="block text-[13px] font-semibold text-[#c9d3e1] mb-1.5">
           Refund policy
         </label>
         <textarea
@@ -160,13 +160,13 @@ export default function PoliciesForm({
           placeholder="e.g. Refunds available within 7 days of payment for sessions not yet attended."
           className={inputCls + ' resize-none'}
         />
-        <p className="text-xs text-white/40 mt-1.5">
+        <p className="text-[12px] leading-relaxed text-[#8c9ab0] mt-1.5">
           Shown to parents on the booking page and at signup. Keep it short and clear.
         </p>
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-white/70 mb-1.5">
+        <label className="block text-[13px] font-semibold text-[#c9d3e1] mb-1.5">
           Terms &amp; Conditions
         </label>
         <textarea
@@ -176,25 +176,25 @@ export default function PoliciesForm({
           placeholder="Your academy's full T&Cs. Parents will tick a box agreeing to these at signup. Plain text or Markdown."
           className={inputCls + ' resize-y font-mono text-sm'}
         />
-        <p className="text-xs text-white/40 mt-1.5">
+        <p className="text-[12px] leading-relaxed text-[#8c9ab0] mt-1.5">
           Public at <code className="text-white/60">/book/{'{'}your-slug{'}'}/terms</code>. Parents accept these at signup.
         </p>
       </div>
 
       {error && (
-        <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">
+        <div className="rounded-2xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">
           {error}
         </div>
       )}
 
-      <div className="flex items-center justify-between pt-2">
-        <div className="text-xs text-white/40">
-          {saved ? <span className="text-emerald-400"> Saved</span> : 'Changes apply immediately to new signups'}
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+        <div className="text-xs text-[#8c9ab0]">
+          {saved ? <span className="text-emerald-300">Saved</span> : 'Changes apply immediately to new signups'}
         </div>
         <button
           type="submit"
           disabled={saving}
-          className="px-6 py-2.5 rounded-xl text-sm font-semibold bg-white text-black hover:bg-white/90 disabled:opacity-50 transition-all"
+          className="inline-flex h-[42px] items-center justify-center rounded-[11px] bg-[#4ecde6] px-[18px] text-sm font-semibold text-[#04141a] transition-colors hover:bg-[#8fe3f2] disabled:opacity-50"
         >
           {saving ? 'Saving…' : 'Save Policies'}
         </button>

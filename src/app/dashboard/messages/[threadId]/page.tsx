@@ -119,23 +119,31 @@ export default async function MessageThreadPage({
   const subject = (msgs.find(m => typeof m.subject === 'string' && (m.subject as string).trim().length > 0)?.subject as string | undefined) ?? null
 
   return (
-    <div className="space-y-6 p-6 lg:p-8 max-w-3xl mx-auto">
+    <div className="space-y-5 max-w-3xl mx-auto">
       <div>
-        <Link href="/dashboard/messages" className="text-xs text-white/50 hover:text-white/80 inline-flex items-center gap-1">
-          <span aria-hidden>←</span>
+        <Link href="/dashboard/messages" className="inline-flex items-center gap-1 text-xs text-[#a9b6ca] transition-colors hover:text-white">
+          <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden><path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" /></svg>
           <span>Back to all messages</span>
         </Link>
-        <div className="mt-3 flex items-start justify-between gap-3 flex-wrap">
-          <div className="min-w-0">
-            <h1 className="text-xl font-bold text-white truncate">
-              {subject || 'Conversation'}
-            </h1>
+        <div className="relative mt-3 overflow-hidden rounded-3xl border border-[#243652] bg-gradient-to-b from-[#132238] to-[#0d1726] p-5 shadow-[0_18px_50px_-24px_rgba(0,0,0,0.9)] sm:p-6">
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-[radial-gradient(120%_100%_at_0%_0%,rgba(78,205,230,0.14),transparent_60%)]" />
+          <div className="relative flex items-center gap-4">
             {otherProfile && (
-              <p className="text-[11px] text-white/50 mt-1">
-                with <span className="text-white/80 font-medium">{otherProfile.full_name || 'Unknown'}</span>
-                {otherProfile.role && <span className="text-white/40"> · {otherProfile.role}</span>}
-              </p>
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#4ecde6]/[0.12] text-base font-bold text-[#4ecde6] ring-2 ring-[#4ecde6]/60 ring-offset-[3px] ring-offset-[#122035]" aria-hidden>
+                {(otherProfile.full_name || 'Unknown').charAt(0).toUpperCase()}
+              </span>
             )}
+            <div className="min-w-0">
+              <h1 className="font-display text-[22px] font-extrabold tracking-[-0.02em] text-white break-words sm:text-[26px]">
+                {subject || 'Conversation'}
+              </h1>
+              {otherProfile && (
+                <p className="mt-0.5 text-[13px] text-[#a9b6ca]">
+                  with <span className="font-semibold text-white">{otherProfile.full_name || 'Unknown'}</span>
+                  {otherProfile.role && <span className="text-[#8c9ab0]"> · {otherProfile.role}</span>}
+                </p>
+              )}
+            </div>
           </div>
         </div>
       </div>
@@ -154,7 +162,7 @@ export default async function MessageThreadPage({
           subject={subject}
         />
       ) : (
-        <p className="text-xs text-white/50 italic">
+        <p className="rounded-2xl border border-white/[0.07] bg-[#0f1a2b] px-4 py-3 text-[13px] text-[#a9b6ca]">
           The other participant in this thread could not be resolved, so replies are disabled.
         </p>
       )}

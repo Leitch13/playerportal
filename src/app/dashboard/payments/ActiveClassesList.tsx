@@ -45,12 +45,12 @@ export default function ActiveClassesList({
 }) {
   if (classes.length === 0) {
     return (
-      <section className="bg-white/[0.03] border border-white/[0.08] rounded-2xl p-6 text-center" data-testid="active-classes-empty">
-        <h2 className="text-sm font-bold uppercase tracking-wider text-white/50 mb-2">Active classes</h2>
+      <section className="relative overflow-hidden rounded-3xl border border-[#243652] bg-gradient-to-b from-[#132238] to-[#0d1726] shadow-[0_18px_40px_-24px_rgba(0,0,0,0.9)] p-6 text-center" data-testid="active-classes-empty">
+        <h2 className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/40 mb-2">Active classes</h2>
         <p className="text-sm text-white/70 mb-4">You&apos;re not enrolled in any classes yet.</p>
         <Link
           href="/dashboard/schedule"
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold bg-[#4ecde6] text-[#0a0a0a] hover:bg-[#5edcf6] transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-[#4ecde6] text-[#04141a] hover:opacity-90 transition-opacity"
         >
           Browse the schedule →
         </Link>
@@ -64,22 +64,22 @@ export default function ActiveClassesList({
     // surface asserts on this exact name.
     <section className="space-y-3" data-testid="current-classes">
       <div className="flex items-baseline justify-between">
-        <h2 className="text-sm font-bold uppercase tracking-wider text-white/50">Active classes</h2>
-        <span className="text-xs text-white/40">{classes.length} {classes.length === 1 ? 'class' : 'classes'}</span>
+        <h2 className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/40">Active classes</h2>
+        <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/40">{classes.length} {classes.length === 1 ? 'class' : 'classes'}</span>
       </div>
-      <div className="bg-[#0f1a2b] border border-[#1d2c42] rounded-2xl overflow-hidden divide-y divide-[#1d2c42]">
+      <div className="relative overflow-hidden rounded-3xl border border-[#243652] bg-gradient-to-b from-[#132238] to-[#0d1726] shadow-[0_18px_40px_-24px_rgba(0,0,0,0.9)] divide-y divide-white/[0.06]">
         {classes.map(c => (
           <div key={c.id} className="p-4 flex items-center justify-between gap-3 flex-wrap" data-testid="active-classes-row">
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 mb-1 flex-wrap">
-                <h3 className="text-sm font-bold text-white truncate">{c.group?.name || '(Class name unavailable)'}</h3>
+                <h3 className="text-[15px] font-bold text-white truncate">{c.group?.name || '(Class name unavailable)'}</h3>
                 {c.child && (
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-white/50 px-1.5 py-0.5 rounded bg-white/[0.04] border border-white/[0.06]">
+                  <span className="rounded-full border border-[#1d2c42] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#93a2ba]">
                     {c.child.first_name}
                   </span>
                 )}
               </div>
-              <p className="text-xs text-white/55 leading-relaxed">
+              <p className="text-xs text-[#7d8ba3] leading-relaxed">
                 {c.group?.day_of_week || 'Day TBA'}
                 {c.group?.time_slot && <> · {c.group.time_slot}</>}
                 {c.group?.location && <> · {c.group.location}</>}
@@ -89,7 +89,7 @@ export default function ActiveClassesList({
             <div className="flex items-center gap-2 shrink-0">
               <Link
                 href="/dashboard/schedule"
-                className="text-xs font-semibold text-white/70 hover:text-white px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/[0.08] hover:border-white/20 transition-all"
+                className="rounded-xl border border-[#243652] px-3 py-2 text-xs font-semibold text-white/80 transition-colors hover:border-white/30 hover:text-white"
               >
                 View schedule
               </Link>

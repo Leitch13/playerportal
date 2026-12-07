@@ -2,6 +2,7 @@
 
 import { SCORE_CATEGORIES } from '@/lib/types'
 import { type NormalizedCategory } from '@/lib/scoring-categories'
+import { LineIcon } from '../_premium/EmptyState'
 
 interface Review {
   review_date: string
@@ -65,8 +66,11 @@ export default function ProgressTrend({
     <div className="space-y-4">
       {/* Trend summary */}
       <div className="flex items-center gap-4 flex-wrap">
-        <div className="flex items-center gap-2">
-          <span className="text-2xl">{trendIcon}</span>
+        <div className="flex items-center gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#4ecde6]/25 bg-[#4ecde6]/10 text-[#4ecde6]" aria-hidden>
+            {trendIcon}
+            <LineIcon name="trendUp" className={`h-5 w-5 ${trend < -0.2 ? 'rotate-90' : trend > 0.2 ? '' : 'rotate-45'}`} />
+          </span>
           <div>
             <span className={`text-sm font-semibold ${trendColor}`}>
               {trendLabel}
@@ -83,7 +87,7 @@ export default function ProgressTrend({
           {dataPoints[dataPoints.length - 1].scores.map((s) => (
             <div
               key={s.label}
-              className="flex items-center gap-1 px-2 py-1 rounded-full bg-[#080e18] text-xs"
+              className="flex items-center gap-1 rounded-full border border-white/[0.07] bg-black/20 px-2.5 py-1 text-xs"
             >
               <span className="font-medium">{s.label}:</span>
               <span
@@ -118,16 +122,16 @@ export default function ProgressTrend({
               >
                 <span
                   className={`text-xs font-bold ${
-                    isLatest ? 'text-accent' : 'text-white/60'
+                    isLatest ? 'text-[#4ecde6]' : 'text-white/60'
                   }`}
                 >
                   {point.avg}
                 </span>
                 <div
-                  className={`w-full max-w-[40px] rounded-t-md transition-all ${
+                  className={`w-full max-w-[40px] rounded-t-lg transition-all ${
                     isLatest
-                      ? 'bg-accent'
-                      : 'bg-accent/30'
+                      ? 'bg-gradient-to-t from-[#4ecde6]/70 to-[#4ecde6] shadow-[0_0_20px_-4px_rgba(78,205,230,0.6)]'
+                      : 'bg-[#4ecde6]/25'
                   }`}
                   style={{ height: barHeight }}
                 />

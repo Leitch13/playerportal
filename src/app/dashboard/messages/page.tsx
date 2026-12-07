@@ -145,14 +145,43 @@ export default async function MessagesPage({
       ? params.to
       : ''
 
+  // Dec 2026 premium look — numbers counted from the messages already loaded above; nothing new is fetched.
+  const isParent = role === 'parent'
+  const unreadTotal = threads.reduce((n, t) => n + t.unreadCount, 0)
+  const sentByYou = rows.filter(m => m.sender_id === user.id).length
+  const deliveryProblems = threads.filter(t =>
+    t.lastMessage.sender_id === user.id &&
+    (t.lastMessage.delivery_status === 'failed' || t.lastMessage.delivery_status === 'skipped'),
+  ).length
+  const summary: { label: string; value: number; note: string; tone: string }[] = [
+    { label: 'Conversations', value: threads.length, note: threads.length === 1 ? 'one thread' : 'threads in total', tone: 'text-white' },
+    { label: 'Unread', value: unreadTotal, note: unreadTotal > 0 ? 'waiting for you to read' : 'all caught up', tone: unreadTotal > 0 ? 'text-[#4ecde6]' : 'text-white' },
+    { label: 'Sent by you', value: sentByYou, note: 'messages', tone: 'text-white' },
+    { label: 'Email problems', value: deliveryProblems, note: deliveryProblems > 0 ? 'last email did not arrive' : 'every email went out', tone: deliveryProblems > 0 ? 'text-[#e2bc7a]' : 'text-white' },
+  ].filter(c => !(isParent && c.label === 'Email problems'))
+
   return (
-    <div className="space-y-6 p-6 lg:p-8">
-      <div>
-        <h1 className="text-2xl font-bold text-white">Messages</h1>
-        <p className="text-[11px] text-white/40 mt-1">
-          Each message you send via Player Portal also reaches the parent by email.
+    <div className="space-y-[22px]">
+      <div className="min-w-0">
+        <h1 className="font-display text-[28px] font-extrabold tracking-[-0.02em] text-white sm:text-[32px]">Messages</h1>
+        <p className="mt-1 text-sm text-[#a9b6ca]">
+          {isParent
+            ? 'Your messages with the academy. Each one also arrives by email.'
+            : 'Each message you send via Player Portal also reaches the parent by email.'}
         </p>
       </div>
+
+      {threads.length > 0 && (
+        <section aria-label="Your messages at a glance" className={`grid gap-3 sm:gap-4 ${isParent ? 'grid-cols-3' : 'grid-cols-2 xl:grid-cols-4'}`} data-testid="messages-summary">
+          {summary.map(c => (
+            <div key={c.label} className="flex min-w-0 flex-col gap-2 rounded-[20px] border border-white/[0.06] bg-[#0f1a2b] p-3.5 shadow-[0_18px_40px_rgba(0,0,0,0.32)] sm:p-5">
+              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#8c9ab0]">{c.label}</p>
+              <p className={`font-display text-[28px] font-extrabold leading-none tracking-[-0.02em] tabular-nums sm:text-[30px] ${c.tone}`}>{c.value}</p>
+              <p className="text-[12.5px] text-[#8c9ab0]">{c.note}</p>
+            </div>
+          ))}
+        </section>
+      )}
 
       {showBulkPanel ? (
         <BulkMessageForm
@@ -166,10 +195,11 @@ export default async function MessagesPage({
           recipients={recipients}
           preSelectedRecipientId={preSelectedRecipientId}
           autoOpen={preSelectedRecipientId !== ''}
+          viewerIsParent={isParent}
         />
       )}
 
-      <MessagesList currentUserId={user.id} threads={threads} />
+      <MessagesList currentUserId={user.id} threads={threads} viewerIsParent={isParent} />
     </div>
   )
 }

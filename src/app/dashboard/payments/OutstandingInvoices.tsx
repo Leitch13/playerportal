@@ -59,7 +59,7 @@ export default function OutstandingInvoices({ rows }: { rows: OutstandingRow[] }
 
   return (
     <div
-      className="rounded-2xl border border-amber-500/30 bg-amber-500/[0.06] p-5"
+      className="rounded-3xl border border-amber-500/30 bg-amber-500/[0.06] p-5 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.9)]"
       data-testid="outstanding-invoices"
     >
       <p className="mb-1 text-xs font-medium uppercase tracking-wider text-amber-400">
@@ -75,7 +75,7 @@ export default function OutstandingInvoices({ rows }: { rows: OutstandingRow[] }
           return (
             <li
               key={r.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/20 p-4"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#0b1524]/80 p-4"
             >
               <div className="min-w-0">
                 <p className="text-sm font-medium text-white">

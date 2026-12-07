@@ -20,6 +20,7 @@ export default function ComposeButton({
   recipients,
   preSelectedRecipientId = '',
   autoOpen = false,
+  viewerIsParent = false,
 }: {
   recipients: { id: string; full_name: string; role: string }[]
   /** When the page received a valid `?to=<id>` deep-link, this pre-fills the
@@ -29,6 +30,8 @@ export default function ComposeButton({
   /** Auto-expand the composer on mount. Set together with
    *  `preSelectedRecipientId` when the deep-link is honoured. */
   autoOpen?: boolean
+  /** Parents get their own wording when there is no one to message. */
+  viewerIsParent?: boolean
 }) {
   const router = useRouter()
   const [open, setOpen] = useState(autoOpen)
@@ -79,41 +82,44 @@ export default function ComposeButton({
 
   if (recipients.length === 0) {
     return (
-      <div className="text-[11px] text-white/40 italic px-1">
-        No one to message yet — once you have parents or staff added to your academy, a New Message button will appear here.
+      <div className="rounded-2xl border border-white/[0.07] bg-[#0f1a2b] px-4 py-3 text-[13px] text-[#a9b6ca]">
+        {viewerIsParent
+          ? 'There is no one at the academy to message here yet. A New Message button will appear once they are set up.'
+          : 'No one to message yet — once you have parents or staff added to your academy, a New Message button will appear here.'}
       </div>
     )
   }
 
   if (!open) {
     return (
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <button
           type="button"
           onClick={() => setOpen(true)}
           data-testid="compose-open"
-          className="px-4 py-2 rounded-lg text-sm font-bold bg-[#4ecde6] text-black hover:bg-[#5edcf6] transition-colors shadow-[0_0_20px_-8px_rgba(78,205,230,0.6)]"
+          className="inline-flex h-[42px] items-center justify-center gap-2 rounded-[11px] bg-[#4ecde6] px-[18px] text-sm font-semibold text-[#04141a] transition-colors hover:bg-[#8fe3f2] disabled:opacity-40"
         >
-          + New Message
+          <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" aria-hidden><path d="M12 5v14M5 12h14" /></svg>
+          New Message
         </button>
-        <span className="text-[10px] text-white/40">Both the in-app message and an email go out.</span>
+        <span className="text-[12px] text-[#8c9ab0]">Both the in-app message and an email go out.</span>
       </div>
     )
   }
 
   return (
-    <form onSubmit={handleSubmit} className="bg-[#0f1a2b] border border-[#1d2c42] rounded-2xl p-5 space-y-3" data-testid="compose-form">
+    <form onSubmit={handleSubmit} className="relative space-y-4 overflow-hidden rounded-3xl border border-[#243652] bg-gradient-to-b from-[#132238] to-[#0d1726] p-5 shadow-[0_18px_50px_-24px_rgba(0,0,0,0.9)] sm:p-7" data-testid="compose-form">
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-bold text-white">New message</h2>
-        <button type="button" onClick={() => setOpen(false)} className="text-[11px] text-white/40 hover:text-white/70">Cancel</button>
+        <h2 className="font-display text-xl font-extrabold tracking-[-0.01em] text-white">New message</h2>
+        <button type="button" onClick={() => setOpen(false)} className="rounded-[10px] border border-white/[0.12] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:border-[#4ecde6]">Cancel</button>
       </div>
       <label className="block">
-        <span className="text-[11px] uppercase tracking-wider font-bold text-white/40">To</span>
+        <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#8c9ab0]">To</span>
         <select
           value={recipientId}
           onChange={e => setRecipientId(e.target.value)}
           required
-          className="mt-2 w-full px-3 py-2 bg-[#0f1a2b] border border-[#252525] rounded-lg text-sm text-white focus:outline-none focus:border-[#4ecde6]/40"
+          className="mt-2 w-full rounded-[11px] border border-[#293b58] bg-[#0b1524] px-3.5 py-2.5 text-sm text-white placeholder-white/40 focus:border-[#4ecde6]/60 focus:outline-none focus:ring-2 focus:ring-[#4ecde6]/20"
         >
           <option value="">Select recipient…</option>
           {recipients.map(r => (
@@ -124,31 +130,31 @@ export default function ComposeButton({
         </select>
       </label>
       <label className="block">
-        <span className="text-[11px] uppercase tracking-wider font-bold text-white/40">Subject (optional)</span>
+        <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#8c9ab0]">Subject (optional)</span>
         <input
           type="text"
           value={subject}
           onChange={e => setSubject(e.target.value)}
           placeholder="e.g. Practice schedule update"
-          className="mt-2 w-full px-3 py-2 bg-[#0f1a2b] border border-[#252525] rounded-lg text-sm text-white placeholder-white/30 focus:outline-none focus:border-[#4ecde6]/40"
+          className="mt-2 w-full rounded-[11px] border border-[#293b58] bg-[#0b1524] px-3.5 py-2.5 text-sm text-white placeholder-white/40 focus:border-[#4ecde6]/60 focus:outline-none focus:ring-2 focus:ring-[#4ecde6]/20"
         />
       </label>
       <label className="block">
-        <span className="text-[11px] uppercase tracking-wider font-bold text-white/40">Message</span>
+        <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#8c9ab0]">Message</span>
         <textarea
           value={body}
           onChange={e => setBody(e.target.value)}
           required
           rows={4}
           placeholder="Write your message…"
-          className="mt-2 w-full px-3 py-2 bg-[#0f1a2b] border border-[#252525] rounded-lg text-sm text-white placeholder-white/30 focus:outline-none focus:border-[#4ecde6]/40"
+          className="mt-2 w-full rounded-[11px] border border-[#293b58] bg-[#0b1524] px-3.5 py-2.5 text-sm text-white placeholder-white/40 focus:border-[#4ecde6]/60 focus:outline-none focus:ring-2 focus:ring-[#4ecde6]/20"
         />
       </label>
       <div className="flex items-center justify-end gap-3">
         <button
           type="submit"
           disabled={sending || !recipientId || !body.trim()}
-          className="px-4 py-2 rounded-lg text-sm font-bold bg-[#4ecde6] text-black disabled:opacity-40 hover:bg-[#5edcf6] transition-colors"
+          className="inline-flex h-[42px] items-center justify-center gap-2 rounded-[11px] bg-[#4ecde6] px-[18px] text-sm font-semibold text-[#04141a] transition-colors hover:bg-[#8fe3f2] disabled:opacity-40"
         >
           {sending ? 'Sending…' : 'Send message'}
         </button>

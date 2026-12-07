@@ -3,7 +3,7 @@ import { requireAdmin, getCoaches, getVenues, getSessions, loadAvailability, DAY
 import { freeSessions } from '@/lib/one-to-one/availability'
 import { addDays, isoWeekday, todayLondon } from '@/lib/one-to-one/time'
 import { ActionButton, ActionForm, Field } from '../ui'
-import { inputCls } from '../styles'
+import { inputCls, cardCls, statCardCls, statLabelCls, statNumCls, statNoteCls } from '../styles'
 
 export const dynamic = 'force-dynamic'
 
@@ -54,7 +54,7 @@ export default async function TimetablePage({ searchParams }: { searchParams: Pr
     held: 'bg-white/[0.06] text-white/60',
   }
   const sub = (s: SessionRowDb, k: string) => k === 'cover' ? 'cover needed' : k === 'held' ? 'paying now' : k === 'adhoc' ? `one-off${s.charge_state === 'paid_online' ? ' · paid' : ''}` : s.session_type === 'two_to_one' ? '2-to-1' : 'regular'
-  const done = (s: SessionRowDb) => s.status === 'attended' ? ' ✓' : s.status === 'no_show' ? ' · no show' : ''
+  const done = (s: SessionRowDb) => s.status === 'attended' ? ' · coached' : s.status === 'no_show' ? ' · no show' : ''
   const qs = (f: string, c?: string | null) => `/dashboard/one-to-one/timetable?from=${f}${c ? `&coach=${c}` : ''}`
   const weekBooked = live.filter((s) => s.status !== 'held').length
 
@@ -62,16 +62,16 @@ export default async function TimetablePage({ searchParams }: { searchParams: Pr
     <div className="mt-2 space-y-2 border-t border-white/10 pt-2">
       <div className="text-[11px] text-white/60">{vname(s.venue_id)} · {s.duration_minutes} min · {gbp(s.price_pence)}</div>
       <div className="flex flex-wrap gap-1">
-        {s.status === 'scheduled' && d <= today && <ActionButton tone="primary" body={{ action: 'session.status', sessionId: s.id, status: 'attended' }}>Coached ✓</ActionButton>}
+        {s.status === 'scheduled' && d <= today && <ActionButton tone="primary" body={{ action: 'session.status', sessionId: s.id, status: 'attended' }}><svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.6} aria-hidden><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>Coached</ActionButton>}
         {s.status === 'scheduled' && d <= today && <ActionButton tone="quiet" body={{ action: 'session.status', sessionId: s.id, status: 'no_show' }}>No show</ActionButton>}
         {s.status === 'scheduled' && coaches.filter((c) => c.id !== s.coach_id).slice(0, 2).map((c) => (
           <ActionButton key={c.id} body={{ action: 'session.cover', sessionId: s.id, coachId: c.id }}>Cover: {cname(c.id)}</ActionButton>
         ))}
         {(s.status === 'attended' || s.status === 'no_show') && <>
-          <span className="self-center text-[11px] text-[#93a2ba]">Marked {s.status === 'attended' ? 'coached' : 'no show'}.</span>
+          <span className="self-center text-[11px] text-[#a9b6ca]">Marked {s.status === 'attended' ? 'coached' : 'no show'}.</span>
           <ActionButton tone="quiet" body={{ action: 'session.status', sessionId: s.id, status: 'scheduled' }}>Undo</ActionButton>
         </>}
-        {s.status === 'held' && <span className="self-center text-[11px] text-[#93a2ba]">Being paid for right now. Nothing to change yet.</span>}
+        {s.status === 'held' && <span className="self-center text-[11px] text-[#a9b6ca]">Being paid for right now. Nothing to change yet.</span>}
         {s.status === 'scheduled' && <ActionButton tone="danger" confirm="Cancel this session? If it's been paid the parent is credited in full. The time goes back on sale." body={{ action: 'session.academy_cancel', sessionId: s.id }}>Cancel</ActionButton>}
       </div>
       {s.status === 'scheduled' && (
@@ -86,26 +86,51 @@ export default async function TimetablePage({ searchParams }: { searchParams: Pr
   )
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
+      {hasSetup && (
+        <section aria-label="This week at a glance" className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4" data-testid="timetable-summary">
+          <div className={statCardCls}>
+            <p className={statLabelCls}>Booked this week</p>
+            <p className={`${statNumCls} text-white`}>{weekBooked}</p>
+            <p className={statNoteCls}>{coachFilter ? `for ${cname(coachFilter)}` : 'across every coach'}</p>
+          </div>
+          <div className={statCardCls}>
+            <p className={statLabelCls}>Regulars</p>
+            <p className={`${statNumCls} text-white`}>{live.filter((s) => s.status !== 'held' && s.source !== 'adhoc').length}</p>
+            <p className={statNoteCls}>their own slot, every week</p>
+          </div>
+          <div className={statCardCls}>
+            <p className={statLabelCls}>One-offs</p>
+            <p className={`${statNumCls} ${live.some((s) => s.source === 'adhoc' && s.status !== 'held') ? 'text-[#e2bc7a]' : 'text-white'}`}>{live.filter((s) => s.status !== 'held' && s.source === 'adhoc').length}</p>
+            <p className={statNoteCls}>booked by parents online</p>
+          </div>
+          <div className={statCardCls}>
+            <p className={statLabelCls}>Free, on sale</p>
+            <p className={`${statNumCls} text-[#4ecde6]`}>{free.length}</p>
+            <p className={statNoteCls}>at {gbp(settings.one_to_one_price_pence)} a session</p>
+          </div>
+        </section>
+      )}
+
       <div className="flex flex-wrap items-center gap-2">
-        <div className="flex w-full items-center justify-between rounded-xl border border-[#293b58] bg-[#0f1a2b] sm:inline-flex sm:w-auto">
-          <Link href={qs(addDays(start, -7), coachFilter)} aria-label="Previous week" className="px-3 py-2 text-sm text-white/70 hover:text-white">‹</Link>
-          <span className="border-x border-[#1d2c42] px-3 py-2 text-sm font-semibold text-white tabular-nums">{fmtDate(start).replace(/^\w+ /, '')} – {fmtDate(end).replace(/^\w+ /, '')}</span>
-          <Link href={qs(addDays(start, 7), coachFilter)} aria-label="Next week" className="px-3 py-2 text-sm text-white/70 hover:text-white">›</Link>
+        <div className="flex w-full items-center justify-between rounded-[11px] border border-white/[0.07] bg-[#0f1a2b] sm:inline-flex sm:w-auto">
+          <Link href={qs(addDays(start, -7), coachFilter)} aria-label="Previous week" className="flex h-9 w-10 items-center justify-center text-white/70 hover:text-white"><svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden><path strokeLinecap="round" strokeLinejoin="round" d="M15 6l-6 6 6 6" /></svg></Link>
+          <span className="border-x border-white/[0.07] px-3 py-2 font-display text-sm font-bold text-white tabular-nums">{fmtDate(start).replace(/^\w+ /, '')} – {fmtDate(end).replace(/^\w+ /, '')}</span>
+          <Link href={qs(addDays(start, 7), coachFilter)} aria-label="Next week" className="flex h-9 w-10 items-center justify-center text-white/70 hover:text-white"><svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden><path strokeLinecap="round" strokeLinejoin="round" d="M9 6l6 6-6 6" /></svg></Link>
         </div>
-        {start !== addDays(today, -(isoWeekday(today) - 1)) && <Link href="/dashboard/one-to-one/timetable" className="rounded-xl border border-[#293b58] px-3 py-2 text-xs text-white/70 hover:text-white">This week</Link>}
-        <span className="text-xs text-[#93a2ba]">{weekBooked} booked · {free.length} free</span>
+        {start !== addDays(today, -(isoWeekday(today) - 1)) && <Link href="/dashboard/one-to-one/timetable" className="inline-flex h-9 items-center rounded-[11px] border border-[#293b58] px-3.5 text-[13px] font-semibold text-white hover:bg-white/[0.06]">This week</Link>}
+        <span className="text-[13px] text-[#a9b6ca]">{weekBooked} booked · {free.length} free</span>
         {coaches.length > 1 && (
-          <div className="flex w-full overflow-x-auto rounded-xl border border-[#293b58] bg-[#0f1a2b] p-0.5 text-xs sm:ml-auto sm:inline-flex sm:w-auto sm:max-w-full">
-            <Link href={qs(start)} className={`whitespace-nowrap rounded-lg px-3 py-1.5 ${!coachFilter ? 'bg-white/[0.1] font-semibold text-white' : 'text-[#93a2ba] hover:text-white'}`}>All coaches</Link>
+          <div className="flex w-full gap-1 overflow-x-auto rounded-[11px] border border-white/[0.07] bg-[#0f1a2b] p-1 text-[13px] sm:ml-auto sm:inline-flex sm:w-auto sm:max-w-full">
+            <Link href={qs(start)} className={`whitespace-nowrap rounded-lg px-3 py-1.5 ${!coachFilter ? 'bg-[#4ecde6] font-semibold text-[#04141a]' : 'text-[#c4cfdf] hover:text-white'}`}>All coaches</Link>
             {coaches.map((c) => (
-              <Link key={c.id} href={qs(start, c.id)} className={`whitespace-nowrap rounded-lg px-3 py-1.5 ${coachFilter === c.id ? 'bg-white/[0.1] font-semibold text-white' : 'text-[#93a2ba] hover:text-white'}`}>{cname(c.id)}</Link>
+              <Link key={c.id} href={qs(start, c.id)} className={`whitespace-nowrap rounded-lg px-3 py-1.5 ${coachFilter === c.id ? 'bg-[#4ecde6] font-semibold text-[#04141a]' : 'text-[#c4cfdf] hover:text-white'}`}>{cname(c.id)}</Link>
             ))}
           </div>
         )}
       </div>
 
-      <div className="hidden flex-wrap gap-x-4 gap-y-1 text-[11px] text-[#93a2ba] md:flex">
+      <div className="hidden flex-wrap gap-x-5 gap-y-1 text-xs text-[#a9b6ca] md:flex">
         <span><i className="mr-1.5 inline-block h-2.5 w-2.5 rounded-[3px] bg-[#4ecde6]/70 align-[-1px]" />Regular, their slot</span>
         <span><i className="mr-1.5 inline-block h-2.5 w-2.5 rounded-[3px] bg-[#d8a95a]/80 align-[-1px]" />One-off booking</span>
         <span><i className="mr-1.5 inline-block h-2.5 w-2.5 rounded-[3px] bg-[#e0736d]/80 align-[-1px]" />Cover needed</span>
@@ -113,34 +138,34 @@ export default async function TimetablePage({ searchParams }: { searchParams: Pr
       </div>
 
       {!hasSetup ? (
-        <div className="rounded-[15px] border border-dashed border-[#293b58] p-8 text-center text-sm text-[#93a2ba]">
+        <div className="rounded-3xl border border-dashed border-[#293b58] p-8 text-center text-sm text-[#a9b6ca]">
           No hours yet. Add a venue and a coach&apos;s hours under <Link href="/dashboard/one-to-one/coaches" className="text-[#4ecde6]">Coaches &amp; venues</Link> and the week fills in.
         </div>
       ) : (
         <>
           {/* ── Desktop: the week as a grid ── */}
-          <div className="hidden overflow-hidden rounded-[15px] border border-[#1d2c42] bg-[#0f1a2b] md:block">
+          <div className={`hidden overflow-hidden md:block ${cardCls}`}>
             <table className="w-full table-fixed border-collapse text-xs">
               <colgroup><col className="w-14" />{days.map((d) => <col key={d} />)}</colgroup>
               <thead>
-                <tr className="border-b border-[#1d2c42]">
+                <tr className="border-b border-white/[0.07]">
                   <th />
                   {days.map((d) => {
                     const b = live.filter((s) => s.session_date === d && s.status !== 'held').length, f = free.filter((x) => x.date === d).length
                     return (
-                      <th key={d} className={`px-2 py-2.5 text-left font-normal ${d === today ? 'bg-[#4ecde6]/[0.06]' : ''}`}>
-                        <div className={`text-[11px] font-semibold uppercase tracking-wide ${d === today ? 'text-[#4ecde6]' : 'text-[#93a2ba]'}`}>{DAY[isoWeekday(d)]} <span className="tabular-nums">{Number(d.slice(8))}</span></div>
-                        <div className="mt-0.5 text-[10px] text-[#7d8ba3]">{b || f ? `${b} booked · ${f} free` : 'no hours'}</div>
+                      <th key={d} className={`px-2 py-3 text-left font-normal ${d === today ? 'bg-[#4ecde6]/[0.06]' : ''}`}>
+                        <div className={`text-[11px] font-semibold uppercase tracking-wide ${d === today ? 'text-[#4ecde6]' : 'text-[#a9b6ca]'}`}>{DAY[isoWeekday(d)]} <span className="tabular-nums">{Number(d.slice(8))}</span></div>
+                        <div className="mt-0.5 text-[10px] text-[#8c9ab0]">{b || f ? `${b} booked · ${f} free` : 'no hours'}</div>
                       </th>
                     )
                   })}
                 </tr>
               </thead>
               <tbody>
-                {times.length === 0 && <tr><td colSpan={8} className="px-3 py-8 text-center text-[#93a2ba]">Nothing on this week. Hours may start later, or every day is closed.</td></tr>}
+                {times.length === 0 && <tr><td colSpan={8} className="px-3 py-8 text-center text-[#a9b6ca]">Nothing on this week. Hours may start later, or every day is closed.</td></tr>}
                 {times.map((t) => (
                   <tr key={t} className={`align-top ${t % 60 === 0 ? 'border-t border-white/[0.07]' : 'border-t border-white/[0.03]'}`}>
-                    <td className={`px-2 py-2 text-right text-[11px] tabular-nums ${t % 60 === 0 ? 'text-[#93a2ba]' : 'text-[#7d8ba3]'}`}>{hhmm(t)}</td>
+                    <td className={`px-2 py-2 text-right text-[11px] tabular-nums ${t % 60 === 0 ? 'text-[#a9b6ca]' : 'text-[#8c9ab0]'}`}>{hhmm(t)}</td>
                     {days.map((d) => {
                       const cellLive = live.filter((s) => s.session_date === d && s.start_minutes === t)
                       const cellFree = free.filter((f) => f.date === d && f.startMinutes === t)
@@ -157,7 +182,7 @@ export default async function TimetablePage({ searchParams }: { searchParams: Pr
                               </details>
                             ) })}
                             {cellFree.length > 0 && (
-                              <div className="truncate rounded-lg border border-dashed border-[#293b58] px-2 py-1 text-[10px] leading-tight text-[#7d8ba3]" title={cellFree.map((f) => `${cname(f.coachId)} at ${vname(f.venueId)}`).join(', ')}>
+                              <div className="truncate rounded-lg border border-dashed border-[#293b58] px-2 py-1 text-[10px] leading-tight text-[#8c9ab0]" title={cellFree.map((f) => `${cname(f.coachId)} at ${vname(f.venueId)}`).join(', ')}>
                                 free · {[...new Set(cellFree.map((f) => cname(f.coachId)))].join(', ')}
                               </div>
                             )}
@@ -180,10 +205,10 @@ export default async function TimetablePage({ searchParams }: { searchParams: Pr
               if (!dayLive.length && !dayFree.length) return null
               const booked = dayLive.filter((s) => s.status !== 'held').length
               return (
-                <section key={d} className={`overflow-hidden rounded-2xl border bg-[#0f1a2b] ${d === today ? 'border-[#4ecde6]/40' : 'border-[#1d2c42]'} ${d < today ? 'opacity-75' : ''}`}>
+                <section key={d} className={`overflow-hidden rounded-3xl border bg-gradient-to-b from-[#132238] to-[#0d1726] shadow-[0_18px_40px_rgba(0,0,0,0.32)] ${d === today ? 'border-[#4ecde6]/40' : 'border-[#243652]'} ${d < today ? 'opacity-75' : ''}`}>
                   <div className="flex items-baseline justify-between gap-3 px-4 pb-2 pt-3">
-                    <h3 className={`text-sm font-semibold ${d === today ? 'text-[#4ecde6]' : 'text-white'}`}>{d === today ? 'Today · ' : ''}{fmtDate(d)}</h3>
-                    <span className="shrink-0 text-[11px] text-[#7d8ba3]">{booked} booked{dayFree.length ? ` · ${dayFree.length} free` : ''}</span>
+                    <h3 className={`font-display text-[15px] font-bold ${d === today ? 'text-[#4ecde6]' : 'text-white'}`}>{d === today ? 'Today · ' : ''}{fmtDate(d)}</h3>
+                    <span className="shrink-0 text-[11px] text-[#8c9ab0]">{booked} booked{dayFree.length ? ` · ${dayFree.length} free` : ''}</span>
                   </div>
                   {dayLive.length > 0 && (
                     <ul className="divide-y divide-white/[0.06] border-t border-white/[0.06]">
@@ -194,7 +219,7 @@ export default async function TimetablePage({ searchParams }: { searchParams: Pr
                               <span className="w-11 shrink-0 text-[13px] font-semibold tabular-nums text-white">{hhmm(s.start_minutes)}</span>
                               <span className="min-w-0 flex-1">
                                 <span className="block truncate text-sm font-semibold text-white">{who(s)}{done(s)}</span>
-                                <span className="block truncate text-[11px] text-[#93a2ba]">{cname(s.coach_id)} · {vname(s.venue_id)}</span>
+                                <span className="block truncate text-[11px] text-[#a9b6ca]">{cname(s.coach_id)} · {vname(s.venue_id)}</span>
                               </span>
                               <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${chip[k]}`}>{sub(s, k)}</span>
                             </summary>
@@ -205,22 +230,22 @@ export default async function TimetablePage({ searchParams }: { searchParams: Pr
                     </ul>
                   )}
                   {dayFree.length > 0 && (
-                    <p className="truncate border-t border-white/[0.06] px-4 py-2 text-[11px] tabular-nums text-[#93a2ba]">
-                      <span className="mr-2 text-[10px] uppercase tracking-wide text-[#7d8ba3]">Free</span>{dayFree.map((m) => hhmm(m)).join(' · ')}
+                    <p className="truncate border-t border-white/[0.06] px-4 py-2 text-[11px] tabular-nums text-[#a9b6ca]">
+                      <span className="mr-2 text-[10px] uppercase tracking-wide text-[#8c9ab0]">Free</span>{dayFree.map((m) => hhmm(m)).join(' · ')}
                     </p>
                   )}
                 </section>
               )
             })}
-            {times.length === 0 && <div className="rounded-[15px] border border-dashed border-[#293b58] p-6 text-center text-sm text-[#93a2ba]">Nothing on this week.</div>}
+            {times.length === 0 && <div className="rounded-3xl border border-dashed border-[#293b58] p-6 text-center text-sm text-[#a9b6ca]">Nothing on this week.</div>}
           </div>
         </>
       )}
 
       <div className="grid items-start gap-2.5 md:grid-cols-2 md:gap-4">
-        <details className="rounded-[15px] border border-[#1d2c42] bg-[#0f1a2b] p-4" data-testid="timetable-block-time">
-          <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-semibold text-white">Block time<span className="text-xs font-normal text-[#93a2ba]">a buffer or a holiday</span></summary>
-          <p className="mt-2 text-[11px] text-[#93a2ba]">A buffer, admin, a holiday. Anything a coach is around for but shouldn&apos;t be sold.</p>
+        <details className={`${cardCls} p-5`} data-testid="timetable-block-time">
+          <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2 font-display text-[15px] font-bold text-white [&::-webkit-details-marker]:hidden">Block time<span className="font-sans text-xs font-normal text-[#a9b6ca]">a buffer or a holiday</span></summary>
+          <p className="mt-2 text-[11px] text-[#a9b6ca]">A buffer, admin, a holiday. Anything a coach is around for but shouldn&apos;t be sold.</p>
           <ActionForm action="exception.add" extra={{ kind: 'block' }} submitLabel="Block it" className="mt-3">
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               <Field label="Coach"><select name="coachId" className={inputCls}>{coaches.map((c) => <option key={c.id} value={c.id}>{c.full_name || c.email}</option>)}</select></Field>
@@ -230,9 +255,9 @@ export default async function TimetablePage({ searchParams }: { searchParams: Pr
             </div>
           </ActionForm>
         </details>
-        <details className="rounded-[15px] border border-[#1d2c42] bg-[#0f1a2b] p-4" data-testid="timetable-roll">
-          <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-semibold text-white">Create a month&apos;s sessions<span className="text-xs font-normal text-[#93a2ba]">runs itself on the 20th</span></summary>
-          <p className="mt-2 text-[11px] text-[#93a2ba]">This runs by itself on the 20th. Press it if you&apos;ve added a regular mid-month and want their dates now. Safe to press twice.</p>
+        <details className={`${cardCls} p-5`} data-testid="timetable-roll">
+          <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2 font-display text-[15px] font-bold text-white [&::-webkit-details-marker]:hidden">Create a month&apos;s sessions<span className="font-sans text-xs font-normal text-[#a9b6ca]">runs itself on the 20th</span></summary>
+          <p className="mt-2 text-[11px] text-[#a9b6ca]">This runs by itself on the 20th. Press it if you&apos;ve added a regular mid-month and want their dates now. Safe to press twice.</p>
           <div className="mt-3 flex flex-wrap gap-2">
             <ActionButton tone="primary" result="roll" body={{ action: 'roll', month: today }}>This month</ActionButton>
             <ActionButton result="roll" body={{ action: 'roll', month: addDays(today.slice(0, 8) + '01', 32) }}>Next month</ActionButton>

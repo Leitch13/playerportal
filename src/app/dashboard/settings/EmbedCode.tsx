@@ -35,10 +35,10 @@ export default function EmbedCode({ slug }: { slug: string }) {
   ]
 
   return (
-    <div className="bg-[#0f1a2b] rounded-2xl border border-[#1d2c42] p-6 space-y-6">
+    <div className="relative overflow-hidden rounded-3xl border border-[#243652] bg-gradient-to-b from-[#132238] to-[#0d1726] p-5 shadow-[0_18px_50px_-24px_rgba(0,0,0,0.9)] sm:p-7 space-y-6">
       <div>
-        <h2 className="font-bold text-lg">Website Embed</h2>
-        <p className="text-sm text-[#888] mt-1">Add booking to your own website. Copy the code and paste it into your site&apos;s HTML.</p>
+        <h2 className="font-display text-xl font-extrabold tracking-[-0.01em] text-white">Website Embed</h2>
+        <p className="text-sm text-[#a9b6ca] mt-1">Add booking to your own website. Copy the code and paste it into your site&apos;s HTML.</p>
       </div>
 
       {/* Tab selector */}
@@ -47,8 +47,8 @@ export default function EmbedCode({ slug }: { slug: string }) {
           <button
             key={t.key}
             onClick={() => setActiveTab(t.key)}
-            className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
-              activeTab === t.key ? 'bg-primary text-white' : 'text-white/60 hover:bg-[#1d2c42] hover:text-white'
+            className={`px-4 py-2 rounded-full border text-sm font-semibold transition-colors ${
+              activeTab === t.key ? 'border-[#4ecde6] bg-[#4ecde6] text-[#04141a]' : 'border-[#293b58] text-[#a9b6ca] hover:text-white'
             }`}
           >
             {t.label}
@@ -56,17 +56,17 @@ export default function EmbedCode({ slug }: { slug: string }) {
         ))}
       </div>
 
-      <p className="text-sm text-[#888]">{tabs.find(t => t.key === activeTab)?.description}</p>
+      <p className="text-sm text-[#a9b6ca]">{tabs.find(t => t.key === activeTab)?.description}</p>
 
       {/* Options */}
       <div className="flex flex-wrap items-center gap-4">
         {activeTab === 'iframe' && (
           <div className="flex items-center gap-2">
-            <label className="text-xs font-medium text-white/70">Theme</label>
+            <label className="text-[13px] font-semibold text-[#c9d3e1]">Theme</label>
             <select
               value={theme}
               onChange={e => setTheme(e.target.value as 'light' | 'dark')}
-              className="bg-[#142236] border border-[#293b58] rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-accent/50"
+              className="bg-[#0b1524] border border-[#293b58] rounded-[10px] px-3 py-1.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#4ecde6]/30"
             >
               <option value="light">Light</option>
               <option value="dark">Dark</option>
@@ -75,7 +75,7 @@ export default function EmbedCode({ slug }: { slug: string }) {
         )}
         {(activeTab === 'button' || activeTab === 'widget') && (
           <div className="flex items-center gap-2">
-            <label className="text-xs font-medium text-white/70">Button Colour</label>
+            <label className="text-[13px] font-semibold text-[#c9d3e1]">Button Colour</label>
             <input
               type="color"
               value={color}
@@ -85,7 +85,7 @@ export default function EmbedCode({ slug }: { slug: string }) {
             <input
               value={color}
               onChange={e => setColor(e.target.value)}
-              className="bg-[#142236] border border-[#293b58] rounded-lg px-3 py-1.5 text-sm text-white w-24 focus:outline-none focus:ring-2 focus:ring-accent/50"
+              className="bg-[#0b1524] border border-[#293b58] rounded-[10px] px-3 py-1.5 text-sm text-white w-24 focus:outline-none focus:ring-2 focus:ring-[#4ecde6]/30"
             />
           </div>
         )}
@@ -93,12 +93,12 @@ export default function EmbedCode({ slug }: { slug: string }) {
 
       {/* Code block */}
       <div className="relative">
-        <pre className="bg-[#080e18] border border-[#293b58] rounded-xl p-4 text-xs text-green-400 overflow-x-auto whitespace-pre-wrap break-all font-mono">
+        <pre className="bg-[#080e18] border border-[#293b58] rounded-2xl p-4 pr-20 text-xs text-[#8fe3f2] overflow-x-auto whitespace-pre-wrap break-all font-mono">
           {codes[activeTab]}
         </pre>
         <button
           onClick={() => copyCode(activeTab)}
-          className="absolute top-3 right-3 px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
+          className="absolute top-3 right-3 px-3 py-1.5 text-xs font-semibold bg-[#080e18] rounded-[10px] border border-white/[0.12] text-white transition-colors hover:border-[#4ecde6]"
         >
           {copiedTab === activeTab ? 'Copied!' : 'Copy'}
         </button>
@@ -106,8 +106,8 @@ export default function EmbedCode({ slug }: { slug: string }) {
 
       {/* Preview */}
       <div>
-        <h3 className="text-sm font-semibold text-white/70 mb-3">Preview</h3>
-        <div className="rounded-xl border border-[#293b58] bg-white p-4 overflow-hidden">
+        <h3 className="font-display text-[15px] font-bold text-white mb-3">Preview</h3>
+        <div className="rounded-2xl border border-[#293b58] bg-white p-4 overflow-hidden">
           {activeTab === 'iframe' && (
             <iframe
               src={`/embed/${slug}${theme === 'dark' ? '?theme=dark' : ''}`}

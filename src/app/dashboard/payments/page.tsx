@@ -557,79 +557,54 @@ async function ParentPayments({
     )
   }
 
+  // Premium look (Dec 2026): the summary card first, money owed first, everything grouped into cards,
+  // and the rarely-needed parts (plans to add, manage/cancel) behind "Show more". Layout only.
+  const hasActiveSub = activeSubs.length > 0
   return (
-    <div className="bg-[#080e18] -m-6 lg:-m-8 p-4 sm:p-6 lg:p-8 min-h-screen text-white">
-    {/* Sprint M1 (MF-3) — Header compressed on mobile so Membership Overview
-        sits above the fold at 375/390/430px. Tighter vertical spacing
-        (space-y-3 sm:space-y-6), smaller h1 (text-lg → text-2xl @ sm:),
-        banners compact (py-2 text-xs) until sm:. No business logic changed —
-        ManageBillingButton, layout, sections all identical from sm: up. */}
-    <div className="space-y-3 sm:space-y-6">
-      <div className="flex items-center justify-between gap-2">
+    <div className="bg-[#080e18] -m-6 lg:-m-8 px-4 py-5 sm:p-6 lg:p-8 min-h-screen text-white overflow-x-hidden">
+    <div className="mx-auto max-w-3xl space-y-4 sm:space-y-6">
+      <div className="flex items-center justify-between gap-3 pt-1">
         {/* Parent h1 says "Membership" — matches the parent nav label and the
             Membership Hub framing (2e1e255).  Admin h1 below is untouched. */}
-        <h1 className="text-lg sm:text-2xl font-bold text-white leading-tight">Membership</h1>
-        {hasStripeCustomer && <ManageBillingButton />}
+        <div className="min-w-0">
+          <p className="text-sm text-white/45">Plan, payments and classes</p>
+          <h1 className="mt-0.5 text-[26px] sm:text-3xl font-extrabold tracking-tight text-white leading-tight">Membership</h1>
+        </div>
+        {hasStripeCustomer && <div className="shrink-0"><ManageBillingButton /></div>}
       </div>
 
       {success && (
-        <div className="bg-[#4ecde6]/10 border border-[#4ecde6]/30 text-[#4ecde6] rounded-lg px-3 py-2 sm:px-4 sm:py-3 text-xs sm:text-sm font-medium">
+        <div className="rounded-2xl border border-[#4ecde6]/30 bg-[#4ecde6]/10 px-4 py-3 text-sm font-medium text-[#4ecde6]">
           Payment successful! Your balance will update shortly.
         </div>
       )}
       {cancelled && (
-        <div className="bg-orange-500/10 border border-orange-500/30 text-orange-400 rounded-lg px-3 py-2 sm:px-4 sm:py-3 text-xs sm:text-sm font-medium">
+        <div className="rounded-2xl border border-orange-500/30 bg-orange-500/10 px-4 py-3 text-sm font-medium text-orange-400">
           Payment was cancelled. You can try again anytime.
         </div>
       )}
       {subSuccess && (
-        <div className="bg-[#4ecde6]/10 border border-[#4ecde6]/30 text-[#4ecde6] rounded-lg px-3 py-2 sm:px-4 sm:py-3 text-xs sm:text-sm font-medium">
+        <div className="rounded-2xl border border-[#4ecde6]/30 bg-[#4ecde6]/10 px-4 py-3 text-sm font-medium text-[#4ecde6]">
           Subscription activated! Welcome aboard.
         </div>
       )}
       {subCancelled && (
-        <div className="bg-orange-500/10 border border-orange-500/30 text-orange-400 rounded-lg px-3 py-2 sm:px-4 sm:py-3 text-xs sm:text-sm font-medium">
+        <div className="rounded-2xl border border-orange-500/30 bg-orange-500/10 px-4 py-3 text-sm font-medium text-orange-400">
           Subscription setup was cancelled. You can subscribe anytime.
         </div>
       )}
 
-      {/* ═══════════════════════════════════════════════════════════
-          PARENT SUBSCRIPTION HUB — 6 composed sections per approved plan.
-          Order: Membership · Children · Classes · Billing · Management · Upgrades
-          Sections are pure presentation; all Stripe/cancel/messaging flows
-          are reused unchanged through deep links + the existing components.
-          ═══════════════════════════════════════════════════════════ */}
-
+      {/* Money owed first, then the summary card (plan, price, next payment, status). */}
       <UnconfirmedMembershipCards items={unconfirmed} />
       <OutstandingInvoices rows={outstandingRows} />
 
       <MembershipOverview activeSubs={activeSubsWithTerm as Parameters<typeof MembershipOverview>[0]['activeSubs']} outstanding={outstanding} />
 
-      <MyChildrenList children={childSummaries} />
-
-      <ActiveClassesList
-        classes={activeClassesEnriched}
-        retentionEnabled={retentionEnabled}
-        retentionPercent={retentionPercent}
-        retentionMonths={retentionMonths}
-      />
-
-      <BillingPanel facts={billingFacts} />
-
-      <MembershipManagement
-        hasActiveSub={activeSubs.length > 0}
-        noticeDays={cancellationNoticeDays}
-        policyText={cancellationPolicy}
-        academyName={academyName}
-        academyWhatsappPhone={academyWhatsappPhone}
-        firstChildFirstName={firstChildFirstName}
-      />
-
       {/* Pending subs (incomplete checkouts) — only show when present.
           Uses the existing SubscribeButton to complete activation. */}
       {otherSubs.filter((s) => s.status === 'incomplete').length > 0 && (
         <div className="space-y-3">
-          <h2 className="text-lg font-semibold">Pending Subscriptions</h2>
+          <h2 className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/40">Pending Subscriptions</h2>
           {otherSubs
             .filter((s) => s.status === 'incomplete')
             .map((sub) => {
@@ -637,7 +612,7 @@ async function ParentPayments({
               const player = sub.player as unknown as { first_name: string; last_name: string } | null
 
               return (
-                <div key={sub.id} className="bg-white/[0.05] backdrop-blur-xl border border-white/[0.08] rounded-2xl p-5">
+                <div key={sub.id} className={M_CARD}>
                   <div className="space-y-3">
                     <div className="flex items-start justify-between">
                       <div>
@@ -671,10 +646,65 @@ async function ParentPayments({
         </div>
       )}
 
-      <AvailableUpgrades plans={(plans || []) as Parameters<typeof AvailableUpgrades>[0]['plans']} hasActiveSub={activeSubs.length > 0} quarterlyEnabled={quarterlyEnabledForOrg} myChildren={(myPlayers || []).map((p) => ({ id: p.id as string, first_name: p.first_name as string | null, last_name: p.last_name as string | null }))} classes={joinableClasses} childClassIds={childClassIds} />
+      <BillingPanel facts={billingFacts} />
+
+      {/* Children and their classes, side by side on a wide screen. */}
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-2">
+        <MyChildrenList children={childSummaries} />
+
+        <ActiveClassesList
+          classes={activeClassesEnriched}
+          retentionEnabled={retentionEnabled}
+          retentionPercent={retentionPercent}
+          retentionMonths={retentionMonths}
+        />
+      </div>
+
+      {/* Plans: open when there is no membership yet (the summary card's "See available plans" jumps here). */}
+      <details className={`${M_CARD} group`} open={!hasActiveSub}>
+        {M_GLOW}
+        <M_Summary title="Add a membership" note="Plans for another child or another class" />
+        <div className="relative mt-4">
+          <AvailableUpgrades plans={(plans || []) as Parameters<typeof AvailableUpgrades>[0]['plans']} hasActiveSub={activeSubs.length > 0} quarterlyEnabled={quarterlyEnabledForOrg} myChildren={(myPlayers || []).map((p) => ({ id: p.id as string, first_name: p.first_name as string | null, last_name: p.last_name as string | null }))} classes={joinableClasses} childClassIds={childClassIds} />
+        </div>
+      </details>
+
+      {/* Add a class, add a sibling, upgrade, message the academy, cancel — and the academy's cancellation policy. */}
+      <details className={`${M_CARD} group`}>
+        {M_GLOW}
+        <M_Summary title="Manage membership" note={hasActiveSub ? 'Add a class or sibling, upgrade, message or cancel' : 'Add a class or sibling, upgrade or message the academy'} />
+        <div className="relative mt-4">
+          <MembershipManagement
+            hasActiveSub={hasActiveSub}
+            noticeDays={cancellationNoticeDays}
+            policyText={cancellationPolicy}
+            academyName={academyName}
+            academyWhatsappPhone={academyWhatsappPhone}
+            firstChildFirstName={firstChildFirstName}
+          />
+        </div>
+      </details>
 
     </div>
     </div>
+  )
+}
+
+// ─── Premium look helpers — ParentPayments view only (the approved card from the parent home page) ───
+const M_CARD = 'relative overflow-hidden rounded-3xl border border-[#243652] bg-gradient-to-b from-[#132238] to-[#0d1726] p-5 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.9)]'
+const M_GLOW = <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-44 w-44 rounded-full bg-[#4ecde6]/10 blur-3xl" />
+function M_Summary({ title, note }: { title: string; note: string }) {
+  return (
+    <summary className="relative flex cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
+      <span className="min-w-0">
+        <span className="block text-[15px] font-semibold text-white">{title}</span>
+        <span className="block text-xs text-white/50">{note}</span>
+      </span>
+      <span className="shrink-0 rounded-xl border border-[#243652] px-3 py-1.5 text-xs font-semibold text-[#4ecde6]">
+        <span className="group-open:hidden">Show more</span>
+        <span className="hidden group-open:inline">Show less</span>
+      </span>
+    </summary>
   )
 }
 

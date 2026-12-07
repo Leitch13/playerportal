@@ -56,13 +56,15 @@ interface Props {
 const STATUSES = ['new', 'contacted', 'trial_booked', 'trial_attended', 'enrolled', 'lost'] as const
 type Status = typeof STATUSES[number]
 
-const STATUS_CONFIG: Record<Status, { label: string; color: string; bg: string; border: string }> = {
-  new:             { label: 'New',             color: 'text-blue-400',    bg: 'bg-blue-500/10',    border: 'border-blue-500/30' },
-  contacted:       { label: 'Contacted',       color: 'text-yellow-400',  bg: 'bg-yellow-500/10',  border: 'border-yellow-500/30' },
-  trial_booked:    { label: 'Trial Booked',    color: 'text-purple-400',  bg: 'bg-purple-500/10',  border: 'border-purple-500/30' },
-  trial_attended:  { label: 'Trial Attended',  color: 'text-cyan-400',    bg: 'bg-cyan-500/10',    border: 'border-cyan-500/30' },
-  enrolled:        { label: 'Enrolled',        color: 'text-emerald-400', bg: 'bg-emerald-500/10', border: 'border-emerald-500/30' },
-  lost:            { label: 'Lost',            color: 'text-red-400',     bg: 'bg-red-500/10',     border: 'border-red-500/30' },
+// Dec 2026 premium look: one accent (cyan) for new enquiries, quiet grey for the middle
+// steps, gold for "came to a trial, not joined yet", green for joined, soft red for lost.
+const STATUS_CONFIG: Record<Status, { label: string; color: string; bg: string; border: string; dot: string }> = {
+  new:             { label: 'New',             color: 'text-[#4ecde6]', bg: 'bg-[#4ecde6]/10',   border: 'border-[#4ecde6]/30',  dot: 'bg-[#4ecde6]' },
+  contacted:       { label: 'Contacted',       color: 'text-[#c4cfdf]', bg: 'bg-white/[0.05]',   border: 'border-white/[0.10]',  dot: 'bg-[#8c9ab0]' },
+  trial_booked:    { label: 'Trial Booked',    color: 'text-[#c4cfdf]', bg: 'bg-white/[0.05]',   border: 'border-white/[0.10]',  dot: 'bg-[#c4cfdf]' },
+  trial_attended:  { label: 'Trial Attended',  color: 'text-[#e2bc7a]', bg: 'bg-[#d8a95a]/10',   border: 'border-[#d8a95a]/30',  dot: 'bg-[#d8a95a]' },
+  enrolled:        { label: 'Enrolled',        color: 'text-[#7fd4ab]', bg: 'bg-[#67c79a]/10',   border: 'border-[#67c79a]/30',  dot: 'bg-[#7fd4ab]' },
+  lost:            { label: 'Lost',            color: 'text-[#f3a29d]', bg: 'bg-[#ef8a84]/10',   border: 'border-[#ef8a84]/30',  dot: 'bg-[#ef8a84]' },
 }
 
 const SOURCES = ['manual', 'facebook', 'website', 'phone', 'walk_in', 'referral'] as const
@@ -351,45 +353,50 @@ export default function LeadsPipeline({ leads: initialLeads, teamMembers, traini
   /*  Render                                                             */
   /* ------------------------------------------------------------------ */
 
+  // Dec 2026 premium look — shared classes for the summary strip.
+  const statCard = 'flex min-w-0 flex-col gap-2.5 rounded-[18px] border border-white/[0.06] bg-[#0f1a2b] px-5 py-[18px] shadow-[0_18px_40px_rgba(0,0,0,0.32)]'
+  const statLabel = 'text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8c9ab0]'
+  const statValue = 'font-display text-[30px] font-extrabold leading-none tracking-[-0.02em] tabular-nums'
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-[22px]">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Leads Pipeline</h1>
-          <p className="text-white/60 text-sm mt-1">Track enquiries from first contact to enrolment</p>
+          <h1 className="font-display text-[28px] font-extrabold tracking-[-0.02em] text-white sm:text-[32px]">Leads Pipeline</h1>
+          <p className="mt-1 text-sm text-[#a9b6ca]">Track enquiries from first contact to enrolment</p>
         </div>
-        <div className="flex items-center gap-2 flex-wrap">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={importTrials}
             disabled={importing}
-            className="px-3 py-2 rounded-lg text-sm font-semibold bg-white/5 hover:bg-white/10 text-white/70 hover:text-white border border-[#1d2c42] transition-colors flex items-center gap-1.5 disabled:opacity-50"
+            className="inline-flex h-11 items-center gap-1.5 rounded-[11px] border border-white/[0.12] px-4 text-sm font-medium text-white transition-colors hover:border-[#4ecde6] disabled:opacity-50"
           >
             <IconDownload /> {importing ? 'Importing...' : 'Import Trials'}
           </button>
           <button
             onClick={() => setShowOverdueOnly(prev => !prev)}
-            className={`px-3 py-2 rounded-lg text-sm font-semibold border transition-colors flex items-center gap-1.5 ${showOverdueOnly ? 'bg-orange-500/10 border-orange-500/30 text-orange-400' : 'bg-white/5 border-[#1d2c42] text-white/70 hover:text-white hover:bg-white/10'}`}
+            className={`inline-flex h-11 items-center gap-1.5 rounded-[11px] border px-4 text-sm font-medium transition-colors ${showOverdueOnly ? 'border-[#d8a95a]/50 bg-[#d8a95a]/10 text-[#e2bc7a]' : 'border-white/[0.12] text-white hover:border-[#4ecde6]'}`}
           >
-            {showOverdueOnly ? 'Show All' : 'Overdue Only'}
+            <IconCalendar /> {showOverdueOnly ? 'Show All' : 'Overdue Only'}
           </button>
-          <div className="flex bg-[#0f1a2b] rounded-lg p-1 border border-[#1d2c42]">
+          <div className="flex h-11 items-center rounded-[11px] border border-white/[0.08] bg-[#0f1a2b] p-1">
             <button
               onClick={() => setView('pipeline')}
-              className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all flex items-center gap-1.5 ${view === 'pipeline' ? 'bg-[#1d2c42] text-white shadow-sm' : 'text-white/40 hover:text-white/70'}`}
+              className={`flex h-full items-center gap-1.5 rounded-[8px] px-3 text-[13px] font-semibold transition-all ${view === 'pipeline' ? 'bg-[#1b2b44] text-white' : 'text-[#8c9ab0] hover:text-white'}`}
             >
               <IconBoard /> Board
             </button>
             <button
               onClick={() => setView('list')}
-              className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all flex items-center gap-1.5 ${view === 'list' ? 'bg-[#1d2c42] text-white shadow-sm' : 'text-white/40 hover:text-white/70'}`}
+              className={`flex h-full items-center gap-1.5 rounded-[8px] px-3 text-[13px] font-semibold transition-all ${view === 'list' ? 'bg-[#1b2b44] text-white' : 'text-[#8c9ab0] hover:text-white'}`}
             >
               <IconList /> List
             </button>
           </div>
           <button
             onClick={() => setShowAddModal(true)}
-            className="px-4 py-2 rounded-lg text-sm font-bold bg-[#4ecde6] text-[#0a0a0a] hover:bg-[#3dbcd5] transition-colors flex items-center gap-1.5"
+            className="inline-flex h-11 items-center gap-1.5 rounded-[11px] bg-[#4ecde6] px-4 text-sm font-semibold text-[#04141a] transition hover:bg-[#7fdcee]"
           >
             <IconPlus /> Add Lead
           </button>
@@ -398,79 +405,80 @@ export default function LeadsPipeline({ leads: initialLeads, teamMembers, traini
 
       {/* Import result banner */}
       {importResult && (
-        <div className="bg-[#0f1a2b] rounded-xl border border-[#4ecde6]/30 px-4 py-3 flex items-center justify-between">
-          <p className="text-sm text-[#4ecde6]">{importResult}</p>
-          <button onClick={() => setImportResult(null)} className="text-white/40 hover:text-white"><IconClose /></button>
+        <div className="flex items-center justify-between gap-3 rounded-[14px] border border-[#4ecde6]/25 bg-[#4ecde6]/[0.06] px-4 py-3">
+          <p className="text-sm text-[#c4cfdf]">{importResult}</p>
+          <button onClick={() => setImportResult(null)} className="shrink-0 text-[#8c9ab0] hover:text-white" aria-label="Close"><IconClose /></button>
         </div>
       )}
 
-      {/* Stats Bar */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <div className="bg-[#0f1a2b] rounded-2xl border border-[#1d2c42] p-4">
-          <p className="text-[11px] uppercase tracking-wider text-white/40 font-semibold mb-1">This Month</p>
-          <p className="text-2xl font-bold text-[#4ecde6]">{stats.thisMonth}</p>
-          <p className="text-[10px] text-white/40 mt-0.5">new leads</p>
+      {/* Stats Bar — the summary strip */}
+      <section aria-label="Your leads at a glance" className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4" data-testid="leads-summary">
+        <div className={statCard}>
+          <p className={statLabel}>This Month</p>
+          <p className={`${statValue} text-white`}>{stats.thisMonth}</p>
+          <p className="text-[12.5px] text-[#8c9ab0]">new leads</p>
         </div>
-        <div className="bg-[#0f1a2b] rounded-2xl border border-[#1d2c42] p-4">
-          <p className="text-[11px] uppercase tracking-wider text-white/40 font-semibold mb-1">Conversion</p>
-          <p className="text-2xl font-bold text-emerald-400">{stats.conversionRate}%</p>
-          <p className="text-[10px] text-white/40 mt-0.5">
+        <div className={statCard}>
+          <p className={statLabel}>Conversion</p>
+          <p className={`${statValue} ${stats.conversionRate > 0 ? 'text-[#7fd4ab]' : 'text-white'}`}>{stats.conversionRate}%</p>
+          <p className="text-[12.5px] text-[#8c9ab0]">
             {stats.avgDaysToConvert > 0 ? `~${stats.avgDaysToConvert} days avg` : 'first enrolments coming'}
           </p>
         </div>
-        <div className="bg-[#0f1a2b] rounded-2xl border border-[#1d2c42] p-4">
-          <p className="text-[11px] uppercase tracking-wider text-white/40 font-semibold mb-1">Follow-ups</p>
-          <div className="flex items-center gap-3 mt-0.5">
-            {stats.dueTodayCount > 0 && (
-              <span className="flex items-center gap-1 text-sm font-bold text-orange-400">
-                <span className="w-1.5 h-1.5 rounded-full bg-orange-400 animate-pulse" />
-                {stats.dueTodayCount} today
-              </span>
-            )}
-            {stats.overdueCount > 0 && (
-              <span className="flex items-center gap-1 text-sm font-bold text-red-400">
-                <span className="w-1.5 h-1.5 rounded-full bg-red-400" />
-                {stats.overdueCount} overdue
-              </span>
-            )}
-            {stats.dueTodayCount === 0 && stats.overdueCount === 0 && (
-              <span className="text-2xl font-bold text-white/30">—</span>
-            )}
-          </div>
-          <p className="text-[10px] text-white/40 mt-0.5">
+        <div className={statCard}>
+          <p className={statLabel}>Follow-ups</p>
+          {stats.dueTodayCount === 0 && stats.overdueCount === 0 ? (
+            <p className={`${statValue} text-[#8c9ab0]`}>—</p>
+          ) : (
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              {stats.dueTodayCount > 0 && (
+                <span className="flex items-baseline gap-1.5 text-[#e2bc7a]">
+                  <span className="font-display text-[30px] font-extrabold leading-none tabular-nums">{stats.dueTodayCount}</span>
+                  <span className="text-[12.5px] font-semibold">today</span>
+                </span>
+              )}
+              {stats.overdueCount > 0 && (
+                <span className="flex items-baseline gap-1.5 text-[#f3a29d]">
+                  <span className="font-display text-[30px] font-extrabold leading-none tabular-nums">{stats.overdueCount}</span>
+                  <span className="text-[12.5px] font-semibold">overdue</span>
+                </span>
+              )}
+            </div>
+          )}
+          <p className="text-[12.5px] text-[#8c9ab0]">
             {stats.dueTodayCount === 0 && stats.overdueCount === 0 ? 'all clear' : 'need your attention'}
           </p>
         </div>
-        <div className="bg-[#0f1a2b] rounded-2xl border border-[#1d2c42] p-4">
-          <p className="text-[11px] uppercase tracking-wider text-white/40 font-semibold mb-1">Top Source</p>
+        <div className={statCard}>
+          <p className={statLabel}>Top Source</p>
           {Object.entries(stats.sourceCounts).length > 0 ? (
             (() => {
               const sorted = Object.entries(stats.sourceCounts).sort((a, b) => b[1] - a[1])
               const [topSrc, topCount] = sorted[0]
               return (
                 <>
-                  <p className="text-2xl font-bold text-purple-400">{SOURCE_LABELS[topSrc] || topSrc}</p>
-                  <p className="text-[10px] text-white/40 mt-0.5">{topCount} lead{topCount !== 1 ? 's' : ''}</p>
+                  <p className="truncate font-display text-[22px] font-extrabold leading-tight tracking-[-0.01em] text-white sm:text-[26px]">{SOURCE_LABELS[topSrc] || topSrc}</p>
+                  <p className="text-[12.5px] text-[#8c9ab0]">{topCount} lead{topCount !== 1 ? 's' : ''}</p>
                 </>
               )
             })()
           ) : (
             <>
-              <p className="text-2xl font-bold text-white/30">—</p>
-              <p className="text-[10px] text-white/40 mt-0.5">no leads yet</p>
+              <p className={`${statValue} text-[#8c9ab0]`}>—</p>
+              <p className="text-[12.5px] text-[#8c9ab0]">no leads yet</p>
             </>
           )}
         </div>
-      </div>
+      </section>
 
       {/* Pipeline View */}
       {view === 'pipeline' && filteredLeads.length === 0 && (
-        <div className="bg-[#0f1a2b] rounded-2xl border border-[#1d2c42] p-12 text-center">
-          <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-white/[0.07] bg-white/[0.04]"><svg className="h-6 w-6 text-white/25" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.6}>{PALETTE_ICON_PATHS['list']}</svg></span>
-          <h3 className="text-lg font-bold text-white mb-1">
+        <div className="rounded-[18px] border border-white/[0.06] bg-[#0f1a2b] p-10 text-center shadow-[0_18px_40px_rgba(0,0,0,0.32)] sm:p-12">
+          <span className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-[#4ecde6]/25 bg-[#4ecde6]/10"><svg className="h-6 w-6 text-[#4ecde6]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.6}>{PALETTE_ICON_PATHS['list']}</svg></span>
+          <h3 className="mb-1 font-display text-lg font-bold text-white">
             {showOverdueOnly ? 'No overdue follow-ups' : 'No leads yet'}
           </h3>
-          <p className="text-sm text-white/50 max-w-sm mx-auto mb-5">
+          <p className="mx-auto mb-5 max-w-sm text-sm text-[#a9b6ca]">
             {showOverdueOnly
               ? "Nothing to chase today — you're all caught up. "
               : 'Leads will appear here automatically when parents enquire via your booking page. Or add one manually.'}
@@ -479,14 +487,14 @@ export default function LeadsPipeline({ leads: initialLeads, teamMembers, traini
             <div className="flex items-center justify-center gap-2 flex-wrap">
               <button
                 onClick={() => setShowAddModal(true)}
-                className="px-4 py-2 rounded-full text-sm font-semibold bg-[#4ecde6] text-[#0a0a0a] hover:bg-[#7dddf0] transition-colors"
+                className="inline-flex h-11 items-center rounded-[11px] bg-[#4ecde6] px-4 text-sm font-semibold text-[#04141a] transition hover:bg-[#7fdcee]"
               >
                 Add your first lead
               </button>
               <button
                 onClick={importTrials}
                 disabled={importing}
-                className="px-4 py-2 rounded-full text-sm font-semibold bg-white/5 text-white/70 hover:bg-white/10 hover:text-white border border-white/10 transition-colors"
+                className="inline-flex h-11 items-center rounded-[11px] border border-white/[0.12] px-4 text-sm font-medium text-white transition-colors hover:border-[#4ecde6]"
               >
                 {importing ? 'Importing...' : 'Import trial bookings'}
               </button>
@@ -500,33 +508,33 @@ export default function LeadsPipeline({ leads: initialLeads, teamMembers, traini
             const config = STATUS_CONFIG[status]
             const columnLeads = grouped[status]
             return (
-              <div key={status} className="flex-shrink-0 w-[280px] snap-start">
-                <div className={`rounded-xl border ${config.border} ${config.bg} px-3 py-2 mb-2 flex items-center justify-between`}>
-                  <span className={`text-sm font-bold ${config.color}`}>{config.label}</span>
-                  <span className={`text-xs font-bold ${config.color} bg-white/5 rounded-full px-2 py-0.5`}>{columnLeads.length}</span>
+              <div key={status} className="w-[272px] flex-shrink-0 snap-start rounded-[18px] border border-white/[0.06] bg-[#0b1524]/70 p-2.5">
+                <div className="mb-2.5 flex items-center justify-between px-1.5 pt-1">
+                  <span className="flex items-center gap-2 text-[13px] font-semibold text-white"><span className={`h-2 w-2 rounded-full ${config.dot}`} />{config.label}</span>
+                  <span className="rounded-full bg-[#1b2b44] px-2 py-0.5 font-display text-[12px] font-bold tabular-nums text-[#c4cfdf]">{columnLeads.length}</span>
                 </div>
-                <div className="space-y-2 min-h-[200px]">
+                <div className="min-h-[200px] space-y-2">
                   {columnLeads.map(lead => {
                     const followUpDue = isFollowUpDue(lead.follow_up_date)
                     const overdue = isOverdue(lead.follow_up_date)
                     const borderClass = followUpDue
-                      ? overdue ? 'border-red-500/50' : 'border-orange-500/50'
-                      : 'border-[#1d2c42]'
+                      ? overdue ? 'border-[#ef8a84]/50' : 'border-[#d8a95a]/50'
+                      : 'border-white/[0.06]'
                     return (
                     <div key={lead.id} className="relative">
                       {/* Checkbox */}
                       <div
                         onClick={(e) => { e.stopPropagation(); toggleLeadSelection(lead.id) }}
-                        className={`absolute top-2 left-2 z-10 w-4 h-4 rounded border flex items-center justify-center cursor-pointer transition-colors ${selectedLeads.has(lead.id) ? 'bg-[#4ecde6] border-[#4ecde6]' : 'border-[#3a3a3a] bg-transparent hover:border-[#4ecde6]/50'}`}
+                        className={`absolute top-3 left-3 z-10 w-4 h-4 rounded border flex items-center justify-center cursor-pointer text-[#04141a] transition-colors ${selectedLeads.has(lead.id) ? 'bg-[#4ecde6] border-[#4ecde6]' : 'border-[#3a4c68] bg-transparent hover:border-[#4ecde6]/60'}`}
                       >
                         {selectedLeads.has(lead.id) && <IconCheck />}
                       </div>
                       <button
                         onClick={() => setDetailLead(lead)}
-                        className={`w-full text-left bg-[#0f1a2b] rounded-xl border ${borderClass} p-3 pl-8 hover:border-[#2e2e2e] transition-all group`}
+                        className={`group w-full rounded-[14px] border ${borderClass} bg-[#0f1a2b] p-3 pl-9 text-left shadow-[0_10px_24px_rgba(0,0,0,0.25)] transition-all hover:border-[#4ecde6]/30`}
                       >
-                        <div className="flex items-start justify-between mb-1.5">
-                          <p className="text-sm font-semibold text-white truncate">
+                        <div className="mb-1.5 flex items-start justify-between">
+                          <p className="truncate text-[14px] font-semibold text-white">
                             {lead.first_name} {lead.last_name || ''}
                           </p>
                           <div className="flex items-center gap-1 flex-shrink-0 ml-2">
@@ -534,34 +542,34 @@ export default function LeadsPipeline({ leads: initialLeads, teamMembers, traini
                               <a
                                 href={`mailto:${lead.email}?subject=${encodeURIComponent(`Following up from ${orgName || 'us'}`)}`}
                                 onClick={(e) => e.stopPropagation()}
-                                className="text-white/30 hover:text-[#4ecde6] transition-colors p-0.5"
+                                className="p-0.5 text-[#8c9ab0] transition-colors hover:text-[#4ecde6]"
                                 title="Send email"
                               >
                                 <IconEmail />
                               </a>
                             )}
-                            <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded-full ${config.bg} ${config.color}`}>
+                            <span className="rounded-md bg-[#1b2b44] px-1.5 py-0.5 text-[10.5px] font-semibold text-[#c4cfdf]">
                               {SOURCE_LABELS[lead.source] || lead.source}
                             </span>
                           </div>
                         </div>
                         {lead.child_name && (
-                          <p className="text-xs text-white/50 mb-1">
+                          <p className="mb-1 text-[12.5px] text-[#a9b6ca]">
                             Child: {lead.child_name}{lead.child_age ? ` (${lead.child_age})` : ''}
                           </p>
                         )}
                         {lead.interested_in && (
-                          <p className="text-xs text-white/40 mb-1.5 truncate">{lead.interested_in}</p>
+                          <p className="mb-1.5 truncate text-[12.5px] text-[#8c9ab0]">{lead.interested_in}</p>
                         )}
                         {followUpDue && (
-                          <p className={`text-[10px] font-medium mb-1 ${overdue ? 'text-red-400' : 'text-orange-400'}`}>
+                          <p className={`mb-1 text-[11.5px] font-semibold ${overdue ? 'text-[#f3a29d]' : 'text-[#e2bc7a]'}`}>
                             {overdue ? 'Overdue' : 'Due today'}: {formatDate(lead.follow_up_date)}
                           </p>
                         )}
-                        <div className="flex items-center justify-between text-[10px] text-white/30">
+                        <div className="flex items-center justify-between text-[11.5px] text-[#8c9ab0]">
                           <span>{daysSince(lead.created_at)}d ago</span>
                           {memberName(lead.assigned_to) && (
-                            <span className="flex items-center gap-1 text-white/40">
+                            <span className="flex items-center gap-1 text-[#a9b6ca]">
                               <IconUser /> {memberName(lead.assigned_to)?.split(' ')[0]}
                             </span>
                           )}
@@ -571,7 +579,7 @@ export default function LeadsPipeline({ leads: initialLeads, teamMembers, traini
                           {STATUSES.indexOf(status) > 0 && (
                             <button
                               onClick={(e) => { e.stopPropagation(); moveStatus(lead, 'backward') }}
-                              className="flex-1 flex items-center justify-center gap-1 text-[10px] text-white/50 hover:text-white bg-white/5 hover:bg-white/10 rounded-md py-1 transition-colors"
+                              className="flex flex-1 items-center justify-center gap-1 rounded-[8px] bg-[#142236] py-1.5 text-[11.5px] font-medium text-[#c4cfdf] transition-colors hover:bg-[#1b2b44] hover:text-white"
                             >
                               <IconChevronLeft /> Back
                             </button>
@@ -579,7 +587,7 @@ export default function LeadsPipeline({ leads: initialLeads, teamMembers, traini
                           {STATUSES.indexOf(status) < STATUSES.length - 1 && (
                             <button
                               onClick={(e) => { e.stopPropagation(); moveStatus(lead, 'forward') }}
-                              className="flex-1 flex items-center justify-center gap-1 text-[10px] text-white/50 hover:text-white bg-white/5 hover:bg-white/10 rounded-md py-1 transition-colors"
+                              className="flex flex-1 items-center justify-center gap-1 rounded-[8px] bg-[#142236] py-1.5 text-[11.5px] font-medium text-[#c4cfdf] transition-colors hover:bg-[#1b2b44] hover:text-white"
                             >
                               Next <IconChevronRight />
                             </button>
@@ -590,7 +598,7 @@ export default function LeadsPipeline({ leads: initialLeads, teamMembers, traini
                     )
                   })}
                   {columnLeads.length === 0 && (
-                    <div className="flex items-center justify-center h-[140px] rounded-xl border border-dashed border-white/5 text-white/20 text-xs italic">
+                    <div className="flex h-[140px] items-center justify-center rounded-[14px] border border-dashed border-white/[0.08] text-[12px] text-[#7d8ba3]">
                       Empty
                     </div>
                   )}
@@ -603,19 +611,19 @@ export default function LeadsPipeline({ leads: initialLeads, teamMembers, traini
 
       {/* List View */}
       {view === 'list' && (
-        <div className="bg-[#0f1a2b] rounded-2xl border border-[#1d2c42] overflow-hidden">
+        <div className="overflow-hidden rounded-[18px] border border-white/[0.06] bg-[#0f1a2b] shadow-[0_18px_40px_rgba(0,0,0,0.32)]">
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full min-w-[760px] text-sm">
               <thead>
-                <tr className="border-b border-[#1d2c42] text-white/50 text-xs">
+                <tr className="border-b border-white/[0.06] text-[10px] uppercase tracking-[0.08em] text-[#8c9ab0]">
                   <th className="w-10 px-4 py-3"><span className="sr-only">Select</span></th>
-                  <th className="text-left px-4 py-3 font-medium">Name</th>
-                  <th className="text-left px-4 py-3 font-medium">Child</th>
-                  <th className="text-left px-4 py-3 font-medium">Source</th>
-                  <th className="text-left px-4 py-3 font-medium">Status</th>
-                  <th className="text-left px-4 py-3 font-medium">Assigned To</th>
-                  <th className="text-left px-4 py-3 font-medium">Follow-up</th>
-                  <th className="text-left px-4 py-3 font-medium">Created</th>
+                  <th className="text-left px-4 py-3 font-semibold">Name</th>
+                  <th className="text-left px-4 py-3 font-semibold">Child</th>
+                  <th className="text-left px-4 py-3 font-semibold">Source</th>
+                  <th className="text-left px-4 py-3 font-semibold">Status</th>
+                  <th className="text-left px-4 py-3 font-semibold">Assigned To</th>
+                  <th className="text-left px-4 py-3 font-semibold">Follow-up</th>
+                  <th className="text-left px-4 py-3 font-semibold">Created</th>
                 </tr>
               </thead>
               <tbody>
@@ -627,12 +635,12 @@ export default function LeadsPipeline({ leads: initialLeads, teamMembers, traini
                     <tr
                       key={lead.id}
                       onClick={() => setDetailLead(lead)}
-                      className={`border-b hover:bg-white/[0.02] cursor-pointer transition-colors ${followUpDue ? (overdue ? 'border-red-500/30 bg-red-500/[0.03]' : 'border-orange-500/30 bg-orange-500/[0.03]') : 'border-[#1d2c42]'}`}
+                      className={`border-b last:border-b-0 hover:bg-white/[0.02] cursor-pointer transition-colors ${followUpDue ? (overdue ? 'border-[#ef8a84]/20 bg-[#ef8a84]/[0.04]' : 'border-[#d8a95a]/20 bg-[#d8a95a]/[0.04]') : 'border-white/[0.05]'}`}
                     >
                       <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
                         <div
                           onClick={() => toggleLeadSelection(lead.id)}
-                          className={`w-4 h-4 rounded border flex items-center justify-center cursor-pointer transition-colors ${selectedLeads.has(lead.id) ? 'bg-[#4ecde6] border-[#4ecde6]' : 'border-[#3a3a3a] bg-transparent hover:border-[#4ecde6]/50'}`}
+                          className={`w-4 h-4 rounded border flex items-center justify-center cursor-pointer text-[#04141a] transition-colors ${selectedLeads.has(lead.id) ? 'bg-[#4ecde6] border-[#4ecde6]' : 'border-[#3a4c68] bg-transparent hover:border-[#4ecde6]/60'}`}
                         >
                           {selectedLeads.has(lead.id) && <IconCheck />}
                         </div>
@@ -644,7 +652,7 @@ export default function LeadsPipeline({ leads: initialLeads, teamMembers, traini
                             <a
                               href={`mailto:${lead.email}?subject=${encodeURIComponent(`Following up from ${orgName || 'us'}`)}`}
                               onClick={(e) => e.stopPropagation()}
-                              className="text-white/30 hover:text-[#4ecde6] transition-colors"
+                              className="text-[#8c9ab0] transition-colors hover:text-[#4ecde6]"
                               title="Send email"
                             >
                               <IconEmail />
@@ -652,11 +660,11 @@ export default function LeadsPipeline({ leads: initialLeads, teamMembers, traini
                           )}
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-white/60">
+                      <td className="px-4 py-3 text-[#c4cfdf]">
                         {lead.child_name || '-'}{lead.child_age ? ` (${lead.child_age})` : ''}
                       </td>
                       <td className="px-4 py-3">
-                        <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-white/5 text-white/60">
+                        <span className="rounded-md bg-[#1b2b44] px-2 py-0.5 text-[11.5px] font-semibold text-[#c4cfdf]">
                           {SOURCE_LABELS[lead.source] || lead.source}
                         </span>
                       </td>
@@ -665,30 +673,30 @@ export default function LeadsPipeline({ leads: initialLeads, teamMembers, traini
                           value={lead.status}
                           onClick={(e) => e.stopPropagation()}
                           onChange={(e) => updateLead(lead.id, { status: e.target.value })}
-                          className={`text-xs font-semibold px-2 py-1 rounded-lg border-0 ${config.bg} ${config.color} bg-opacity-20 cursor-pointer focus:outline-none focus:ring-1 focus:ring-[#4ecde6]/50`}
+                          className={`text-xs font-semibold px-2 py-1 rounded-lg border ${config.border} ${config.bg} ${config.color} cursor-pointer focus:outline-none focus:ring-1 focus:ring-[#4ecde6]/50`}
                         >
                           {STATUSES.map(s => (
                             <option key={s} value={s} className="bg-[#142236] text-white">{STATUS_CONFIG[s].label}</option>
                           ))}
                         </select>
                       </td>
-                      <td className="px-4 py-3 text-white/60 text-xs">
+                      <td className="px-4 py-3 text-[13px] text-[#a9b6ca]">
                         {memberName(lead.assigned_to) || '-'}
                       </td>
-                      <td className="px-4 py-3 text-white/60 text-xs">
+                      <td className="whitespace-nowrap px-4 py-3 text-[13px] text-[#a9b6ca]">
                         {lead.follow_up_date ? (
-                          <span className={new Date(lead.follow_up_date) < new Date() ? 'text-red-400' : ''}>
+                          <span className={new Date(lead.follow_up_date) < new Date() ? 'font-semibold text-[#f3a29d]' : ''}>
                             {formatDate(lead.follow_up_date)}
                           </span>
                         ) : '-'}
                       </td>
-                      <td className="px-4 py-3 text-white/40 text-xs">{formatDate(lead.created_at)}</td>
+                      <td className="whitespace-nowrap px-4 py-3 text-[13px] text-[#8c9ab0]">{formatDate(lead.created_at)}</td>
                     </tr>
                   )
                 })}
                 {filteredLeads.length === 0 && (
                   <tr>
-                    <td colSpan={8} className="px-4 py-12 text-center text-white/30">
+                    <td colSpan={8} className="px-4 py-12 text-center text-[#8c9ab0]">
                       {showOverdueOnly ? 'No overdue follow-ups.' : 'No leads yet. Click "Add Lead" to get started.'}
                     </td>
                   </tr>
@@ -711,12 +719,12 @@ export default function LeadsPipeline({ leads: initialLeads, teamMembers, traini
 
       {/* Bulk Action Bar */}
       {selectedLeads.size > 0 && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-[#0f1a2b] border border-[#1d2c42] rounded-2xl shadow-2xl px-6 py-3 flex items-center gap-4">
+        <div className="fixed bottom-20 left-4 right-20 z-40 flex flex-wrap items-center gap-2.5 rounded-[18px] border border-[#243652] bg-gradient-to-b from-[#132238] to-[#0d1726] px-4 py-3 shadow-[0_18px_50px_-12px_rgba(0,0,0,0.9)] sm:right-auto sm:left-1/2 sm:-translate-x-1/2 sm:gap-4 sm:px-6 lg:bottom-6">
           <span className="text-sm font-semibold text-white">{selectedLeads.size} selected</span>
           <select
             value={bulkStatus}
             onChange={e => setBulkStatus(e.target.value)}
-            className="bg-[#142236] border border-[#293b58] text-white rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-[#4ecde6]/50"
+            className="h-9 rounded-[9px] border border-white/[0.12] bg-[#142236] px-3 text-sm text-white focus:outline-none focus:border-[#4ecde6]/50"
           >
             <option value="" className="bg-[#142236]">Move to...</option>
             {STATUSES.map(s => (
@@ -726,13 +734,13 @@ export default function LeadsPipeline({ leads: initialLeads, teamMembers, traini
           <button
             onClick={() => bulkUpdateStatus(bulkStatus)}
             disabled={!bulkStatus || saving}
-            className="px-4 py-1.5 rounded-lg text-sm font-bold bg-[#4ecde6] text-[#0a0a0a] hover:bg-[#3dbcd5] transition-colors disabled:opacity-50"
+            className="inline-flex h-9 items-center rounded-[9px] bg-[#4ecde6] px-4 text-sm font-semibold text-[#04141a] transition hover:bg-[#7fdcee] disabled:opacity-50"
           >
             Apply
           </button>
           <button
             onClick={() => { setSelectedLeads(new Set()); setBulkStatus('') }}
-            className="text-white/40 hover:text-white transition-colors text-sm"
+            className="text-sm text-[#a9b6ca] transition-colors hover:text-white"
           >
             Cancel
           </button>
@@ -756,7 +764,7 @@ export default function LeadsPipeline({ leads: initialLeads, teamMembers, traini
       <button
         type="button"
         onClick={() => setShowQuickAdd(true)}
-        className="fixed bottom-20 lg:bottom-6 right-4 z-40 w-14 h-14 rounded-full bg-[#4ecde6] text-[#0a0a0a] shadow-xl shadow-[#4ecde6]/30 flex items-center justify-center hover:scale-110 active:scale-95 transition-transform"
+        className="fixed bottom-20 lg:bottom-6 right-4 z-40 w-14 h-14 rounded-full bg-[#4ecde6] text-[#04141a] shadow-xl shadow-[#4ecde6]/25 flex items-center justify-center hover:scale-110 active:scale-95 transition-transform"
         title="Quick add a lead"
         aria-label="Quick add a lead"
       >
@@ -772,20 +780,20 @@ export default function LeadsPipeline({ leads: initialLeads, teamMembers, traini
           onClick={() => !saving && setShowQuickAdd(false)}
         >
           <div
-            className="w-full max-w-sm bg-[#0f1a2b] border border-[#293b58] rounded-2xl p-6 shadow-2xl"
+            className="w-full max-w-sm rounded-3xl border border-[#243652] bg-gradient-to-b from-[#132238] to-[#0d1726] p-6 shadow-[0_18px_50px_-12px_rgba(0,0,0,0.9)]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between mb-4">
               <div>
-                <h2 className="text-lg font-bold text-white">Quick add lead</h2>
-                <p className="text-xs text-white/50 mt-1">
+                <h2 className="font-display text-lg font-bold text-white">Quick add lead</h2>
+                <p className="mt-1 text-[12.5px] text-[#a9b6ca]">
                   Capture the basics in 10 seconds. Fill in details later.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => !saving && setShowQuickAdd(false)}
-                className="text-white/40 hover:text-white"
+                className="text-[#8c9ab0] hover:text-white"
                 aria-label="Close"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
@@ -796,7 +804,7 @@ export default function LeadsPipeline({ leads: initialLeads, teamMembers, traini
 
             <form onSubmit={quickAddLead} className="space-y-3">
               <div>
-                <label className="block text-xs font-semibold text-white/60 mb-1">Name *</label>
+                <label className="mb-1 block text-[12px] font-semibold text-[#a9b6ca]">Name *</label>
                 <input
                   type="text"
                   value={quickName}
@@ -805,29 +813,29 @@ export default function LeadsPipeline({ leads: initialLeads, teamMembers, traini
                   required
                   inputMode="text"
                   autoCapitalize="words"
-                  className="w-full px-4 py-3 rounded-lg bg-[#080e18] border border-[#293b58] text-white text-base placeholder:text-white/30 focus:outline-none focus:border-[#4ecde6]/50"
+                  className="w-full rounded-[11px] border border-white/[0.10] bg-[#0b1524] px-4 py-3 text-base text-white placeholder:text-white/35 focus:outline-none focus:border-[#4ecde6]/60"
                   placeholder="Jane Smith"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-white/60 mb-1">Phone</label>
+                <label className="mb-1 block text-[12px] font-semibold text-[#a9b6ca]">Phone</label>
                 <input
                   type="tel"
                   value={quickPhone}
                   onChange={(e) => setQuickPhone(e.target.value)}
                   inputMode="tel"
-                  className="w-full px-4 py-3 rounded-lg bg-[#080e18] border border-[#293b58] text-white text-base placeholder:text-white/30 focus:outline-none focus:border-[#4ecde6]/50"
+                  className="w-full rounded-[11px] border border-white/[0.10] bg-[#0b1524] px-4 py-3 text-base text-white placeholder:text-white/35 focus:outline-none focus:border-[#4ecde6]/60"
                   placeholder="07..."
                 />
               </div>
               <button
                 type="submit"
                 disabled={saving || !quickName.trim()}
-                className="w-full py-3 rounded-full font-semibold text-sm bg-[#4ecde6] text-[#0a0a0a] hover:bg-[#7dddf0] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="h-11 w-full rounded-[11px] bg-[#4ecde6] text-sm font-semibold text-[#04141a] transition hover:bg-[#7fdcee] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {saving ? 'Adding…' : 'Add lead'}
               </button>
-              <p className="text-[10px] text-white/30 text-center">
+              <p className="text-center text-[11px] text-[#8c9ab0]">
                 Added as &ldquo;new&rdquo; from manual source. Edit later to add more.
               </p>
             </form>
@@ -877,92 +885,92 @@ function AddLeadModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative bg-[#0f1a2b] rounded-2xl border border-[#1d2c42] w-full max-w-lg max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#1d2c42]">
-          <h2 className="text-lg font-bold">Add New Lead</h2>
-          <button onClick={onClose} className="text-white/40 hover:text-white transition-colors"><IconClose /></button>
+      <div className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-[#243652] bg-gradient-to-b from-[#132238] to-[#0d1726] shadow-[0_18px_50px_-12px_rgba(0,0,0,0.9)]">
+        <div className="flex items-center justify-between border-b border-white/[0.06] px-6 py-4">
+          <h2 className="font-display text-lg font-bold">Add New Lead</h2>
+          <button onClick={onClose} className="text-[#8c9ab0] transition-colors hover:text-white" aria-label="Close"><IconClose /></button>
         </div>
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-xs text-white/50 font-medium mb-1">First Name *</label>
+              <label className="mb-1 block text-[12px] font-semibold text-[#a9b6ca]">First Name *</label>
               <input
                 value={form.first_name} onChange={e => set('first_name', e.target.value)}
-                className="w-full bg-[#142236] border border-[#293b58] text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#4ecde6]/50 transition-colors"
+                className="w-full rounded-[10px] border border-white/[0.10] bg-[#0b1524] px-3 py-2.5 text-sm text-white transition-colors focus:outline-none focus:border-[#4ecde6]/60"
                 required
               />
             </div>
             <div>
-              <label className="block text-xs text-white/50 font-medium mb-1">Last Name</label>
+              <label className="mb-1 block text-[12px] font-semibold text-[#a9b6ca]">Last Name</label>
               <input
                 value={form.last_name} onChange={e => set('last_name', e.target.value)}
-                className="w-full bg-[#142236] border border-[#293b58] text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#4ecde6]/50 transition-colors"
+                className="w-full rounded-[10px] border border-white/[0.10] bg-[#0b1524] px-3 py-2.5 text-sm text-white transition-colors focus:outline-none focus:border-[#4ecde6]/60"
               />
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-xs text-white/50 font-medium mb-1">Email</label>
+              <label className="mb-1 block text-[12px] font-semibold text-[#a9b6ca]">Email</label>
               <input
                 type="email" value={form.email} onChange={e => set('email', e.target.value)}
-                className="w-full bg-[#142236] border border-[#293b58] text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#4ecde6]/50 transition-colors"
+                className="w-full rounded-[10px] border border-white/[0.10] bg-[#0b1524] px-3 py-2.5 text-sm text-white transition-colors focus:outline-none focus:border-[#4ecde6]/60"
               />
             </div>
             <div>
-              <label className="block text-xs text-white/50 font-medium mb-1">Phone</label>
+              <label className="mb-1 block text-[12px] font-semibold text-[#a9b6ca]">Phone</label>
               <input
                 value={form.phone} onChange={e => set('phone', e.target.value)}
-                className="w-full bg-[#142236] border border-[#293b58] text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#4ecde6]/50 transition-colors"
+                className="w-full rounded-[10px] border border-white/[0.10] bg-[#0b1524] px-3 py-2.5 text-sm text-white transition-colors focus:outline-none focus:border-[#4ecde6]/60"
               />
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-xs text-white/50 font-medium mb-1">Child Name</label>
+              <label className="mb-1 block text-[12px] font-semibold text-[#a9b6ca]">Child Name</label>
               <input
                 value={form.child_name} onChange={e => set('child_name', e.target.value)}
-                className="w-full bg-[#142236] border border-[#293b58] text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#4ecde6]/50 transition-colors"
+                className="w-full rounded-[10px] border border-white/[0.10] bg-[#0b1524] px-3 py-2.5 text-sm text-white transition-colors focus:outline-none focus:border-[#4ecde6]/60"
               />
             </div>
             <div>
-              <label className="block text-xs text-white/50 font-medium mb-1">Child Age</label>
+              <label className="mb-1 block text-[12px] font-semibold text-[#a9b6ca]">Child Age</label>
               <input
                 type="number" min="3" max="18" value={form.child_age} onChange={e => set('child_age', e.target.value)}
-                className="w-full bg-[#142236] border border-[#293b58] text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#4ecde6]/50 transition-colors"
+                className="w-full rounded-[10px] border border-white/[0.10] bg-[#0b1524] px-3 py-2.5 text-sm text-white transition-colors focus:outline-none focus:border-[#4ecde6]/60"
               />
             </div>
           </div>
           <div>
-            <label className="block text-xs text-white/50 font-medium mb-1">Interested In</label>
+            <label className="mb-1 block text-[12px] font-semibold text-[#a9b6ca]">Interested In</label>
             <select
               value={form.interested_in} onChange={e => set('interested_in', e.target.value)}
-              className="w-full bg-[#142236] border border-[#293b58] text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#4ecde6]/50 transition-colors"
+              className="w-full rounded-[10px] border border-white/[0.10] bg-[#0b1524] px-3 py-2.5 text-sm text-white transition-colors focus:outline-none focus:border-[#4ecde6]/60"
             >
               <option value="" className="bg-[#142236] text-white">Select a group...</option>
               {trainingGroups.map(g => <option key={g.id} value={g.name} className="bg-[#142236] text-white">{g.name}</option>)}
             </select>
           </div>
           <div>
-            <label className="block text-xs text-white/50 font-medium mb-1">Source</label>
+            <label className="mb-1 block text-[12px] font-semibold text-[#a9b6ca]">Source</label>
             <select
               value={form.source} onChange={e => set('source', e.target.value)}
-              className="w-full bg-[#142236] border border-[#293b58] text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#4ecde6]/50 transition-colors"
+              className="w-full rounded-[10px] border border-white/[0.10] bg-[#0b1524] px-3 py-2.5 text-sm text-white transition-colors focus:outline-none focus:border-[#4ecde6]/60"
             >
               {SOURCES.map(s => <option key={s} value={s} className="bg-[#142236] text-white">{SOURCE_LABELS[s]}</option>)}
             </select>
           </div>
           <div>
-            <label className="block text-xs text-white/50 font-medium mb-1">Notes</label>
+            <label className="mb-1 block text-[12px] font-semibold text-[#a9b6ca]">Notes</label>
             <textarea
               value={form.notes} onChange={e => set('notes', e.target.value)} rows={3}
-              className="w-full bg-[#142236] border border-[#293b58] text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#4ecde6]/50 transition-colors resize-none"
+              className="w-full rounded-[10px] border border-white/[0.10] bg-[#0b1524] px-3 py-2.5 text-sm text-white transition-colors focus:outline-none focus:border-[#4ecde6]/60 resize-none"
             />
           </div>
           <div className="flex justify-end gap-3 pt-2">
-            <button type="button" onClick={onClose} className="px-4 py-2 rounded-lg text-sm font-semibold text-white/60 hover:text-white bg-white/5 hover:bg-white/10 transition-colors">
+            <button type="button" onClick={onClose} className="inline-flex h-11 items-center rounded-[11px] border border-white/[0.12] px-4 text-sm font-medium text-white transition-colors hover:border-[#4ecde6]">
               Cancel
             </button>
-            <button type="submit" disabled={saving || !form.first_name.trim()} className="px-4 py-2 rounded-lg text-sm font-bold bg-[#4ecde6] text-[#0a0a0a] hover:bg-[#3dbcd5] transition-colors disabled:opacity-50">
+            <button type="submit" disabled={saving || !form.first_name.trim()} className="inline-flex h-11 items-center rounded-[11px] bg-[#4ecde6] px-4 text-sm font-semibold text-[#04141a] transition hover:bg-[#7fdcee] disabled:opacity-50">
               {saving ? 'Saving...' : 'Add Lead'}
             </button>
           </div>
@@ -1026,16 +1034,16 @@ function LeadDetailPanel({
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative bg-[#0f1a2b] w-full max-w-md h-full overflow-y-auto border-l border-[#1d2c42] animate-slide-in">
+      <div className="relative h-full w-full max-w-md overflow-y-auto border-l border-[#243652] bg-[#0d1726] animate-slide-in">
         {/* Header */}
-        <div className="sticky top-0 bg-[#0f1a2b] border-b border-[#1d2c42] px-6 py-4 z-10">
+        <div className="sticky top-0 z-10 border-b border-white/[0.06] bg-gradient-to-b from-[#132238] to-[#0f1b2e] px-6 py-4">
           <div className="flex items-center justify-between mb-2">
-            <h2 className="text-lg font-bold">{lead.first_name} {lead.last_name || ''}</h2>
-            <button onClick={onClose} className="text-white/40 hover:text-white transition-colors"><IconClose /></button>
+            <h2 className="font-display text-xl font-bold">{lead.first_name} {lead.last_name || ''}</h2>
+            <button onClick={onClose} className="text-[#8c9ab0] transition-colors hover:text-white" aria-label="Close"><IconClose /></button>
           </div>
           <div className="flex items-center gap-2">
-            <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${config.bg} ${config.color}`}>{config.label}</span>
-            <span className="text-xs text-white/30">{daysSince(lead.created_at)} days ago</span>
+            <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${config.border} ${config.bg} ${config.color}`}><span className={`h-1.5 w-1.5 rounded-full ${config.dot}`} />{config.label}</span>
+            <span className="text-xs text-[#8c9ab0]">{daysSince(lead.created_at)} days ago</span>
           </div>
           {/* Pipeline navigation */}
           <div className="flex gap-2 mt-3">
@@ -1043,7 +1051,7 @@ function LeadDetailPanel({
               <button
                 onClick={() => onMove(lead, 'backward')}
                 disabled={saving}
-                className="flex-1 flex items-center justify-center gap-1 text-xs font-semibold text-white/60 hover:text-white bg-white/5 hover:bg-white/10 rounded-lg py-2 transition-colors disabled:opacity-50"
+                className="flex h-10 flex-1 items-center justify-center gap-1 rounded-[10px] border border-white/[0.12] text-[13px] font-medium text-white transition-colors hover:border-[#4ecde6] disabled:opacity-50"
               >
                 <IconChevronLeft /> {STATUS_CONFIG[STATUSES[statusIdx - 1]]?.label}
               </button>
@@ -1052,7 +1060,7 @@ function LeadDetailPanel({
               <button
                 onClick={() => onMove(lead, 'forward')}
                 disabled={saving}
-                className="flex-1 flex items-center justify-center gap-1 text-xs font-semibold text-white/60 hover:text-white bg-white/5 hover:bg-white/10 rounded-lg py-2 transition-colors disabled:opacity-50"
+                className="flex h-10 flex-1 items-center justify-center gap-1 rounded-[10px] border border-white/[0.12] text-[13px] font-medium text-white transition-colors hover:border-[#4ecde6] disabled:opacity-50"
               >
                 {STATUS_CONFIG[STATUSES[statusIdx + 1]]?.label} <IconChevronRight />
               </button>
@@ -1063,20 +1071,20 @@ function LeadDetailPanel({
         <div className="px-6 py-4 space-y-5">
           {/* Contact Info */}
           <section>
-            <h3 className="text-xs font-bold text-white/40 uppercase tracking-wider mb-3">Contact</h3>
+            <h3 className="mb-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8c9ab0]">Contact</h3>
             <div className="space-y-2">
               {lead.email && (
-                <p className="text-sm text-white/70">
-                  <span className="text-white/40 w-16 inline-block">Email</span> {lead.email}
+                <p className="text-sm text-[#e3e9f2]">
+                  <span className="inline-block w-16 text-[#8c9ab0]">Email</span> {lead.email}
                 </p>
               )}
               {lead.phone && (
-                <p className="text-sm text-white/70">
-                  <span className="text-white/40 w-16 inline-block">Phone</span> {lead.phone}
+                <p className="text-sm text-[#e3e9f2]">
+                  <span className="inline-block w-16 text-[#8c9ab0]">Phone</span> {lead.phone}
                 </p>
               )}
-              <p className="text-sm text-white/70">
-                <span className="text-white/40 w-16 inline-block">Source</span> {SOURCE_LABELS[lead.source] || lead.source}
+              <p className="text-sm text-[#e3e9f2]">
+                <span className="inline-block w-16 text-[#8c9ab0]">Source</span> {SOURCE_LABELS[lead.source] || lead.source}
               </p>
             </div>
             {lead.source === 'abandoned_checkout' && lead.email && <FinishBookingButton leadId={lead.id} />}
@@ -1085,21 +1093,21 @@ function LeadDetailPanel({
           {/* Child Info */}
           {(lead.child_name || lead.child_age) && (
             <section>
-              <h3 className="text-xs font-bold text-white/40 uppercase tracking-wider mb-3">Child</h3>
+              <h3 className="mb-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8c9ab0]">Child</h3>
               <div className="space-y-2">
-                {lead.child_name && <p className="text-sm text-white/70">{lead.child_name}{lead.child_age ? ` (age ${lead.child_age})` : ''}</p>}
-                {lead.interested_in && <p className="text-sm text-white/50">Interested in: {lead.interested_in}</p>}
+                {lead.child_name && <p className="text-sm text-[#e3e9f2]">{lead.child_name}{lead.child_age ? ` (age ${lead.child_age})` : ''}</p>}
+                {lead.interested_in && <p className="text-sm text-[#a9b6ca]">Interested in: {lead.interested_in}</p>}
               </div>
             </section>
           )}
 
           {/* Interested In */}
           <section>
-            <h3 className="text-xs font-bold text-white/40 uppercase tracking-wider mb-3">Interested In</h3>
+            <h3 className="mb-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8c9ab0]">Interested In</h3>
             <select
               value={lead.interested_in || ''}
               onChange={e => onUpdate(lead.id, { interested_in: e.target.value || null })}
-              className="w-full bg-[#142236] border border-[#293b58] text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#4ecde6]/50 transition-colors"
+              className="w-full rounded-[10px] border border-white/[0.10] bg-[#0b1524] px-3 py-2.5 text-sm text-white transition-colors focus:outline-none focus:border-[#4ecde6]/60"
             >
               <option value="" className="bg-[#142236] text-white">None selected</option>
               {trainingGroups.map(g => <option key={g.id} value={g.name} className="bg-[#142236] text-white">{g.name}</option>)}
@@ -1108,11 +1116,11 @@ function LeadDetailPanel({
 
           {/* Assign To */}
           <section>
-            <h3 className="text-xs font-bold text-white/40 uppercase tracking-wider mb-3">Assigned To</h3>
+            <h3 className="mb-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8c9ab0]">Assigned To</h3>
             <select
               value={lead.assigned_to || ''}
               onChange={e => onUpdate(lead.id, { assigned_to: e.target.value || null })}
-              className="w-full bg-[#142236] border border-[#293b58] text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#4ecde6]/50 transition-colors"
+              className="w-full rounded-[10px] border border-white/[0.10] bg-[#0b1524] px-3 py-2.5 text-sm text-white transition-colors focus:outline-none focus:border-[#4ecde6]/60"
             >
               <option value="" className="bg-[#142236] text-white">Unassigned</option>
               {teamMembers.map(m => <option key={m.id} value={m.id} className="bg-[#142236] text-white">{m.full_name}</option>)}
@@ -1121,22 +1129,22 @@ function LeadDetailPanel({
 
           {/* Follow-up Date */}
           <section>
-            <h3 className="text-xs font-bold text-white/40 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+            <h3 className="mb-3 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8c9ab0]">
               <IconCalendar /> Follow-up Date
             </h3>
             <input
               type="date"
               value={lead.follow_up_date || ''}
               onChange={e => onUpdate(lead.id, { follow_up_date: e.target.value || null })}
-              className="w-full bg-[#142236] border border-[#293b58] text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#4ecde6]/50 transition-colors [color-scheme:dark]"
+              className="w-full rounded-[10px] border border-white/[0.10] bg-[#0b1524] px-3 py-2.5 text-sm text-white transition-colors focus:outline-none focus:border-[#4ecde6]/60 [color-scheme:dark]"
             />
           </section>
 
           {/* Notes */}
           <section>
-            <h3 className="text-xs font-bold text-white/40 uppercase tracking-wider mb-3">Notes</h3>
+            <h3 className="mb-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8c9ab0]">Notes</h3>
             {lead.notes && (
-              <div className="bg-[#142236] rounded-lg p-3 mb-3 text-xs text-white/60 whitespace-pre-wrap max-h-40 overflow-y-auto border border-[#293b58]">
+              <div className="mb-3 max-h-40 overflow-y-auto whitespace-pre-wrap rounded-[12px] border border-white/[0.08] bg-[#0b1524] p-3 text-[12.5px] leading-relaxed text-[#c4cfdf]">
                 {lead.notes}
               </div>
             )}
@@ -1146,12 +1154,12 @@ function LeadDetailPanel({
                 onChange={e => setEditNotes(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && appendNote()}
                 placeholder="Add a note..."
-                className="flex-1 bg-[#142236] border border-[#293b58] text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#4ecde6]/50 transition-colors"
+                className="min-w-0 flex-1 rounded-[10px] border border-white/[0.10] bg-[#0b1524] px-3 py-2.5 text-sm text-white placeholder:text-white/35 transition-colors focus:outline-none focus:border-[#4ecde6]/60"
               />
               <button
                 onClick={appendNote}
                 disabled={!editNotes.trim()}
-                className="px-3 py-2 rounded-lg text-xs font-bold bg-white/5 hover:bg-white/10 text-white/60 hover:text-white transition-colors disabled:opacity-30"
+                className="inline-flex items-center rounded-[10px] border border-white/[0.12] px-3 text-[13px] font-medium text-white transition-colors hover:border-[#4ecde6] disabled:opacity-40"
               >
                 Add
               </button>
@@ -1161,8 +1169,8 @@ function LeadDetailPanel({
           {/* Lost reason display */}
           {lead.status === 'lost' && lead.lost_reason && (
             <section>
-              <h3 className="text-xs font-bold text-red-400/60 uppercase tracking-wider mb-2">Lost Reason</h3>
-              <p className="text-sm text-red-400/80">{lead.lost_reason}</p>
+              <h3 className="mb-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#f3a29d]/80">Lost Reason</h3>
+              <p className="text-sm text-[#f3a29d]">{lead.lost_reason}</p>
             </section>
           )}
 
@@ -1172,7 +1180,7 @@ function LeadDetailPanel({
               <button
                 onClick={convertToTrial}
                 disabled={saving}
-                className="w-full px-4 py-2.5 rounded-lg text-sm font-bold bg-[#4ecde6] text-[#0a0a0a] hover:bg-[#3dbcd5] transition-colors disabled:opacity-50"
+                className="h-11 w-full rounded-[11px] bg-[#4ecde6] px-4 text-sm font-semibold text-[#04141a] transition hover:bg-[#7fdcee] disabled:opacity-50"
               >
                 Convert to Trial Booking
               </button>
@@ -1180,7 +1188,7 @@ function LeadDetailPanel({
             {lead.status !== 'lost' && (
               <button
                 onClick={() => setShowLostModal(true)}
-                className="w-full px-4 py-2.5 rounded-lg text-sm font-semibold bg-red-500/10 text-red-400 hover:bg-red-500/20 border border-red-500/20 transition-colors"
+                className="h-11 w-full rounded-[11px] border border-white/[0.12] px-4 text-sm font-medium text-[#f3a29d] transition-colors hover:border-[#ef8a84]/60"
               >
                 Mark as Lost
               </button>
@@ -1192,8 +1200,8 @@ function LeadDetailPanel({
         {showLostModal && (
           <div className="absolute inset-0 z-20 flex items-center justify-center p-6">
             <div className="absolute inset-0 bg-black/40" onClick={() => setShowLostModal(false)} />
-            <div className="relative bg-[#0f1a2b] rounded-2xl border border-[#1d2c42] p-6 w-full max-w-sm">
-              <h3 className="text-base font-bold mb-4">Why was this lead lost?</h3>
+            <div className="relative w-full max-w-sm rounded-3xl border border-[#243652] bg-gradient-to-b from-[#132238] to-[#0d1726] p-6 shadow-[0_18px_50px_-12px_rgba(0,0,0,0.9)]">
+              <h3 className="mb-4 font-display text-base font-bold">Why was this lead lost?</h3>
               <div className="space-y-2 mb-4">
                 {LOST_REASONS.map(reason => (
                   <button
@@ -1201,8 +1209,8 @@ function LeadDetailPanel({
                     onClick={() => setLostReason(reason)}
                     className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors border ${
                       lostReason === reason
-                        ? 'border-red-500/50 bg-red-500/10 text-red-400'
-                        : 'border-[#293b58] bg-[#142236] text-white/60 hover:text-white hover:bg-white/5'
+                        ? 'border-[#ef8a84]/50 bg-[#ef8a84]/10 text-[#f3a29d]'
+                        : 'border-white/[0.08] bg-[#0b1524] text-[#c4cfdf] hover:text-white hover:border-white/[0.16]'
                     }`}
                   >
                     {reason}
@@ -1212,14 +1220,14 @@ function LeadDetailPanel({
               <div className="flex gap-2">
                 <button
                   onClick={() => setShowLostModal(false)}
-                  className="flex-1 px-4 py-2 rounded-lg text-sm font-semibold text-white/60 hover:text-white bg-white/5 hover:bg-white/10 transition-colors"
+                  className="h-11 flex-1 rounded-[11px] border border-white/[0.12] px-4 text-sm font-medium text-white transition-colors hover:border-[#4ecde6]"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={markAsLost}
                   disabled={!lostReason || saving}
-                  className="flex-1 px-4 py-2 rounded-lg text-sm font-bold bg-red-500 text-white hover:bg-red-600 transition-colors disabled:opacity-50"
+                  className="h-11 flex-1 rounded-[11px] bg-[#ef8a84] px-4 text-sm font-semibold text-[#1a0505] transition hover:brightness-105 disabled:opacity-50"
                 >
                   Confirm
                 </button>
@@ -1257,7 +1265,7 @@ function FinishBookingButton({ leadId }: { leadId: string }) {
   return (
     <div className="mt-3">
       <button type="button" onClick={send} disabled={state !== 'idle'} data-testid="lead-finish-booking"
-        className="rounded-lg bg-[#e0736d] px-3.5 py-2 text-sm font-semibold text-[#1a0505] hover:brightness-105 disabled:opacity-60">
+        className="inline-flex h-10 items-center rounded-[10px] bg-[#e0736d] px-3.5 text-sm font-semibold text-[#1a0505] hover:brightness-105 disabled:opacity-60">
         {state === 'sending' ? 'Sending…' : state === 'sent' ? 'Link sent' : 'Send link to finish booking'}
       </button>
       {error && <p className="mt-1 text-xs text-[#e0736d]">{error}</p>}

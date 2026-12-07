@@ -1,7 +1,7 @@
 import { requireAdmin, getCoaches, getVenues, getHours, getClosures, getExceptions, DAY, hhmm, fmtDate } from '@/lib/one-to-one/db'
 import { addDays, todayLondon } from '@/lib/one-to-one/time'
 import { ActionButton, ActionForm, Field, VenueForm } from '../ui'
-import { inputCls } from '../styles'
+import { inputCls, cardCls, headingCls } from '../styles'
 
 export const dynamic = 'force-dynamic'
 
@@ -26,19 +26,22 @@ export default async function CoachesPage() {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-8">
       <section className="space-y-3">
-        <h2 className="text-sm font-semibold text-white">Venues</h2>
+        <h2 className={`flex items-center gap-2 ${headingCls}`}>
+          <svg className="h-[18px] w-[18px] text-[#4ecde6]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8} aria-hidden><path strokeLinecap="round" strokeLinejoin="round" d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
+          Venues
+        </h2>
         {venues.map((v) => (
-          <div key={v.id} className="rounded-[15px] border border-[#1d2c42] bg-[#0f1a2b] p-4">
+          <div key={v.id} className={`${cardCls} p-5`}>
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
-                <div className="font-semibold text-white">{v.name} {!v.is_active && <span className="ml-1 text-[11px] text-[#93a2ba]">not in use</span>}</div>
-                <div className="text-[11px] text-[#93a2ba]">{v.address || ''}</div>
-                <div className="mt-1 flex flex-wrap gap-1.5">
+                <div className="font-display text-[16px] font-bold text-white">{v.name} {!v.is_active && <span className="ml-1 rounded-full bg-white/[0.06] px-2 py-0.5 font-sans text-[11px] font-semibold text-[#a9b6ca]">not in use</span>}</div>
+                <div className="text-[12.5px] text-[#a9b6ca]">{v.address || ''}</div>
+                <div className="mt-2 flex flex-wrap gap-1.5">
                   {(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const).map((k) => {
                     const r = v.weekly_hours?.[k]?.[0]
-                    return <span key={k} className={`rounded-md border px-1.5 py-0.5 text-[11px] ${r ? 'border-[#293b58] text-white/80' : 'border-[#1d2c42] text-white/30'}`}>{k[0].toUpperCase() + k.slice(1)} {r ? `${r[0]}–${r[1]}` : 'closed'}</span>
+                    return <span key={k} className={`rounded-lg border px-2 py-0.5 text-[11.5px] tabular-nums ${r ? 'border-[#293b58] bg-white/[0.04] text-white/90' : 'border-white/[0.06] text-white/40'}`}>{k[0].toUpperCase() + k.slice(1)} {r ? `${r[0]}–${r[1]}` : 'closed'}</span>
                   })}
                 </div>
               </div>
@@ -51,10 +54,10 @@ export default async function CoachesPage() {
               {closures.filter((c) => c.venue_id === v.id).map((c) => (
                 <span key={c.id} className="inline-flex items-center gap-1 rounded-md border border-red-400/35 bg-red-400/10 px-2 py-0.5 text-[11px] text-red-200">
                   Closed {fmtDate(c.closed_on)}{c.reason ? ` · ${c.reason}` : ''}
-                  <ActionButton tone="quiet" className="!px-1 !py-0 !text-[11px]" body={{ action: 'venue.closure.remove', id: c.id }}>✕</ActionButton>
+                  <ActionButton tone="quiet" className="!px-1 !py-0 !text-[11px]" body={{ action: 'venue.closure.remove', id: c.id }}><svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.4} aria-label="Remove"><path strokeLinecap="round" d="M6 6l12 12M18 6L6 18" /></svg></ActionButton>
                 </span>
               ))}
-              <ActionForm action="venue.closure.add" extra={{ venueId: v.id }} submitLabel="Close a date" className="!space-y-0 flex items-end gap-2">
+              <ActionForm action="venue.closure.add" extra={{ venueId: v.id }} submitLabel="Close a date" className="!space-y-0 flex flex-wrap items-end gap-2">
                 <input name="date" type="date" className={inputCls + ' !w-auto !py-1 !text-[11px]'} />
                 <input name="reason" placeholder="reason" className={inputCls + ' !w-32 !py-1 !text-[11px]'} />
               </ActionForm>
@@ -65,19 +68,25 @@ export default async function CoachesPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-sm font-semibold text-white">Coaches and their hours</h2>
-        <p className="-mt-1 text-[11px] text-[#93a2ba]">Times are 24-hour (16:30), or type 4:30pm. A coach's hours only go on sale while the venue is open, so set the venue's opening hours first.</p>
-        {coaches.length === 0 && <p className="text-xs text-[#93a2ba]">No coach logins in this academy yet. Add staff under Settings first.</p>}
+        <h2 className={`flex items-center gap-2 ${headingCls}`}>
+          <svg className="h-[18px] w-[18px] text-[#4ecde6]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8} aria-hidden><circle cx="12" cy="8" r="3.5" /><path strokeLinecap="round" d="M5 20a7 7 0 0114 0" /></svg>
+          Coaches and their hours
+        </h2>
+        <p className="-mt-1 text-[12.5px] text-[#a9b6ca]">Times are 24-hour (16:30), or type 4:30pm. A coach's hours only go on sale while the venue is open, so set the venue's opening hours first.</p>
+        {coaches.length === 0 && <p className="text-xs text-[#a9b6ca]">No coach logins in this academy yet. Add staff under Settings first.</p>}
         {coaches.map((c) => {
           const mine = liveHours.filter((h) => h.coach_id === c.id)
           const myEx = exceptions.filter((e) => e.coach_id === c.id)
           return (
-            <div key={c.id} className="rounded-[15px] border border-[#1d2c42] bg-[#0f1a2b] p-4">
-              <div className="font-semibold text-white">{c.full_name || c.email}</div>
-              <dl className="mt-2 grid grid-cols-[44px_1fr] gap-x-3 gap-y-1 text-xs">
+            <div key={c.id} className={`${cardCls} p-5`}>
+              <div className="flex items-center gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#4ecde6]/30 bg-[#4ecde6]/15 font-display text-sm font-bold uppercase text-[#4ecde6]" aria-hidden>{(c.full_name || c.email || '?').trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join('')}</span>
+                <div className="min-w-0 truncate font-display text-[16px] font-bold text-white">{c.full_name || c.email}</div>
+              </div>
+              <dl className="mt-3 grid grid-cols-[44px_1fr] gap-x-3 gap-y-1.5 text-xs">
                 {[1, 2, 3, 4, 5, 6, 7].map((d) => (
                   <div key={d} className="contents">
-                    <dt className="text-[#7d8ba3]">{DAY[d]}</dt>
+                    <dt className="pt-0.5 font-semibold text-[#a9b6ca]">{DAY[d]}</dt>
                     <dd className="flex flex-wrap gap-1.5">
                       {mine.filter((h) => h.weekday === d).map((h) => (
                         <span key={h.id} className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 ${onSale(h) ? 'border-[#293b58] bg-white/[0.04] text-white/85' : 'border-[#e0736d]/45 bg-[#e0736d]/10 text-[#fbd9d6]'}`} title={onSale(h) ? undefined : 'Outside this venue\'s opening hours, so nothing here is on sale'}>
@@ -85,7 +94,7 @@ export default async function CoachesPage() {
                           <ActionButton tone="quiet" className="!px-1 !py-0 !text-[11px]" confirm="Remove these hours? Sessions already booked stay as they are." body={{ action: 'hours.remove', id: h.id }}>Remove</ActionButton>
                         </span>
                       ))}
-                      {mine.filter((h) => h.weekday === d).length === 0 && <span className="text-[#7d8ba3]">off</span>}
+                      {mine.filter((h) => h.weekday === d).length === 0 && <span className="text-[#8c9ab0]">off</span>}
                     </dd>
                   </div>
                 ))}
@@ -106,15 +115,15 @@ export default async function CoachesPage() {
                   {myEx.map((e) => (
                     <span key={e.id} className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] ${e.kind === 'flag' && e.status === 'open' ? 'border-red-400/40 bg-red-400/10 text-red-200' : e.kind === 'extra' ? 'border-emerald-400/35 bg-emerald-400/[0.07] text-emerald-200' : 'border-[#293b58] text-white/60'}`}>
                       {e.kind === 'flag' ? 'Flagged' : e.kind === 'extra' ? 'Extra' : 'Blocked'} {fmtDate(e.exception_date)}{e.start_minutes != null ? ` ${hhmm(e.start_minutes)}–${hhmm(e.end_minutes!)}` : ''}{e.status === 'resolved' && e.kind === 'flag' ? ' · sorted' : ''}
-                      <ActionButton tone="quiet" className="!px-1 !py-0 !text-[11px]" body={{ action: 'exception.remove', id: e.id }}>✕</ActionButton>
+                      <ActionButton tone="quiet" className="!px-1 !py-0 !text-[11px]" body={{ action: 'exception.remove', id: e.id }}><svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.4} aria-label="Remove"><path strokeLinecap="round" d="M6 6l12 12M18 6L6 18" /></svg></ActionButton>
                     </span>
                   ))}
                 </div>
               )}
               <div className="mt-3 grid gap-3 md:grid-cols-2">
                 <ActionForm action="exception.add" extra={{ coachId: c.id, kind: 'extra' }} submitLabel="Add extra hours" className="!space-y-1.5">
-                  <span className="text-[11px] text-[#93a2ba]">One-off extra hours, on sale straight away</span>
-                  <div className="grid grid-cols-4 gap-1">
+                  <span className="text-[11px] text-[#a9b6ca]">One-off extra hours, on sale straight away</span>
+                  <div className="grid grid-cols-2 gap-1 sm:grid-cols-4">
                     <input name="date" type="date" className={inputCls + ' !py-1 !text-[11px]'} />
                     <select name="venueId" className={inputCls + ' !py-1 !text-[11px]'}>{venues.filter((v) => v.is_active).map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}</select>
                     <input name="start" placeholder="10:00" className={inputCls + ' !py-1 !text-[11px]'} />
@@ -122,8 +131,8 @@ export default async function CoachesPage() {
                   </div>
                 </ActionForm>
                 <ActionForm action="exception.add" extra={{ coachId: c.id, kind: 'flag' }} submitLabel="Flag a day" className="!space-y-1.5">
-                  <span className="text-[11px] text-[#93a2ba]">Can&apos;t make it · lands on Needs attention as a cover problem</span>
-                  <div className="grid grid-cols-4 gap-1">
+                  <span className="text-[11px] text-[#a9b6ca]">Can&apos;t make it · lands on Needs attention as a cover problem</span>
+                  <div className="grid grid-cols-2 gap-1 sm:grid-cols-4">
                     <input name="date" type="date" className={inputCls + ' !py-1 !text-[11px]'} />
                     <input name="start" placeholder="all day" className={inputCls + ' !py-1 !text-[11px]'} />
                     <input name="end" placeholder="" className={inputCls + ' !py-1 !text-[11px]'} />

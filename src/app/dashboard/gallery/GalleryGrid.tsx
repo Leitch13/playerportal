@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { LineIcon } from '../_premium/EmptyState'
 
 interface GalleryPhoto {
   id: string
@@ -18,18 +19,18 @@ export default function GalleryGrid({ photos, isStaff }: { photos: GalleryPhoto[
 
   return (
     <>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {photos.map((photo) => (
           <div
             key={photo.id}
             onClick={() => setSelected(photo)}
-            className="bg-[#0f1a2b] rounded-xl border border-[#1d2c42] overflow-hidden cursor-pointer hover:shadow-md transition-shadow group"
+            className="group cursor-pointer overflow-hidden rounded-3xl border border-[#243652] bg-gradient-to-b from-[#132238] to-[#0d1726] shadow-[0_18px_50px_-24px_rgba(0,0,0,0.9)] transition hover:border-[#4ecde6]/40"
           >
             <div className="aspect-[4/3] relative bg-white/5">
               <img
                 src={photo.photo_url}
                 alt={photo.title}
-                className="w-full h-full object-cover"
+                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
               />
               {isStaff && !photo.visible_to_parents && (
                 <span className="absolute top-2 right-2 px-2 py-0.5 rounded-full text-xs bg-warning/90 text-white font-medium">
@@ -37,17 +38,17 @@ export default function GalleryGrid({ photos, isStaff }: { photos: GalleryPhoto[
                 </span>
               )}
             </div>
-            <div className="p-3">
-              <p className="font-medium text-sm truncate">{photo.title}</p>
+            <div className="p-4">
+              <p className="truncate text-sm font-semibold text-white">{photo.title}</p>
               <div className="flex flex-wrap gap-2 mt-1">
                 {(photo.group as unknown as { name: string })?.name && (
-                  <span className="px-2 py-0.5 rounded-full text-xs bg-primary/10 text-primary">
+                  <span className="rounded-full border border-[#4ecde6]/25 bg-[#4ecde6]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#4ecde6]">
                     {(photo.group as unknown as { name: string }).name}
                   </span>
                 )}
                 {photo.session_date && (
                   <span className="text-xs text-white/60">
-                    {new Date(photo.session_date).toLocaleDateString()}
+                    {new Date(photo.session_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
                   </span>
                 )}
               </div>
@@ -59,11 +60,11 @@ export default function GalleryGrid({ photos, isStaff }: { photos: GalleryPhoto[
       {/* Lightbox modal */}
       {selected && (
         <div
-          className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
           onClick={() => setSelected(null)}
         >
           <div
-            className="bg-[#0f1a2b] rounded-xl max-w-4xl w-full max-h-[90vh] overflow-auto"
+            className="max-h-[90vh] w-full max-w-4xl overflow-auto rounded-3xl border border-[#243652] bg-gradient-to-b from-[#132238] to-[#0d1726] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="relative">
@@ -74,25 +75,26 @@ export default function GalleryGrid({ photos, isStaff }: { photos: GalleryPhoto[
               />
               <button
                 onClick={() => setSelected(null)}
-                className="absolute top-3 right-3 w-8 h-8 bg-black/50 text-white rounded-full flex items-center justify-center hover:bg-black/70 transition-colors"
+                aria-label="Close"
+                className="absolute top-3 right-3 flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-black/60 text-white transition-colors hover:bg-black/80"
               >
-                X
+                <LineIcon name="close" className="h-4 w-4" strokeWidth={2} />
               </button>
             </div>
-            <div className="p-4">
-              <h3 className="font-semibold text-lg">{selected.title}</h3>
+            <div className="p-5">
+              <h3 className="text-lg font-bold text-white">{selected.title}</h3>
               {selected.description && (
                 <p className="text-sm text-white/60 mt-1">{selected.description}</p>
               )}
               <div className="flex flex-wrap gap-2 mt-2">
                 {(selected.group as unknown as { name: string })?.name && (
-                  <span className="px-2 py-0.5 rounded-full text-xs bg-primary/10 text-primary">
+                  <span className="rounded-full border border-[#4ecde6]/25 bg-[#4ecde6]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#4ecde6]">
                     {(selected.group as unknown as { name: string }).name}
                   </span>
                 )}
                 {selected.session_date && (
                   <span className="text-xs text-white/60">
-                    {new Date(selected.session_date).toLocaleDateString()}
+                    {new Date(selected.session_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
                   </span>
                 )}
               </div>

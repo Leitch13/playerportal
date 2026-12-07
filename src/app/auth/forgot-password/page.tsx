@@ -34,9 +34,9 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#060606] flex items-center justify-center px-4 py-12 relative overflow-hidden">
-      <div className="absolute top-0 left-1/4 w-[600px] h-[600px] rounded-full blur-[200px] opacity-20 pointer-events-none" style={{ background: accent }} />
-      <div className="absolute bottom-0 right-1/4 w-[400px] h-[400px] rounded-full blur-[150px] opacity-10 pointer-events-none" style={{ background: accent }} />
+    <div className="min-h-screen bg-[#080e18] flex items-center justify-center px-4 py-12 relative overflow-hidden">
+      <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[520px] h-[520px] max-w-[140vw] rounded-full blur-[180px] opacity-[0.16] pointer-events-none" style={{ background: accent }} />
+      <div className="absolute bottom-0 right-0 w-[360px] h-[360px] max-w-[100vw] rounded-full blur-[150px] opacity-[0.08] pointer-events-none" style={{ background: accent }} />
 
       <div className="relative w-full max-w-md">
         <Link href="/auth/signin" className="inline-flex items-center gap-1.5 text-xs text-white/40 hover:text-white/70 transition-colors mb-5">
@@ -52,12 +52,14 @@ export default function ForgotPasswordPage() {
           <h1 className="text-2xl sm:text-3xl font-extrabold text-white mb-1 tracking-tight">
             {sent ? 'Check your inbox' : 'Forgot password?'}
           </h1>
-          <p className="text-sm text-white/40">
+          <p className="text-sm text-white/55">
             {sent ? "We've sent a reset link your way" : "Pop in your email — we'll send a reset link"}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-white/[0.08] bg-[#141414] p-6 sm:p-8 shadow-2xl">
+        <div className="relative overflow-hidden rounded-3xl border border-[#243652] bg-gradient-to-b from-[#132238] to-[#0d1726] p-5 sm:p-8 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.9)]">
+          <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-44 w-44 rounded-full bg-[#4ecde6]/10 blur-3xl" />
+          <div className="relative">
           {sent ? (
             <div className="text-center">
               <div className="w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center animate-pulse-once" style={{ background: `${accent}15` }}>
@@ -75,7 +77,7 @@ export default function ForgotPasswordPage() {
                 type="button"
                 onClick={handleResend}
                 disabled={resending}
-                className="w-full py-3 rounded-xl text-sm font-semibold bg-white/[0.04] border border-white/[0.08] text-white/70 hover:text-white hover:bg-white/[0.06] disabled:opacity-50 transition-all"
+                className="w-full py-3 rounded-xl text-sm font-semibold border border-[#243652] text-white/80 hover:text-white hover:border-white/30 disabled:opacity-50 transition-all"
               >
                 {resending ? 'Resending…' : 'Resend link'}
               </button>
@@ -97,7 +99,7 @@ export default function ForgotPasswordPage() {
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-white/70 mb-1.5">Email</label>
+                <label className="block text-[10px] font-semibold uppercase tracking-[0.12em] text-white/50 mb-1.5">Email</label>
                 <input
                   type="email"
                   value={email}
@@ -105,37 +107,33 @@ export default function ForgotPasswordPage() {
                   required
                   placeholder="you@example.com"
                   autoComplete="email"
-                  className="w-full px-4 py-3 bg-[#1a1a1a] border border-[#2a2a2a] text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-white/10 focus:border-white/20 placeholder:text-white/25 transition-all"
+                  className="w-full px-4 py-3 bg-[#0b1524] border border-[#243652] text-base text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#4ecde6]/25 focus:border-[#4ecde6]/60 placeholder:text-white/25 transition-all"
                 />
               </div>
               {error && (
-                <div className="px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
+                <div className="px-4 py-3 rounded-xl bg-[#e0736d]/10 border border-[#e0736d]/30 text-[#f0a29d] text-sm">
                   {error}
                 </div>
               )}
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3.5 rounded-xl font-bold text-base transition-all hover:scale-[1.01] active:scale-[0.99] disabled:opacity-50"
-                style={{
-                  background: 'white',
-                  color: '#0a0a0a',
-                  boxShadow: !loading ? `0 0 28px ${accent}40` : 'none',
-                }}
+                className="w-full py-3.5 rounded-xl font-bold text-base transition-all active:scale-[0.99] disabled:opacity-50 rounded-xl bg-[#4ecde6] text-[#04141a] shadow-[0_10px_30px_-12px_rgba(78,205,230,0.7)] hover:brightness-105"
               >
                 {loading ? 'Sending…' : 'Send Reset Link'}
               </button>
               <p className="text-sm text-white/40 text-center pt-2">
                 Remembered it?{' '}
-                <Link href="/auth/signin" className="font-semibold hover:underline" style={{ color: accent }}>
+                <Link href="/auth/signin" className="font-semibold text-[#4ecde6] hover:underline">
                   Back to sign in
                 </Link>
               </p>
             </form>
           )}
+          </div>
         </div>
 
-        <p className="text-center text-xs text-white/20 mt-6">Powered by Player Portal</p>
+        <p className="text-center text-xs text-white/30 mt-6">Powered by Player Portal</p>
       </div>
     </div>
   )

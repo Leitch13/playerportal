@@ -69,9 +69,9 @@ export default function ThreadReplyForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="bg-[#0f1a2b] border border-[#1d2c42] rounded-2xl p-4 space-y-3" data-testid="thread-reply-form">
+    <form onSubmit={handleSubmit} className="rounded-3xl border border-[#243652] bg-gradient-to-b from-[#132238] to-[#0d1726] p-4 shadow-[0_18px_50px_-24px_rgba(0,0,0,0.9)] sm:p-5 space-y-3" data-testid="thread-reply-form">
       <label className="block">
-        <span className="text-[11px] uppercase tracking-wider font-bold text-white/40">
+        <span className="text-[10px] uppercase tracking-[0.12em] font-bold text-[#8c9ab0]">
           Reply to {recipientName}
         </span>
         <textarea
@@ -80,23 +80,23 @@ export default function ThreadReplyForm({
           required
           rows={4}
           placeholder={`Write your reply to ${recipientName}…`}
-          className="mt-2 w-full px-3 py-2 bg-[#0f1a2b] border border-[#252525] rounded-lg text-sm text-white placeholder-white/30 focus:outline-none focus:border-[#4ecde6]/40"
+          className="mt-2 w-full rounded-[11px] border border-[#293b58] bg-[#0b1524] px-3.5 py-2.5 text-sm text-white placeholder-white/40 focus:border-[#4ecde6]/60 focus:outline-none focus:ring-2 focus:ring-[#4ecde6]/20"
         />
       </label>
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div className="text-[10px] text-white/40">
+        <div className="text-[12px] text-[#8c9ab0]">
           Your reply is delivered both in-app and by email.
         </div>
         <button
           type="submit"
           disabled={sending || !body.trim()}
-          className="px-4 py-2 rounded-lg text-sm font-bold bg-[#4ecde6] text-black disabled:opacity-40 hover:bg-[#5edcf6] transition-colors"
+          className="inline-flex h-[42px] items-center justify-center rounded-[11px] bg-[#4ecde6] px-[18px] text-sm font-semibold text-[#04141a] transition-colors hover:bg-[#8fe3f2] disabled:opacity-40"
         >
           {sending ? 'Sending…' : 'Send reply'}
         </button>
       </div>
       {error && <p className="text-xs text-rose-300">{error}</p>}
-      {success && <p className="text-xs text-emerald-300/80">Reply sent.</p>}
+      {success && <p className="text-xs text-[#7fd4ab]">Reply sent.</p>}
     </form>
   )
 }

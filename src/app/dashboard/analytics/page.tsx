@@ -1,10 +1,8 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { requireFeature } from '@/lib/features'
-import BarChart from '@/components/BarChart'
-import LineChart from '@/components/LineChart'
-import AttendanceHeatmap from '@/components/AttendanceHeatmap'
-import RevenueForecast from '@/components/RevenueForecast'
+import RecurringRevenueCard from './RecurringRevenueCard'
+import { ColumnChart, TrendChart, MeterRow, heatCyan, heatText } from './AnalyticsCharts'
 import { oneToOneByMonth, type OneToOneCharge } from '@/lib/analytics-revenue'
 import { loadOneToOneMoney, loadOneToOneActivity, summarise } from '@/lib/one-to-one/money-report'
 import { adminClient } from '@/lib/one-to-one/db'
@@ -236,7 +234,7 @@ export default async function AnalyticsPage() {
   const retentionRate = oldPlayerIds.length > 0
     ? Math.round((retainedCount / oldPlayerIds.length) * 100)
     : 100
-  const retentionColor = retentionRate >= 80 ? '#059669' : retentionRate >= 50 ? '#f59e0b' : '#ef4444'
+  const retentionColor = retentionRate >= 80 ? '#4ecde6' : retentionRate >= 50 ? '#d8a95a' : '#ef8a84'
 
   // ── Churn tracking (cancelled enrolments in last 30 days) ──
   const thirtyDaysAgo = new Date()
@@ -601,9 +599,9 @@ export default async function AnalyticsPage() {
   }
   const funnelSteps = [
     { label: 'Signed up', count: funnel_signups, color: '#4ecde6' },
-    { label: 'Added a child', count: funnel_added_child, color: '#8b5cf6' },
-    { label: 'Booked a class', count: funnel_enrolled, color: '#f59e0b' },
-    { label: 'Subscribed', count: funnel_subscribed, color: '#059669' },
+    { label: 'Added a child', count: funnel_added_child, color: '#4ecde6' },
+    { label: 'Booked a class', count: funnel_enrolled, color: '#4ecde6' },
+    { label: 'Subscribed', count: funnel_subscribed, color: '#4ecde6' },
   ]
 
   // ── T7.5 Cohort retention ──
@@ -689,16 +687,44 @@ export default async function AnalyticsPage() {
     return { cohortKey: cohort.key, label: cohort.label, size, retention }
   })
 
+  // Dec 2026 premium look — presentation only. Every number below is the one computed above.
+  const statCard = 'flex min-w-0 flex-col gap-2.5 rounded-[18px] border border-white/[0.06] bg-[#0f1a2b] px-5 py-[18px] shadow-[0_18px_40px_rgba(0,0,0,0.32)]'
+  const panel = 'min-w-0 rounded-[18px] border border-white/[0.06] bg-[#0f1a2b] p-5 shadow-[0_18px_40px_rgba(0,0,0,0.32)] sm:p-6'
+  const panelTitle = 'font-display text-[17px] font-bold text-white'
+  const panelSub = 'mt-0.5 text-[12.5px] text-[#8c9ab0]'
+  const periodChip = 'shrink-0 rounded-full border border-white/[0.08] px-2.5 py-0.5 text-[11px] font-medium text-[#a9b6ca]'
+  const th = 'py-2.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8c9ab0]'
+  const dayData = heatmapData.map((d) => ({ label: DAYS[d.day], value: d.count }))
+  const busiestDay = dayData.reduce((best, d) => (d.value > best.value ? d : best), dayData[0])
+  const fillTone = (pct: number): 'red' | 'gold' | 'cyan' => (pct >= 90 ? 'red' : pct >= 70 ? 'gold' : 'cyan')
+  const attendTone = (pct: number): 'green' | 'gold' | 'red' => (pct >= 80 ? 'green' : pct >= 50 ? 'gold' : 'red')
+  const toneText = { green: 'text-[#7fd4ab]', gold: 'text-[#e2bc7a]', red: 'text-[#f3a29d]', cyan: 'text-white' } as const
+
   return (
-    <div className="bg-[#080e18] -m-6 lg:-m-8 p-4 sm:p-6 lg:p-8 min-h-screen text-white space-y-8">
+    <div className="bg-[#080e18] -m-6 lg:-m-8 p-4 sm:p-6 lg:p-8 min-h-screen text-white space-y-[22px]">
       {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-white">Analytics</h1>
-        <p className="text-white/40 text-sm mt-1">Track your academy&apos;s performance</p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="font-display text-[28px] font-extrabold tracking-[-0.02em] text-white sm:text-[32px]">Analytics</h1>
+          <p className="mt-1 text-sm text-[#a9b6ca]">Track your academy&apos;s performance</p>
+        </div>
       </div>
 
+      {/* Key metrics — the summary strip */}
+      <section aria-label="Your academy at a glance" className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4" data-testid="analytics-summary">
+        <MetricCard label="Total Revenue" value={`£${totalRevenue.toLocaleString()}`} sub={oneToOneRevenue > 0 ? `Last 6 months · £${oneToOneRevenue.toLocaleString()} from 1-2-1s` : 'Last 6 months'} tone="cyan" />
+        <MetricCard label="Total Players" value={totalPlayers.toString()} sub="All time" />
+        <MetricCard label="Active Subscriptions" value={(activeSubs || 0).toString()} sub="Current" />
+        <MetricCard
+          label="Monthly Growth"
+          value={`${monthlyGrowth > 0 ? '+' : ''}${monthlyGrowth}%`}
+          sub="Players"
+          tone={monthlyGrowth > 0 ? 'green' : monthlyGrowth < 0 ? 'red' : undefined}
+        />
+      </section>
+
       {/* Recurring revenue forecast — true MRR (not what landed in the bank). */}
-      <RevenueForecast
+      <RecurringRevenueCard
         mrr={forecastMrr}
         arr={forecastArr}
         activeSubs={activeSubCount || 0}
@@ -709,237 +735,198 @@ export default async function AnalyticsPage() {
         bookingSlug={forecastBookingSlug}
       />
 
-      {/* Key metrics */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <MetricCard label="Total Revenue" value={`£${totalRevenue.toLocaleString()}`} sub={oneToOneRevenue > 0 ? `Last 6 months · £${oneToOneRevenue.toLocaleString()} from 1-2-1s` : 'Last 6 months'} color="#059669" />
-        <MetricCard label="Total Players" value={totalPlayers.toString()} sub="All time" color="#4ecde6" />
-        <MetricCard label="Active Subscriptions" value={(activeSubs || 0).toString()} sub="Current" color="#8b5cf6" />
-        <MetricCard
-          label="Monthly Growth"
-          value={`${monthlyGrowth > 0 ? '+' : ''}${monthlyGrowth}%`}
-          sub="Players"
-          color={monthlyGrowth >= 0 ? '#059669' : '#ef4444'}
-        />
-      </div>
-
       {/* 1-2-1s: money and sessions (src/lib/one-to-one/money-report.ts) */}
       {showOneToOne && oneToOneActivity && (
-        <div className="bg-[#0f1a2b] rounded-2xl border border-[#1d2c42] p-5 space-y-4" data-testid="analytics-one-to-ones">
+        <section className={`${panel} space-y-4`} data-testid="analytics-one-to-ones">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-base font-bold">1-2-1s</h2>
-            <Link href="/dashboard/payments" className="text-xs font-semibold text-[#4ecde6] hover:underline">Every 1-2-1 payment is on Payments →</Link>
+            <h2 className={panelTitle}>1-2-1s</h2>
+            <Link href="/dashboard/payments" className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#4ecde6] hover:underline">Every 1-2-1 payment is on Payments <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" /></svg></Link>
           </div>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <MetricCard label="Paid for 1-2-1s" value={`£${(oneToOneSum.paidPence / 100).toLocaleString('en-GB', { maximumFractionDigits: 2 })}`} sub="All time, card and cash" color="#059669" />
-            <MetricCard label="Waiting to be paid" value={`£${((oneToOneSum.waitingPence + oneToOneSum.failedPence) / 100).toLocaleString('en-GB', { maximumFractionDigits: 2 })}`} sub={`${oneToOneSum.waitingCount + oneToOneSum.failedCount} family months${oneToOneSum.failedCount ? ` · ${oneToOneSum.failedCount} card failed` : ''}`} color={oneToOneSum.waitingPence + oneToOneSum.failedPence > 0 ? '#ef4444' : '#059669'} />
-            <MetricCard label="Regulars" value={`${oneToOneActivity.regularsLive} live`} sub={`${oneToOneActivity.regularsWaiting} waiting on their set-up link`} color="#4ecde6" />
-            <MetricCard label="Sessions not marked" value={oneToOneActivity.notMarked.toString()} sub="Past sessions with no Coached or No show" color={oneToOneActivity.notMarked > 0 ? '#f59e0b' : '#059669'} />
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <MetricCard inset label="Paid for 1-2-1s" value={`£${(oneToOneSum.paidPence / 100).toLocaleString('en-GB', { maximumFractionDigits: 2 })}`} sub="All time, card and cash" tone="cyan" />
+            <MetricCard inset label="Waiting to be paid" value={`£${((oneToOneSum.waitingPence + oneToOneSum.failedPence) / 100).toLocaleString('en-GB', { maximumFractionDigits: 2 })}`} sub={`${oneToOneSum.waitingCount + oneToOneSum.failedCount} family months${oneToOneSum.failedCount ? ` · ${oneToOneSum.failedCount} card failed` : ''}`} tone={oneToOneSum.waitingPence + oneToOneSum.failedPence > 0 ? 'red' : undefined} />
+            <MetricCard inset label="Regulars" value={`${oneToOneActivity.regularsLive} live`} sub={`${oneToOneActivity.regularsWaiting} waiting on their set-up link`} />
+            <MetricCard inset label="Sessions not marked" value={oneToOneActivity.notMarked.toString()} sub="Past sessions with no Coached or No show" tone={oneToOneActivity.notMarked > 0 ? 'gold' : undefined} />
           </div>
           {oneToOneActivity.perCoach.length > 0 && (
             <div>
-              <p className="text-xs font-medium text-white/40 mb-2">Sessions in {oneToOneMonthName} by coach · {oneToOneActivity.sessionsThisMonth} in all</p>
-              <div className="space-y-1.5">
+              <p className="mb-3 text-[12.5px] font-medium text-[#a9b6ca]">Sessions in {oneToOneMonthName} by coach · {oneToOneActivity.sessionsThisMonth} in all</p>
+              <div className="space-y-3">
                 {oneToOneActivity.perCoach.map(([coach, n]) => (
-                  <div key={coach} className="flex items-center gap-3 text-sm">
-                    <span className="w-36 shrink-0 truncate">{coach}</span>
-                    <div className="h-2 flex-1 rounded-full bg-white/[0.05]"><div className="h-2 rounded-full bg-[#4ecde6]" style={{ width: `${Math.round((n / oneToOneActivity.perCoach[0][1]) * 100)}%` }} /></div>
-                    <span className="w-8 text-right tabular-nums text-white/70">{n}</span>
-                  </div>
+                  <MeterRow key={coach} label={coach} value={String(n)} pct={Math.round((n / oneToOneActivity.perCoach[0][1]) * 100)} />
                 ))}
               </div>
             </div>
           )}
-        </div>
+        </section>
       )}
 
       {/* Retention, Churn & Revenue per player */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-[#0f1a2b] rounded-2xl border border-[#1d2c42] p-5 transition-all duration-200 hover:border-[#293b58]">
-          <p className="text-xs font-medium text-white/40 mb-1">Player Retention</p>
-          <div className="flex items-center gap-2">
-            <p className="text-2xl font-bold" style={{ color: retentionColor }}>{retentionRate}%</p>
-            <span
-              className="text-[10px] font-semibold px-2 py-0.5 rounded-full"
-              style={{
-                backgroundColor: retentionColor + '20',
-                color: retentionColor,
-              }}
-            >
+      <section aria-label="Keeping players" className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+        <div className={statCard}>
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8c9ab0]">Player Retention</p>
+            <span className="rounded-full border px-2 py-0.5 text-[10.5px] font-semibold" style={{ borderColor: retentionColor + '55', color: retentionColor }}>
               {retentionRate >= 80 ? 'Healthy' : retentionRate >= 50 ? 'At Risk' : 'Critical'}
             </span>
           </div>
-          <p className="text-[10px] text-white/40 mt-0.5">
+          <p className="font-display text-[30px] font-extrabold leading-none tracking-[-0.02em] tabular-nums text-white">{retentionRate}%</p>
+          <div className="h-1.5 rounded-full bg-[#1b2b44]"><div className="h-1.5 rounded-full" style={{ width: `${Math.min(100, retentionRate)}%`, backgroundColor: retentionColor }} /></div>
+          <p className="text-[12.5px] text-[#8c9ab0]">
             {retainedCount} of {oldPlayerIds.length} players from 3+ months ago still active
           </p>
         </div>
 
-        <div className="bg-[#0f1a2b] rounded-2xl border border-[#1d2c42] p-5 transition-all duration-200 hover:border-[#293b58]">
-          <p className="text-xs font-medium text-white/40 mb-1">Churn</p>
-          <p className="text-2xl font-bold" style={{ color: churnRate > 10 ? '#ef4444' : churnRate > 5 ? '#f59e0b' : '#059669' }}>
-            {churnCount} <span className="text-sm font-medium text-white/40">cancelled</span>
+        <div className={statCard}>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8c9ab0]">Churn</p>
+          <p className={`font-display text-[30px] font-extrabold leading-none tracking-[-0.02em] tabular-nums ${churnRate > 10 ? 'text-[#f3a29d]' : churnRate > 5 ? 'text-[#e2bc7a]' : 'text-white'}`}>
+            {churnCount} <span className="font-sans text-sm font-medium text-[#8c9ab0]">cancelled</span>
           </p>
-          <p className="text-[10px] text-white/40 mt-0.5">
+          <p className="text-[12.5px] text-[#8c9ab0]">
             {churnRate}% of {totalEnrolmentCount} total enrolments
           </p>
         </div>
 
-        <div className="bg-[#0f1a2b] rounded-2xl border border-[#1d2c42] p-5 transition-all duration-200 hover:border-[#293b58]">
-          <p className="text-xs font-medium text-white/40 mb-1">Revenue per Player</p>
-          <p className="text-2xl font-bold" style={{ color: '#8b5cf6' }}>
+        <div className={statCard}>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8c9ab0]">Revenue per Player</p>
+          <p className="font-display text-[30px] font-extrabold leading-none tracking-[-0.02em] tabular-nums text-white">
             &pound;{revenuePerPlayer.toLocaleString()}
           </p>
-          <p className="text-[10px] text-white/40 mt-0.5">
+          <p className="text-[12.5px] text-[#8c9ab0]">
             &pound;{totalRevenue.toLocaleString()} across {activePlayerCount} active players (6 mo)
           </p>
         </div>
-      </div>
+      </section>
 
       {/* Charts row */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-[#0f1a2b] rounded-2xl border border-[#1d2c42] p-6 transition-all duration-200 hover:border-[#293b58]">
-          <h3 className="font-bold text-white mb-1">Revenue</h3>
-          <p className="text-xs text-white/40 mb-4">Monthly revenue over the last 6 months</p>
-          <BarChart data={revenueData} prefix="£" barColor="#059669" />
-        </div>
-        <div className="bg-[#0f1a2b] rounded-2xl border border-[#1d2c42] p-6 transition-all duration-200 hover:border-[#293b58]">
-          <h3 className="font-bold text-white mb-1">Player Growth</h3>
-          <p className="text-xs text-white/40 mb-4">Cumulative player count over time</p>
-          <LineChart data={growthData} lineColor="#4ecde6" />
-        </div>
+      <div className="grid grid-cols-1 gap-[22px] lg:grid-cols-2">
+        <section className={panel}>
+          <div className="mb-5 flex items-start justify-between gap-3">
+            <div>
+              <h3 className={panelTitle}>Revenue</h3>
+              <p className={panelSub}>Monthly revenue over the last 6 months</p>
+            </div>
+            <span className="shrink-0 font-display text-lg font-bold tabular-nums text-white">£{totalRevenue.toLocaleString()}</span>
+          </div>
+          <ColumnChart data={revenueData} prefix="£" emptyText="No data available." />
+        </section>
+        <section className={panel}>
+          <div className="mb-5 flex items-start justify-between gap-3">
+            <div>
+              <h3 className={panelTitle}>Player Growth</h3>
+              <p className={panelSub}>Cumulative player count over time</p>
+            </div>
+            <span className="shrink-0 font-display text-lg font-bold tabular-nums text-white">{totalPlayers}</span>
+          </div>
+          <TrendChart data={growthData} />
+        </section>
       </div>
 
-      {/* Heatmap + Top Classes */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-[#0f1a2b] rounded-2xl border border-[#1d2c42] p-6 transition-all duration-200 hover:border-[#293b58]">
-          <h3 className="font-bold text-white mb-1">Attendance by Day</h3>
-          <p className="text-xs text-white/40 mb-4">Which days are busiest</p>
-          <AttendanceHeatmap data={heatmapData} />
-        </div>
+      {/* Attendance by day + Top Classes */}
+      <div className="grid grid-cols-1 gap-[22px] lg:grid-cols-2">
+        <section className={panel}>
+          <div className="mb-5 flex items-start justify-between gap-3">
+            <div>
+              <h3 className={panelTitle}>Attendance by Day</h3>
+              <p className={panelSub}>Which days are busiest</p>
+            </div>
+            <span className={periodChip}>{busiestDay && busiestDay.value > 0 ? `Busiest: ${busiestDay.label}` : 'Last 6 months'}</span>
+          </div>
+          <ColumnChart data={dayData} />
+        </section>
 
-        <div className="bg-[#0f1a2b] rounded-2xl border border-[#1d2c42] p-6 transition-all duration-200 hover:border-[#293b58]">
-          <h3 className="font-bold text-white mb-1">Top Classes</h3>
-          <p className="text-xs text-white/40 mb-4">Sorted by fill rate</p>
-          <div className="space-y-3">
+        <section className={panel}>
+          <div className="mb-5">
+            <h3 className={panelTitle}>Top Classes</h3>
+            <p className={panelSub}>Sorted by fill rate</p>
+          </div>
+          <div className="space-y-4">
             {classStats.slice(0, 6).map((c) => (
-              <div key={c.name} className="flex items-center gap-3">
-                <div className="flex-1">
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-sm font-medium text-white">{c.name}</span>
-                    <span className="text-xs text-white/40">{c.enrolled}/{c.capacity}</span>
-                  </div>
-                  <div className="w-full bg-white/[0.06] rounded-full h-2">
-                    <div
-                      className="h-2 rounded-full transition-all"
-                      style={{
-                        width: `${c.fillRate}%`,
-                        backgroundColor: c.fillRate >= 90 ? '#ef4444' : c.fillRate >= 70 ? '#f59e0b' : '#059669',
-                      }}
-                    />
-                  </div>
-                </div>
-                <span
-                  className="text-xs font-bold min-w-[36px] text-right"
-                  style={{ color: c.fillRate >= 90 ? '#ef4444' : c.fillRate >= 70 ? '#f59e0b' : '#059669' }}
-                >
-                  {c.fillRate}%
-                </span>
-              </div>
+              <MeterRow key={c.name} label={c.name} note={`${c.enrolled}/${c.capacity}`} value={`${c.fillRate}%`} pct={c.fillRate} tone={fillTone(c.fillRate)} />
             ))}
             {classStats.length === 0 && (
-              <p className="text-sm text-white/40">No classes yet</p>
+              <p className="text-sm text-[#8c9ab0]">No classes yet</p>
             )}
           </div>
-        </div>
+        </section>
       </div>
 
       {/* Top Classes by Attendance Rate */}
-      <div className="bg-[#0f1a2b] rounded-2xl border border-[#1d2c42] p-6 transition-all duration-200 hover:border-[#293b58]">
-        <h3 className="font-bold text-white mb-1">Top Classes by Attendance</h3>
-        <p className="text-xs text-white/40 mb-4">Ranked by attendance rate over the last 6 months</p>
-        <div className="space-y-3">
+      <section className={panel}>
+        <div className="mb-5">
+          <h3 className={panelTitle}>Top Classes by Attendance</h3>
+          <p className={panelSub}>Ranked by attendance rate over the last 6 months</p>
+        </div>
+        <div className="space-y-4">
           {classAttendanceStats.map((c, i) => (
             <div key={c.name} className="flex items-center gap-3">
-              <span className="text-xs font-bold text-white/30 min-w-[20px]">#{i + 1}</span>
-              <div className="flex-1">
-                <div className="flex items-center justify-between mb-1">
-                  <span className="text-sm font-medium text-white">{c.name}</span>
-                  <span className="text-xs text-white/40">{c.attended} sessions attended</span>
-                </div>
-                <div className="w-full bg-white/[0.06] rounded-full h-2">
-                  <div
-                    className="h-2 rounded-full transition-all"
-                    style={{
-                      width: `${c.attendanceRate}%`,
-                      backgroundColor: c.attendanceRate >= 80 ? '#059669' : c.attendanceRate >= 50 ? '#f59e0b' : '#ef4444',
-                    }}
-                  />
-                </div>
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#1b2b44] font-display text-[12px] font-bold tabular-nums text-[#c4cfdf]">{i + 1}</span>
+              <div className="min-w-0 flex-1">
+                <MeterRow label={c.name} note={`${c.attended} sessions attended`} value={`${c.attendanceRate}%`} pct={c.attendanceRate} tone={attendTone(c.attendanceRate) === 'green' ? 'cyan' : attendTone(c.attendanceRate)} />
               </div>
-              <span
-                className="text-xs font-bold min-w-[36px] text-right"
-                style={{ color: c.attendanceRate >= 80 ? '#059669' : c.attendanceRate >= 50 ? '#f59e0b' : '#ef4444' }}
-              >
-                {c.attendanceRate}%
-              </span>
             </div>
           ))}
           {classAttendanceStats.length === 0 && (
-            <p className="text-sm text-white/40">No attendance data yet</p>
+            <p className="text-sm text-[#8c9ab0]">No attendance data yet</p>
           )}
         </div>
-      </div>
+      </section>
 
       {/* ═══════════════════════════════════════════════════════════ */}
       {/* TIER 7 ANALYTICS — Coach activity, fill-rate heatmap,        */}
       {/* engagement scoring, funnel, cohort retention                  */}
       {/* ═══════════════════════════════════════════════════════════ */}
 
-      <div className="pt-2 border-t border-white/[0.06]">
-        <h2 className="text-lg font-bold text-white mb-1">Deep Insights</h2>
-        <p className="text-xs text-white/40">
+      <div className="border-t border-white/[0.06] pt-5">
+        <h2 className="font-display text-[22px] font-extrabold tracking-[-0.01em] text-white">Deep Insights</h2>
+        <p className="mt-1 text-sm text-[#a9b6ca]">
           The signals you need to spot rockstars, plug leaks, and predict churn before it happens
         </p>
       </div>
 
       {/* T7.1 — Coach activity dashboard */}
-      <div className="bg-[#0f1a2b] rounded-2xl border border-[#1d2c42] p-6 transition-all duration-200 hover:border-[#293b58]">
-        <div className="flex items-center justify-between mb-1">
-          <h3 className="font-bold text-white">Coach Activity</h3>
-          <span className="text-[10px] uppercase tracking-wider text-white/40">Last 90 days</span>
+      <section className={panel}>
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h3 className={panelTitle}>Coach Activity</h3>
+            <p className={panelSub}>Reviews completed, unique players scored, and attendance rate of their groups</p>
+          </div>
+          <span className={periodChip}>Last 90 days</span>
         </div>
-        <p className="text-xs text-white/40 mb-4">Reviews completed, unique players scored, and attendance rate of their groups</p>
         {coachStats.length === 0 ? (
-          <p className="text-sm text-white/40">No coaches yet</p>
+          <p className="mt-4 text-sm text-[#8c9ab0]">No coaches yet</p>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="mt-4 overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-white/[0.06]">
-                  <th className="text-left py-2 font-semibold text-white/50 text-xs uppercase">Coach</th>
-                  <th className="text-left py-2 font-semibold text-white/50 text-xs uppercase">Role</th>
-                  <th className="text-right py-2 font-semibold text-white/50 text-xs uppercase">Reviews</th>
-                  <th className="text-right py-2 font-semibold text-white/50 text-xs uppercase">Players</th>
-                  <th className="text-right py-2 font-semibold text-white/50 text-xs uppercase">Attendance</th>
+                  <th className={`${th} text-left`}>Coach</th>
+                  <th className={`${th} hidden text-left sm:table-cell`}>Role</th>
+                  <th className={`${th} text-right`}>Reviews</th>
+                  <th className={`${th} text-right`}>Players</th>
+                  <th className={`${th} text-right`}>Attendance</th>
                 </tr>
               </thead>
               <tbody>
                 {coachStats.map((c) => {
                   const isRockstar = c.reviews >= 10
-                  const rateColor = c.attendanceRate == null
-                    ? '#64748b'
-                    : c.attendanceRate >= 80 ? '#059669'
-                    : c.attendanceRate >= 60 ? '#f59e0b'
-                    : '#ef4444'
+                  const rateTone = c.attendanceRate == null
+                    ? 'text-[#8c9ab0]'
+                    : toneText[attendTone(c.attendanceRate) === 'green' ? 'cyan' : attendTone(c.attendanceRate)]
                   return (
-                    <tr key={c.id} className="border-b border-white/[0.04] hover:bg-white/[0.02]">
-                      <td className="py-2.5 font-medium text-white">
-                        {isRockstar && <span className="mr-1.5"></span>}
-                        {c.name}
+                    <tr key={c.id} className="border-b border-white/[0.04] last:border-b-0 hover:bg-white/[0.02]">
+                      <td className="py-3 pr-3 font-medium text-white">
+                        <span className="flex items-center gap-1.5">
+                          {isRockstar && (
+                            <svg className="h-3.5 w-3.5 shrink-0 text-[#4ecde6]" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-label="10 or more reviews"><path strokeLinecap="round" strokeLinejoin="round" d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z" /></svg>
+                          )}
+                          {c.name}
+                        </span>
                       </td>
-                      <td className="py-2.5 text-white/60 capitalize">{c.role}</td>
-                      <td className="py-2.5 text-right font-semibold text-white">{c.reviews}</td>
-                      <td className="py-2.5 text-right text-white/80">{c.playersScored}</td>
-                      <td className="py-2.5 text-right font-semibold" style={{ color: rateColor }}>
+                      <td className="hidden py-3 capitalize text-[#a9b6ca] sm:table-cell">{c.role}</td>
+                      <td className="py-3 text-right font-display font-bold tabular-nums text-white">{c.reviews}</td>
+                      <td className="py-3 text-right tabular-nums text-[#c4cfdf]">{c.playersScored}</td>
+                      <td className={`py-3 text-right font-display font-bold tabular-nums ${rateTone}`}>
                         {c.attendanceRate == null ? '—' : `${c.attendanceRate}%`}
                       </td>
                     </tr>
@@ -949,19 +936,19 @@ export default async function AnalyticsPage() {
             </table>
           </div>
         )}
-      </div>
+      </section>
 
       {/* T7.2 — Class fill rate heatmap */}
-      <div className="bg-[#0f1a2b] rounded-2xl border border-[#1d2c42] p-6 transition-all duration-200 hover:border-[#293b58]">
-        <h3 className="font-bold text-white mb-1">Class Fill Rate Heatmap</h3>
-        <p className="text-xs text-white/40 mb-4">Average fill % across all classes that run in each slot — empty cells = no class scheduled</p>
-        <div className="overflow-x-auto">
-          <table className="w-full text-xs">
+      <section className={panel}>
+        <h3 className={panelTitle}>Class Fill Rate Heatmap</h3>
+        <p className={panelSub}>Average fill % across all classes that run in each slot — empty cells = no class scheduled</p>
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full min-w-[300px] text-xs">
             <thead>
               <tr>
-                <th className="py-2 pr-3 text-left font-semibold text-white/50 uppercase tracking-wider"></th>
+                <th className="py-2 pr-2 text-left"></th>
                 {TIME_BUCKETS.map((b) => (
-                  <th key={b.key} className="py-2 px-1 text-center font-semibold text-white/50 uppercase tracking-wider">
+                  <th key={b.key} className="px-1 py-2 text-center text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8c9ab0]">
                     {b.label}
                   </th>
                 ))}
@@ -970,26 +957,22 @@ export default async function AnalyticsPage() {
             <tbody>
               {DAYS.map((dayLabel, dayIdx) => (
                 <tr key={dayLabel}>
-                  <td className="py-1 pr-3 font-semibold text-white/60 text-right">{dayLabel}</td>
+                  <td className="py-1 pr-2 text-right text-[12px] font-semibold text-[#a9b6ca]">{dayLabel}</td>
                   {TIME_BUCKETS.map((b, bIdx) => {
                     const cell = heatGrid[dayIdx][bIdx]
                     if (cell.count === 0) {
                       return (
                         <td key={b.key} className="p-1">
-                          <div className="h-10 rounded-md bg-white/[0.02] border border-dashed border-white/[0.04]" />
+                          <div className="h-10 rounded-[9px] border border-dashed border-white/[0.06] bg-white/[0.015]" />
                         </td>
                       )
                     }
                     const avg = Math.round(cell.fillSum / cell.count)
-                    const bg = avg >= 90 ? 'rgba(239,68,68,0.65)'
-                      : avg >= 70 ? 'rgba(245,158,11,0.65)'
-                      : avg >= 40 ? 'rgba(5,150,105,0.65)'
-                      : 'rgba(78,205,230,0.35)'
                     return (
                       <td key={b.key} className="p-1">
                         <div
-                          className="h-10 rounded-md flex items-center justify-center font-bold text-white text-sm"
-                          style={{ background: bg }}
+                          className="flex h-10 items-center justify-center rounded-[9px] font-display text-[13px] font-bold tabular-nums"
+                          style={{ background: heatCyan(avg), color: heatText(avg) }}
                           title={cell.classes.map((c) => `${c.name}: ${c.fill}%`).join('\n')}
                         >
                           {avg}%
@@ -1002,66 +985,63 @@ export default async function AnalyticsPage() {
             </tbody>
           </table>
         </div>
-        <div className="flex items-center gap-4 mt-4 text-[10px] text-white/40">
-          <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded" style={{ background: 'rgba(78,205,230,0.35)' }} />Underfilled (&lt;40%)</span>
-          <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded" style={{ background: 'rgba(5,150,105,0.65)' }} />Healthy (40-70%)</span>
-          <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded" style={{ background: 'rgba(245,158,11,0.65)' }} />Filling up (70-90%)</span>
-          <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded" style={{ background: 'rgba(239,68,68,0.65)' }} />Nearly full (90%+)</span>
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11.5px] text-[#a9b6ca]">
+          <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded" style={{ background: heatCyan(20) }} />Underfilled (&lt;40%)</span>
+          <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded" style={{ background: heatCyan(55) }} />Healthy (40-70%)</span>
+          <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded" style={{ background: heatCyan(80) }} />Filling up (70-90%)</span>
+          <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded" style={{ background: heatCyan(100) }} />Nearly full (90%+)</span>
         </div>
-      </div>
+      </section>
 
       {/* T7.3 — Parent engagement scoring + at-risk list */}
-      <div className="bg-[#0f1a2b] rounded-2xl border border-[#1d2c42] p-6 transition-all duration-200 hover:border-[#293b58]">
-        <div className="flex items-center justify-between mb-1">
-          <h3 className="font-bold text-white">Parent Engagement</h3>
-          <span className="text-[10px] uppercase tracking-wider text-white/40">Heuristic 0–100</span>
+      <section className={panel}>
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h3 className={panelTitle}>Parent Engagement</h3>
+            <p className={panelSub}>Based on sub status, recent attendance, and child count — at-risk parents are your churn candidates</p>
+          </div>
+          <span className={periodChip}>Heuristic 0–100</span>
         </div>
-        <p className="text-xs text-white/40 mb-4">Based on sub status, recent attendance, and child count — at-risk parents are your churn candidates</p>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
-          <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-lg p-3 text-center">
-            <div className="text-2xl font-bold text-emerald-400">{engagementCounts.champion}</div>
-            <div className="text-[10px] text-white/60 mt-0.5 uppercase tracking-wider">Champions</div>
-          </div>
-          <div className="bg-blue-500/10 border border-blue-500/20 rounded-lg p-3 text-center">
-            <div className="text-2xl font-bold text-blue-400">{engagementCounts.engaged}</div>
-            <div className="text-[10px] text-white/60 mt-0.5 uppercase tracking-wider">Engaged</div>
-          </div>
-          <div className="bg-amber-500/10 border border-amber-500/20 rounded-lg p-3 text-center">
-            <div className="text-2xl font-bold text-amber-400">{engagementCounts.at_risk}</div>
-            <div className="text-[10px] text-white/60 mt-0.5 uppercase tracking-wider">At Risk</div>
-          </div>
-          <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-3 text-center">
-            <div className="text-2xl font-bold text-red-400">{engagementCounts.churning}</div>
-            <div className="text-[10px] text-white/60 mt-0.5 uppercase tracking-wider">Churning</div>
-          </div>
+        <div className="mt-4 mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {([
+            ['Champions', engagementCounts.champion, 'bg-[#7fd4ab]', 'text-white'],
+            ['Engaged', engagementCounts.engaged, 'bg-[#4ecde6]', 'text-white'],
+            ['At Risk', engagementCounts.at_risk, 'bg-[#d8a95a]', engagementCounts.at_risk > 0 ? 'text-[#e2bc7a]' : 'text-white'],
+            ['Churning', engagementCounts.churning, 'bg-[#ef8a84]', engagementCounts.churning > 0 ? 'text-[#f3a29d]' : 'text-white'],
+          ] as const).map(([label, count, dot, text]) => (
+            <div key={label} className="rounded-2xl border border-white/[0.06] bg-[#0b1524] px-4 py-3">
+              <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8c9ab0]"><span className={`h-1.5 w-1.5 rounded-full ${dot}`} />{label}</p>
+              <p className={`mt-1.5 font-display text-2xl font-extrabold tabular-nums ${text}`}>{count}</p>
+            </div>
+          ))}
         </div>
 
         {atRiskParents.length > 0 && (
           <div>
-            <p className="text-xs font-semibold text-white/60 uppercase tracking-wider mb-2">Reach Out — Lowest Scores First</p>
-            <div className="space-y-2">
+            <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8c9ab0]">Reach Out — Lowest Scores First</p>
+            <div className="overflow-hidden rounded-2xl border border-white/[0.06]">
               {atRiskParents.map((p) => (
                 <div
                   key={p.id}
-                  className="flex items-center gap-3 p-3 rounded-lg bg-white/[0.03] border border-white/[0.06]"
+                  className="flex items-center gap-3 border-t border-white/[0.05] bg-[#0b1524]/60 px-4 py-3 first:border-t-0"
                 >
-                  <div className="flex-shrink-0 w-12 h-12 rounded-full flex items-center justify-center font-bold text-sm"
-                    style={{
-                      background: p.band === 'churning' ? 'rgba(239,68,68,0.15)' : 'rgba(245,158,11,0.15)',
-                      color: p.band === 'churning' ? '#fca5a5' : '#fcd34d',
-                    }}
-                  >
+                  <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border font-display text-sm font-bold tabular-nums ${p.band === 'churning' ? 'border-[#ef8a84]/30 bg-[#ef8a84]/10 text-[#f3a29d]' : 'border-[#d8a95a]/30 bg-[#d8a95a]/10 text-[#e2bc7a]'}`}>
                     {p.score}
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-white truncate">{p.name}</p>
-                    <p className="text-xs text-white/50 truncate">{p.email}</p>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold text-white">{p.name}</p>
+                    <p className="truncate text-[12.5px] text-[#8c9ab0]">{p.email}</p>
+                    <div className="mt-1 flex flex-wrap gap-1 sm:hidden">
+                      {p.reasons.slice(0, 3).map((r, i) => (
+                        <span key={i} className="rounded-md bg-[#1b2b44] px-1.5 py-0.5 text-[10.5px] font-medium text-[#c4cfdf]">{r}</span>
+                      ))}
+                    </div>
                   </div>
-                  <div className="hidden sm:flex flex-wrap gap-1 justify-end max-w-[50%]">
+                  <div className="hidden max-w-[50%] flex-wrap justify-end gap-1 sm:flex">
                     {p.reasons.slice(0, 3).map((r, i) => (
                       <span
                         key={i}
-                        className="text-[10px] px-1.5 py-0.5 rounded bg-white/[0.05] text-white/60 whitespace-nowrap"
+                        className="whitespace-nowrap rounded-md bg-[#1b2b44] px-1.5 py-0.5 text-[11px] font-medium text-[#c4cfdf]"
                       >
                         {r}
                       </span>
@@ -1072,19 +1052,21 @@ export default async function AnalyticsPage() {
             </div>
           </div>
         )}
-      </div>
+      </section>
 
       {/* T7.4 — Funnel analytics */}
-      <div className="bg-[#0f1a2b] rounded-2xl border border-[#1d2c42] p-6 transition-all duration-200 hover:border-[#293b58]">
-        <div className="flex items-center justify-between mb-1">
-          <h3 className="font-bold text-white">Signup Funnel</h3>
-          <span className="text-[10px] uppercase tracking-wider text-white/40">Last 60 days</span>
+      <section className={panel}>
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h3 className={panelTitle}>Signup Funnel</h3>
+            <p className={panelSub}>Drop-off at each step — find your leaks</p>
+          </div>
+          <span className={periodChip}>Last 60 days</span>
         </div>
-        <p className="text-xs text-white/40 mb-5">Drop-off at each step — find your leaks</p>
         {funnelSteps[0].count === 0 ? (
-          <p className="text-sm text-white/40">No new signups in the last 60 days</p>
+          <p className="mt-4 text-sm text-[#8c9ab0]">No new signups in the last 60 days</p>
         ) : (
-          <div className="space-y-3">
+          <div className="mt-5 space-y-4">
             {funnelSteps.map((step, i) => {
               const pctOfFirst = funnelSteps[0].count > 0 ? (step.count / funnelSteps[0].count) * 100 : 0
               const prevCount = i === 0 ? null : funnelSteps[i - 1].count
@@ -1093,67 +1075,69 @@ export default async function AnalyticsPage() {
                 : null
               return (
                 <div key={step.label}>
-                  <div className="flex items-center justify-between text-xs mb-1">
-                    <span className="font-medium text-white">{step.label}</span>
-                    <div className="flex items-center gap-3">
-                      <span className="font-semibold text-white">{step.count}</span>
+                  <div className="mb-1.5 flex items-baseline justify-between gap-3">
+                    <span className="text-[13.5px] font-medium text-white">{step.label}</span>
+                    <div className="flex items-baseline gap-3">
                       {dropoffPct != null && dropoffPct > 0 && (
-                        <span className="text-red-400">−{dropoffPct}%</span>
+                        <span className="text-[12px] font-semibold text-[#f3a29d]">−{dropoffPct}%</span>
                       )}
+                      <span className="font-display text-[15px] font-bold tabular-nums text-white">{step.count}</span>
                     </div>
                   </div>
-                  <div className="h-3 bg-white/[0.04] rounded-full overflow-hidden">
+                  <div className="h-2.5 overflow-hidden rounded-full bg-[#1b2b44]">
                     <div
                       className="h-full rounded-full transition-all"
                       style={{
                         width: `${pctOfFirst}%`,
                         background: step.color,
-                        boxShadow: `0 0 12px ${step.color}40`,
+                        opacity: 1 - i * 0.15,
                       }}
                     />
                   </div>
                 </div>
               )
             })}
-            <div className="pt-3 mt-2 border-t border-white/[0.06] grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
-              <div>
-                <p className="text-white/40 uppercase tracking-wider text-[10px]">Signup → child</p>
-                <p className="font-bold text-white text-sm mt-0.5">
+            <div className="mt-2 grid grid-cols-1 gap-3 border-t border-white/[0.06] pt-4 sm:grid-cols-3">
+              <div className="rounded-2xl border border-white/[0.06] bg-[#0b1524] px-4 py-3">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8c9ab0]">Signup → child</p>
+                <p className="mt-1 font-display text-xl font-extrabold tabular-nums text-white">
                   {funnel_signups > 0 ? Math.round((funnel_added_child / funnel_signups) * 100) : 0}%
                 </p>
               </div>
-              <div>
-                <p className="text-white/40 uppercase tracking-wider text-[10px]">Child → enrolment</p>
-                <p className="font-bold text-white text-sm mt-0.5">
+              <div className="rounded-2xl border border-white/[0.06] bg-[#0b1524] px-4 py-3">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8c9ab0]">Child → enrolment</p>
+                <p className="mt-1 font-display text-xl font-extrabold tabular-nums text-white">
                   {funnel_added_child > 0 ? Math.round((funnel_enrolled / funnel_added_child) * 100) : 0}%
                 </p>
               </div>
-              <div>
-                <p className="text-white/40 uppercase tracking-wider text-[10px]">Enrolment → subscribed</p>
-                <p className="font-bold text-white text-sm mt-0.5">
+              <div className="rounded-2xl border border-white/[0.06] bg-[#0b1524] px-4 py-3">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8c9ab0]">Enrolment → subscribed</p>
+                <p className="mt-1 font-display text-xl font-extrabold tabular-nums text-white">
                   {funnel_enrolled > 0 ? Math.round((funnel_subscribed / funnel_enrolled) * 100) : 0}%
                 </p>
               </div>
             </div>
           </div>
         )}
-      </div>
+      </section>
 
       {/* T7.5 — Cohort retention */}
-      <div className="bg-[#0f1a2b] rounded-2xl border border-[#1d2c42] p-6 transition-all duration-200 hover:border-[#293b58]">
-        <div className="flex items-center justify-between mb-1">
-          <h3 className="font-bold text-white">Cohort Retention</h3>
-          <span className="text-[10px] uppercase tracking-wider text-white/40">Last 6 months</span>
+      <section className={panel}>
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h3 className={panelTitle}>Cohort Retention</h3>
+            <p className={panelSub}>% of parents from each signup month who were still active in subsequent months</p>
+          </div>
+          <span className={periodChip}>Last 6 months</span>
         </div>
-        <p className="text-xs text-white/40 mb-4">% of parents from each signup month who were still active in subsequent months</p>
-        <div className="overflow-x-auto">
-          <table className="w-full text-xs">
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full min-w-[480px] text-xs">
             <thead>
               <tr>
-                <th className="py-2 px-2 text-left font-semibold text-white/50 uppercase tracking-wider">Cohort</th>
-                <th className="py-2 px-2 text-center font-semibold text-white/50 uppercase tracking-wider">Size</th>
+                <th className="px-2 py-2 text-left text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8c9ab0]">Cohort</th>
+                <th className="px-2 py-2 text-center text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8c9ab0]">Size</th>
                 {cohortMonths.map((_, i) => (
-                  <th key={i} className="py-2 px-2 text-center font-semibold text-white/50 uppercase tracking-wider">
+                  <th key={i} className="px-2 py-2 text-center text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8c9ab0]">
                     M{i}
                   </th>
                 ))}
@@ -1162,21 +1146,17 @@ export default async function AnalyticsPage() {
             <tbody>
               {cohortRows.map((row) => (
                 <tr key={row.cohortKey} className="border-t border-white/[0.04]">
-                  <td className="py-2 px-2 font-medium text-white">{row.label}</td>
-                  <td className="py-2 px-2 text-center text-white/60">{row.size || '—'}</td>
+                  <td className="whitespace-nowrap px-2 py-2 text-[12.5px] font-medium text-white">{row.label}</td>
+                  <td className="px-2 py-2 text-center tabular-nums text-[#a9b6ca]">{row.size || '—'}</td>
                   {row.retention.map((v, i) => {
                     if (v == null) {
-                      return <td key={i} className="py-2 px-1"><div className="h-8 rounded bg-white/[0.02]" /></td>
+                      return <td key={i} className="px-1 py-2"><div className="h-8 rounded-[8px] bg-white/[0.015]" /></td>
                     }
-                    const bg = v >= 80 ? 'rgba(5,150,105,0.55)'
-                      : v >= 50 ? 'rgba(245,158,11,0.55)'
-                      : v >= 20 ? 'rgba(239,68,68,0.45)'
-                      : 'rgba(239,68,68,0.7)'
                     return (
-                      <td key={i} className="py-2 px-1">
+                      <td key={i} className="px-1 py-2">
                         <div
-                          className="h-8 rounded flex items-center justify-center font-bold text-white text-xs"
-                          style={{ background: bg }}
+                          className="flex h-8 items-center justify-center rounded-[8px] font-display text-[12px] font-bold tabular-nums"
+                          style={{ background: heatCyan(v), color: heatText(v) }}
                         >
                           {v}%
                         </div>
@@ -1187,7 +1167,7 @@ export default async function AnalyticsPage() {
               ))}
               {cohortRows.every((r) => r.size === 0) && (
                 <tr>
-                  <td colSpan={cohortMonths.length + 2} className="py-6 text-center text-white/40">
+                  <td colSpan={cohortMonths.length + 2} className="py-6 text-center text-[#8c9ab0]">
                     No cohort data yet — parents need to sign up over multiple months for this table to populate
                   </td>
                 </tr>
@@ -1195,22 +1175,22 @@ export default async function AnalyticsPage() {
             </tbody>
           </table>
         </div>
-        <p className="text-[10px] text-white/30 mt-3">
+        <p className="mt-3 text-[11.5px] text-[#8c9ab0]">
           M0 = signup month, M1 = one month later, etc. &quot;Active&quot; means at least one non-cancelled enrolment for any of the parent&apos;s children.
         </p>
-      </div>
+      </section>
 
       {/* Recent Signups */}
-      <div className="bg-[#0f1a2b] rounded-2xl border border-[#1d2c42] p-6 transition-all duration-200 hover:border-[#293b58]">
-        <h3 className="font-bold text-white mb-1">Recent Signups</h3>
-        <p className="text-xs text-white/40 mb-4">Last 10 players who joined</p>
-        <div className="overflow-x-auto">
+      <section className={panel}>
+        <h3 className={panelTitle}>Recent Signups</h3>
+        <p className={panelSub}>Last 10 players who joined</p>
+        <div className="mt-4 overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-white/[0.06]">
-                <th className="text-left py-2 font-semibold text-white/50 text-xs uppercase">Player</th>
-                <th className="text-left py-2 font-semibold text-white/50 text-xs uppercase">Group</th>
-                <th className="text-right py-2 font-semibold text-white/50 text-xs uppercase">Joined</th>
+                <th className={`${th} text-left`}>Player</th>
+                <th className={`${th} text-left`}>Group</th>
+                <th className={`${th} text-right`}>Joined</th>
               </tr>
             </thead>
             <tbody>
@@ -1220,10 +1200,10 @@ export default async function AnalyticsPage() {
                 const enrols = (p as Record<string, unknown>).enrolments as Array<{ group: { name: string } | null }> | null
                 const groupName = enrols?.[0]?.group?.name || '—'
                 return (
-                  <tr key={p.id} className="border-b border-white/[0.04] hover:bg-white/[0.02]">
-                    <td className="py-2.5 font-medium text-white">{name}</td>
-                    <td className="py-2.5 text-white/60">{groupName}</td>
-                    <td className="py-2.5 text-right text-white/60">
+                  <tr key={p.id} className="border-b border-white/[0.04] last:border-b-0 hover:bg-white/[0.02]">
+                    <td className="py-3 pr-3 font-medium text-white">{name}</td>
+                    <td className="py-3 pr-3 text-[#a9b6ca]">{groupName}</td>
+                    <td className="whitespace-nowrap py-3 text-right tabular-nums text-[#a9b6ca]">
                       {new Date(p.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
                     </td>
                   </tr>
@@ -1231,23 +1211,27 @@ export default async function AnalyticsPage() {
               })}
               {(!recentPlayers || recentPlayers.length === 0) && (
                 <tr>
-                  <td colSpan={3} className="py-4 text-center text-white/40">No players yet</td>
+                  <td colSpan={3} className="py-4 text-center text-[#8c9ab0]">No players yet</td>
                 </tr>
               )}
             </tbody>
           </table>
         </div>
-      </div>
+      </section>
     </div>
   )
 }
 
-function MetricCard({ label, value, sub, color }: { label: string; value: string; sub: string; color: string }) {
+/** One stat cell: 10px caps label, big number, small note. `inset` = a cell inside a panel. */
+function MetricCard({ label, value, sub, tone, inset = false }: { label: string; value: string; sub: string; tone?: 'cyan' | 'green' | 'gold' | 'red'; inset?: boolean }) {
+  const valueTone = tone === 'cyan' ? 'text-[#4ecde6]' : tone === 'green' ? 'text-[#7fd4ab]' : tone === 'gold' ? 'text-[#e2bc7a]' : tone === 'red' ? 'text-[#f3a29d]' : 'text-white'
   return (
-    <div className="bg-[#0f1a2b] rounded-2xl border border-[#1d2c42] p-5 transition-all duration-200 hover:border-[#293b58]">
-      <p className="text-xs font-medium text-white/40 mb-1">{label}</p>
-      <p className="text-2xl font-bold" style={{ color }}>{value}</p>
-      <p className="text-[10px] text-white/40 mt-0.5">{sub}</p>
+    <div className={inset
+      ? 'flex min-w-0 flex-col gap-2 rounded-2xl border border-white/[0.06] bg-[#0b1524] px-4 py-3.5'
+      : 'flex min-w-0 flex-col gap-2.5 rounded-[18px] border border-white/[0.06] bg-[#0f1a2b] px-5 py-[18px] shadow-[0_18px_40px_rgba(0,0,0,0.32)]'}>
+      <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8c9ab0]">{label}</p>
+      <p className={`truncate font-display text-[26px] font-extrabold leading-none tracking-[-0.02em] tabular-nums sm:text-[30px] ${valueTone}`}>{value}</p>
+      <p className="text-[12.5px] leading-snug text-[#8c9ab0]">{sub}</p>
     </div>
   )
 }
