@@ -25,7 +25,7 @@ const WAITLIST_SCHEMA_FIX_ON = process.env.WAITLIST_SCHEMA_FIX_ENABLED === 'true
 export default async function GroupsPage({
   searchParams,
 }: {
-  searchParams?: Promise<{ q?: string; view?: string; day?: string; age?: string; venue?: string; coach?: string }>
+  searchParams?: Promise<{ q?: string; view?: string; day?: string; age?: string; venue?: string; coach?: string; show?: string }>
 }) {
   const sp = await searchParams
   const q = (sp?.q || '').trim().toLowerCase()
@@ -195,7 +195,20 @@ export default async function GroupsPage({
   })
   const classFilters = { day: (sp?.day || '').trim(), age: (sp?.age || '').trim(), venue: (sp?.venue || '').trim(), coach: (sp?.coach || '').trim() }
   const filterOptions = classFilterOptions((groups || []).map(filterable))
-  const viewGroups = visibleGroups.filter((g) => matchesView(g.id) && matchesClassFilters(filterable(g), classFilters))
+  // ?show= live (default) | hidden | all. Unpublished classes are the academy's archive: they
+  // can't always be deleted (history is kept), so they sit under 'Hidden' instead of cluttering the list.
+  const isLive = (g: { is_published?: boolean | null }) => g.is_published !== false
+  const hiddenCount = (groups || []).filter((g) => !isLive(g as { is_published?: boolean | null })).length
+  const show: 'live' | 'hidden' | 'all' = sp?.show === 'hidden' || sp?.show === 'all' ? sp.show : 'live'
+  const matchesShow = (g: { is_published?: boolean | null }) => show === 'all' || (show === 'hidden' ? !isLive(g) : isLive(g))
+  const showHref = (s: 'live' | 'hidden' | 'all') => {
+    const u = new URLSearchParams()
+    for (const [k, v] of Object.entries(sp || {})) if (k !== 'show' && typeof v === 'string' && v) u.set(k, v)
+    if (s !== 'live') u.set('show', s)
+    const qs = u.toString()
+    return qs ? `/dashboard/groups?${qs}` : '/dashboard/groups'
+  }
+  const viewGroups = visibleGroups.filter((g) => matchesShow(g as { is_published?: boolean | null }) && matchesView(g.id) && matchesClassFilters(filterable(g), classFilters))
   const VIEW_LABEL: Record<ClassesView, string> = {
     open: 'classes with places free', risk: 'quiet classes', waitlist: 'classes with a waiting list',
     full: 'full classes', attention: 'classes needing attention',
@@ -307,6 +320,27 @@ export default async function GroupsPage({
           >
             Full classes
           </Link>
+        </div>
+      )}
+
+      {hiddenCount > 0 && (
+        <div className="flex flex-wrap items-center gap-2" data-testid="classes-show-filter" role="group" aria-label="Show live or hidden classes">
+          {([
+            ['live', `Live (${totalClasses - hiddenCount})`],
+            ['hidden', `Hidden (${hiddenCount})`],
+            ['all', 'All'],
+          ] as Array<['live' | 'hidden' | 'all', string]>).map(([key, label]) => (
+            <Link
+              key={key}
+              href={showHref(key)}
+              aria-current={show === key ? 'page' : undefined}
+              className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                show === key ? 'border-[#4ecde6] bg-[#4ecde6] text-[#04141a]' : 'border-[#293b58] text-[#93a2ba] hover:text-white'
+              }`}
+            >
+              {label}
+            </Link>
+          ))}
         </div>
       )}
 

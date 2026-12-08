@@ -492,6 +492,11 @@ const FEATURES = [
   ['New academies are created waiting for approval', `${A}/api/onboard/signup/route.ts`, ['academy_approval: APPROVAL_PENDING']],
   ['Confirming email asks John to approve instead of opening the academy', 'src/lib/academy-email-check.ts', ['if (approvalPending(user)) {', 'await askJohnToApprove(']],
   ['Dashboard stays locked until John approves', `${A}/dashboard/layout.tsx`, ['(approvalPending(user) || notApproved(user))']],
+  ['Receipts: white document, readable on screen and in the PDF (G&G 8 Dec)', `${A}/dashboard/payments/invoice/[id]/page.tsx`, ['bg-[#ffffff] text-gray-900', 'data-testid="receipt-document"']],
+  ['Classes: Live / Hidden / All filter (G&G 8 Dec)', `${A}/dashboard/groups/page.tsx`, ['data-testid="classes-show-filter"', 'matchesShow(']],
+  ['Drills: card shows PDF, picture, age group, full details; admins manage any drill (G&G 8 Dec)', `${A}/dashboard/drills/DrillCard.tsx`, ['data-testid="drill-pdf-link"', 'const canManage = isOwner || isAdmin', 'drill.image_url && (']],
+  ['Drills: edit keeps age group and author, save errors shown', `${A}/dashboard/drills/DrillForm.tsx`, ["useState(editDrill?.age_group || '')", 'setSaveError(']],
+  ['Player profile shows Academy Awards from every coach (G&G 8 Dec)', `${A}/dashboard/players/[id]/page.tsx`, ['data-testid="player-academy-awards"', ".from('academy_awards')"]],
   ['Discounts: webhook puts the code on the membership', `${A}/api/stripe/webhooks/route.ts`, ['redeemCodeOnSubscription(supabase, stripe, session.metadata.promo_code_id', "rpc('increment_promo_use', { p_promo_id: m.promo_code_id })"]],
 ]
 

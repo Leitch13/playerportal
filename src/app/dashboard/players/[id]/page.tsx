@@ -1,3 +1,4 @@
+import { getAwardLabel } from '@/lib/award-labels'
 import { plansForClasses } from '@/lib/plans-for-class'
 import GiveDiscount from './GiveDiscount'
 import { redirect } from 'next/navigation'
@@ -201,6 +202,13 @@ export default async function PlayerDetailPage({
     .eq('player_id', id)
     .order('awarded_at', { ascending: false })
     .limit(10)
+
+  // Academy Awards (the Awards page) given to this player by any coach or admin.
+  const { data: academyAwards } = await supabase
+    .from('academy_awards')
+    .select('id, award_type, custom_title, notes, created_at, awarder:profiles!academy_awards_profile_id_fkey(full_name)')
+    .eq('player_id', id)
+    .order('created_at', { ascending: false })
 
   // Fetch session notes that mention this player
   const { data: sessionNotes } = await supabase
@@ -869,6 +877,29 @@ export default async function PlayerDetailPage({
           )
         })()}
       </Card>
+
+      {/* Academy Awards — given on the Awards page by any coach or admin */}
+      {(academyAwards || []).length > 0 && (
+        <Card title="Awards" action={<Link href="/dashboard/awards" className="text-sm text-primary hover:underline">All awards</Link>}>
+          <ul className="divide-y divide-white/[0.08]" data-testid="player-academy-awards">
+            {(academyAwards || []).map((a) => {
+              const by = (a.awarder as unknown as { full_name?: string | null } | null)?.full_name
+              return (
+                <li key={a.id as string} className="flex items-start justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-[#eef2f9]">{getAwardLabel(a.award_type as string, a.custom_title as string | null)}</p>
+                    {a.notes ? <p className="text-xs text-white/60 mt-0.5">{a.notes as string}</p> : null}
+                  </div>
+                  <p className="shrink-0 text-right text-xs text-white/60">
+                    {new Date(a.created_at as string).toLocaleDateString('en-GB')}
+                    {by ? <><br />by {by}</> : null}
+                  </p>
+                </li>
+              )
+            })}
+          </ul>
+        </Card>
+      )}
 
       {/* Achievements */}
       {(achievements || []).length > 0 && (

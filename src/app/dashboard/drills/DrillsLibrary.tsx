@@ -15,6 +15,8 @@ interface Drill {
   max_players: number | null
   difficulty: string
   image_url: string | null
+  pdf_url?: string | null
+  age_group?: string | null
   created_by: string | null
 }
 
@@ -39,10 +41,12 @@ export default function DrillsLibrary({
   drills,
   orgId,
   userId,
+  isAdmin = false,
 }: {
   drills: Drill[]
   orgId: string
   userId: string
+  isAdmin?: boolean
 }) {
   const [search, setSearch] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('')
@@ -129,7 +133,7 @@ export default function DrillsLibrary({
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {filtered.map((drill) => (
-            <DrillCard key={drill.id} drill={drill} currentUserId={userId} onEdit={handleEdit} />
+            <DrillCard key={drill.id} drill={drill} currentUserId={userId} isAdmin={isAdmin} onEdit={handleEdit} />
           ))}
         </div>
       )}

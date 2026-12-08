@@ -148,7 +148,8 @@ export default async function InvoicePage({
       </div>
 
       {/* Invoice document */}
-      <div className="bg-[#0f1a2b] rounded-xl shadow-sm border border-gray-200 print:shadow-none print:border-0 print:rounded-none">
+      {/* A white paper document on screen and in the saved PDF (was navy with dark text: unreadable). */}
+      <div className="bg-[#ffffff] text-gray-900 rounded-xl shadow-sm border border-gray-200 print:shadow-none print:border-0 print:rounded-none" data-testid="receipt-document">
         {/* Header */}
         <div className="px-8 pt-8 pb-6 border-b border-gray-200">
           <div className="flex items-start justify-between">
@@ -346,7 +347,7 @@ export default async function InvoicePage({
         </div>
 
         {/* Footer */}
-        <div className="px-8 py-6 border-t border-gray-200 bg-[#080e18] rounded-b-xl print:bg-transparent">
+        <div className="px-8 py-6 border-t border-gray-200 bg-[#f6f7f9] rounded-b-xl print:bg-transparent">
           <p className="text-sm text-center text-gray-600 mb-2">
             Thank you for choosing {org?.name || 'our academy'}.
           </p>

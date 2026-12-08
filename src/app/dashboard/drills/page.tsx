@@ -38,6 +38,7 @@ export default async function DrillsPage() {
       drills={drills || []}
       orgId={orgId}
       userId={user.id}
+      isAdmin={role === 'admin'}
     />
   )
 }

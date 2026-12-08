@@ -184,7 +184,7 @@ export default function GroupCard({
       if (error.code === '23503') {
         alert(
           `"${group.name}" can't be deleted — it has attendance/register history from past sessions, which is kept on purpose. ` +
-          'Use "Unpublish class" from the menu instead to hide it from parents; its records stay intact.'
+          'Use "Unpublish class" from the menu instead: parents stop seeing it, it moves to the Hidden list on this page, and its records stay intact.'
         )
       } else {
         alert(error.message)

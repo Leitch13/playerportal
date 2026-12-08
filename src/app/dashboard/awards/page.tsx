@@ -1,3 +1,4 @@
+import { getAwardLabel } from '@/lib/award-labels'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
@@ -176,18 +177,4 @@ function getAwardIcon(type: string): IconName {
     custom: 'badge',
   }
   return icons[type] || 'trophy'
-}
-
-function getAwardLabel(type: string): string {
-  const labels: Record<string, string> = {
-    player_of_term: 'Player of the Term',
-    most_improved: 'Most Improved',
-    best_attendance: 'Best Attendance',
-    coaches_award: "Coach's Award",
-    golden_boot: 'Golden Boot',
-    team_player: 'Team Player',
-    rising_star: 'Rising Star',
-    custom: 'Special Award',
-  }
-  return labels[type] || type
 }

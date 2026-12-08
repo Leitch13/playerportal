@@ -17,6 +17,7 @@ interface Drill {
   difficulty: string
   image_url: string | null
   pdf_url?: string | null
+  age_group?: string | null
   created_by: string | null
 }
 
@@ -33,6 +34,7 @@ export default function DrillForm({
 }) {
   const router = useRouter()
   const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState('')
 
   const [name, setName] = useState(editDrill?.name || '')
   const [category, setCategory] = useState(editDrill?.category || '')
@@ -41,7 +43,7 @@ export default function DrillForm({
   const [equipment, setEquipment] = useState(editDrill?.equipment || '')
   const [minPlayers, setMinPlayers] = useState(editDrill?.min_players || 2)
   const [maxPlayers, setMaxPlayers] = useState(editDrill?.max_players?.toString() || '')
-  const [ageGroup, setAgeGroup] = useState('')
+  const [ageGroup, setAgeGroup] = useState(editDrill?.age_group || '')
   const [difficulty, setDifficulty] = useState(editDrill?.difficulty || 'intermediate')
   const [imageUrl, setImageUrl] = useState(editDrill?.image_url || '')
   const [pdfUrl, setPdfUrl] = useState(editDrill?.pdf_url || '')
@@ -67,13 +69,19 @@ export default function DrillForm({
       pdf_url: pdfUrl || null,
     }
 
-    if (editDrill) {
-      await supabase.from('drills').update(payload).eq('id', editDrill.id)
-    } else {
-      await supabase.from('drills').insert(payload)
-    }
+    setSaveError('')
+    // Editing keeps the drill's original author (an admin can now edit a coach's drill).
+    const { created_by: _author, ...updatePayload } = payload
+    void _author
+    const { error } = editDrill
+      ? await supabase.from('drills').update(updatePayload).eq('id', editDrill.id)
+      : await supabase.from('drills').insert(payload)
 
     setSaving(false)
+    if (error) {
+      setSaveError(`The drill wasn't saved: ${error.message}`)
+      return
+    }
     onClose()
     router.refresh()
   }
@@ -223,6 +231,7 @@ export default function DrillForm({
         >
           {saving ? 'Saving...' : editDrill ? 'Update Drill' : 'Save Drill'}
         </button>
+        {saveError && <p role="alert" className="text-sm text-rose-300">{saveError}</p>}
       </div>
     </div>
   )
