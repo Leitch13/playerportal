@@ -174,7 +174,7 @@ export default function MembershipOverview({
                 <p className="text-[10px] font-bold uppercase tracking-wider text-white/40 mb-0.5">
                   {willCancel ? 'Access ends' : isTrialing ? 'Trial ends' : 'Next payment'}
                 </p>
-                <p className="text-white" data-testid="next-payment-date">{fmtDate(sub.current_period_end)}</p>
+                <p className="text-white" data-testid="next-payment-date">{sub.current_period_end ? fmtDate(sub.current_period_end) : (willCancel || isTrialing ? fmtDate(sub.current_period_end) : 'Monthly, by card')}</p>
               </div>
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-wider text-white/40 mb-0.5">Member since</p>

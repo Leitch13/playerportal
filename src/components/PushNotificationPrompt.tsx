@@ -60,26 +60,26 @@ export default function PushNotificationPrompt() {
   if (!visible) return null
 
   return (
-    <div className="bg-white/5 border border-white/10 rounded-lg px-4 py-3 flex items-center justify-between gap-4">
+    <div data-testid="push-prompt" className="bg-white/5 border border-white/10 rounded-lg px-4 py-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
       <div className="flex items-center gap-3 min-w-0">
         <span className="text-lg shrink-0" aria-hidden="true">
           
         </span>
-        <p className="text-sm text-gray-300">
+        <p className="text-sm text-[#c4cfdf]">
           Enable notifications to stay updated on sessions, payments, and announcements.
         </p>
       </div>
-      <div className="flex items-center gap-2 shrink-0">
+      <div className="flex items-center justify-end gap-2 shrink-0">
         <button
           onClick={handleDismiss}
-          className="text-xs text-gray-500 hover:text-gray-300 transition-colors"
+          className="min-h-[40px] rounded-md px-3 text-sm font-medium text-[#c4cfdf] hover:text-white transition-colors"
         >
           Dismiss
         </button>
         <button
           onClick={handleEnable}
           disabled={loading}
-          className="bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-sm font-medium px-3 py-1.5 rounded-md transition-colors"
+          className="min-h-[40px] bg-[#4ecde6] hover:bg-[#8fe3f2] disabled:opacity-50 text-[#04141a] text-sm font-semibold px-4 rounded-md transition-colors"
         >
           {loading ? 'Enabling...' : 'Enable Notifications'}
         </button>

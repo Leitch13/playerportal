@@ -2814,7 +2814,7 @@ async function CoachDashboard({ userId, name, orgId }: { userId: string; name: s
                           {(r.player as unknown as { first_name: string; last_name: string })?.first_name}{' '}
                           {(r.player as unknown as { first_name: string; last_name: string })?.last_name}
                         </Link>
-                        <span className="text-xs text-[#7d8ba3]">{new Date(r.review_date).toLocaleDateString()}</span>
+                        <span className="text-xs text-[#7d8ba3]">{new Date(r.review_date).toLocaleDateString('en-GB')}</span>
                       </div>
                       <div className="grid grid-cols-3 sm:grid-cols-6 gap-1">
                         {scoringCategories.map((cat) => (
@@ -2854,7 +2854,7 @@ async function CoachDashboard({ userId, name, orgId }: { userId: string; name: s
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center justify-between">
                             <span className="text-sm font-medium text-white">{m.subject || 'Message'}</span>
-                            <span className="text-[10px] text-[#7d8ba3] font-normal">{new Date(m.created_at).toLocaleDateString()}</span>
+                            <span className="text-[10px] text-[#7d8ba3] font-normal">{new Date(m.created_at).toLocaleDateString('en-GB')}</span>
                           </div>
                           <p className="text-[#7d8ba3] text-xs truncate font-normal">{m.body}</p>
                         </div>

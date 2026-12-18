@@ -45,6 +45,10 @@ const FEATURES = [
   ['Player page: academy can edit the child\'s first and last name', `${D}/players/[id]/PlayerProfileEditor.tsx`, ['data-testid="player-first-name"', 'data-testid="player-last-name"', 'first_name: firstName.trim()', 'data-testid="player-edit-profile"']],
   // Plans say which classes they land on, by the booking page's rule (23 Academy, 18 Dec 2026).
   ['Plans & Pricing: each plan shows which classes it lands on', `${D}/plans/PlanManager.tsx`, ['data-testid="plan-shows-on"', 'data-testid="new-plan-shows-on"', 'pricesForClass(priceRows, c)', 'Which classes get this price?']],
+  // Parent polish (18 Dec 2026): readable sibling card, notification banner stacks on a phone, invite = booking page, UK dates.
+  ['Parent home: offer cards are dark so their heading shows', 'src/components/UpsellBanner.tsx', ["bgColor: 'bg-[#0f1a2b]'", 'data-testid="upsell-heading"']],
+  ['Parent: notification banner stacks on a phone', 'src/components/PushNotificationPrompt.tsx', ['data-testid="push-prompt"', 'flex flex-col gap-3 sm:flex-row']],
+  ['Parent account: invite a friend shares the booking page, UK dates', `${D}/account/page.tsx`, ['data-testid="invite-booking-link"', "/book/{org.slug}", "toLocaleDateString('en-GB'"]],
   // Banner video on the booking page (9 Nov 2026, John's go). Migration 128 hero_video_url.
   ['Booking page: optional banner video over the hero photo, skipped on data saver / reduced motion', 'src/components/BookingPageHero.tsx', ['function HeroVideo(', 'conn.saveData === true', 'prefers-reduced-motion: reduce', 'orgHeroVideo && <HeroVideo src={orgHeroVideo} />']],
   ['Booking page: passes the banner video to the hero', `${A}/book/[slug]/page.tsx`, ['orgHeroVideo={']],

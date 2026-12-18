@@ -65,7 +65,7 @@ export default function BillingPanel({ facts }: { facts: BillingFacts }) {
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/40 mb-0.5">Next payment</p>
             <p className="text-[19px] font-bold tabular-nums text-white">{fmtGBP(facts.nextPaymentAmount)}</p>
-            <p className="text-xs text-white/40">{fmtDate(facts.nextPaymentDate)}</p>
+            <p className="text-xs text-white/40" data-testid="billing-next-date">{facts.nextPaymentDate || facts.nextPaymentAmount == null ? fmtDate(facts.nextPaymentDate) : 'monthly, by card'}</p>
           </div>
         </div>
 

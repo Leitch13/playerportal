@@ -95,7 +95,7 @@ export default async function AccountPage() {
                     <div className="flex flex-wrap gap-2 mt-1">
                       {child.date_of_birth && (
                         <span className="text-xs text-white/40">
-                          DOB: {new Date(child.date_of_birth).toLocaleDateString()}
+                          DOB: {new Date(child.date_of_birth).toLocaleDateString('en-GB', { timeZone: 'UTC' })}
                         </span>
                       )}
                       {child.kit_size && (
@@ -131,13 +131,13 @@ export default async function AccountPage() {
 
       {/* Org invite code */}
       {org?.slug && (
-        <Card title="Invite Others">
+        <Card title="Invite a friend">
           <p className="text-sm text-white/60 mb-2">
-            Share this signup link so others can join your organisation:
+            Know a family who&apos;d like to join? Send them {org.name ? `${org.name}'s` : 'the academy'} booking page:
           </p>
           <div className="flex items-center gap-2">
-            <code className="flex-1 px-3 py-2 bg-[#142236] border border-[#293b58] rounded-lg text-sm font-mono break-all text-white">
-              {process.env.NEXT_PUBLIC_APP_URL || 'https://theplayerportal.net'}/auth/signup?org={org.slug}
+            <code data-testid="invite-booking-link" className="flex-1 px-3 py-2 bg-[#142236] border border-[#293b58] rounded-lg text-sm font-mono break-all text-white">
+              {process.env.NEXT_PUBLIC_APP_URL || 'https://www.theplayerportal.net'}/book/{org.slug}
             </code>
           </div>
         </Card>

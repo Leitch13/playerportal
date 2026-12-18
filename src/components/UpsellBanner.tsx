@@ -42,7 +42,7 @@ const UPSELL_CONFIG: Record<
     href: '/dashboard/book',
     gradient: 'from-accent/10 via-accent/5 to-transparent',
     borderColor: 'border-l-accent',
-    bgColor: 'bg-white',
+    bgColor: 'bg-[#0f1a2b]',
     ctaColor: 'bg-accent hover:bg-accent-dark text-white',
   },
   single_to_package: {
@@ -51,9 +51,9 @@ const UPSELL_CONFIG: Record<
     description: 'Save 15% with a multi-class package — fewer payments, same great sessions.',
     cta: 'See Packages',
     href: '/dashboard/upgrade',
-    gradient: 'from-emerald-50 via-emerald-50/50 to-transparent',
+    gradient: 'from-emerald-500/15 via-emerald-500/5 to-transparent',
     borderColor: 'border-l-emerald-500',
-    bgColor: 'bg-white',
+    bgColor: 'bg-[#0f1a2b]',
     ctaColor: 'bg-emerald-600 hover:bg-emerald-700 text-white',
   },
   package_to_subscription: {
@@ -62,9 +62,9 @@ const UPSELL_CONFIG: Record<
     description: 'Never miss a session with a hassle-free monthly subscription. Cancel anytime.',
     cta: 'View Plans',
     href: '/dashboard/payments?tab=subscribe',
-    gradient: 'from-violet-50 via-violet-50/50 to-transparent',
+    gradient: 'from-violet-500/15 via-violet-500/5 to-transparent',
     borderColor: 'border-l-violet-500',
-    bgColor: 'bg-white',
+    bgColor: 'bg-[#0f1a2b]',
     ctaColor: 'bg-violet-600 hover:bg-violet-700 text-white',
   },
   add_second_child: {
@@ -73,9 +73,9 @@ const UPSELL_CONFIG: Record<
     description: 'Get 10% off when you add a second child — they can train together!',
     cta: 'Add Child',
     href: '/dashboard/children?add=1',
-    gradient: 'from-amber-50 via-amber-50/50 to-transparent',
+    gradient: 'from-amber-500/15 via-amber-500/5 to-transparent',
     borderColor: 'border-l-amber-500',
-    bgColor: 'bg-white',
+    bgColor: 'bg-[#0f1a2b]',
     ctaColor: 'bg-amber-600 hover:bg-amber-700 text-white',
   },
   refer_friend: {
@@ -84,9 +84,9 @@ const UPSELL_CONFIG: Record<
     description: 'Refer a friend and you both get a free session. Everybody wins!',
     cta: 'Share Link',
     href: '/dashboard/referrals',
-    gradient: 'from-rose-50 via-rose-50/50 to-transparent',
+    gradient: 'from-rose-500/15 via-rose-500/5 to-transparent',
     borderColor: 'border-l-rose-500',
-    bgColor: 'bg-white',
+    bgColor: 'bg-[#0f1a2b]',
     ctaColor: 'bg-rose-600 hover:bg-rose-700 text-white',
   },
 }
@@ -180,13 +180,15 @@ export default function UpsellBanner({ type, className = '', childName, planName
 
         <div className="relative flex items-center gap-4 px-5 py-4">
           {/* Icon */}
-          <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-white/80 backdrop-blur-sm border border-[#1d2c42]/40 flex items-center justify-center text-2xl shadow-sm">
-            {config.icon}
-          </div>
+          {config.icon && (
+            <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-white/10 border border-[#1d2c42]/40 flex items-center justify-center text-2xl">
+              {config.icon}
+            </div>
+          )}
 
           {/* Content */}
           <div className="flex-1 min-w-0">
-            <h3 className="text-sm font-bold text-[#eef2f9]">{heading}</h3>
+            <h3 data-testid="upsell-heading" className="text-sm font-bold text-[#eef2f9]">{heading}</h3>
             <p className="text-xs text-[#93a2ba] mt-0.5 leading-relaxed">{description}</p>
           </div>
 

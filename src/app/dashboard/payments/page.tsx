@@ -382,6 +382,11 @@ async function ParentPayments({
       nextPaymentAmount = Number((s.plan as unknown as SubscriptionPlan)?.amount ?? 0)
     }
   }
+  // An active membership with no renewal date stored still renews monthly:
+  // show its amount, never a bare dash (parent look, 18 Dec 2026).
+  if (!nextPaymentIso && activeSubs.length > 0) {
+    nextPaymentAmount = Number((activeSubs[0].plan as unknown as SubscriptionPlan)?.amount ?? 0) || null
+  }
   // One-off invoices the parent can pay right now (unpaid/partial/overdue
   // with a balance). Each links to the proven public /pay/[id] flow.
   const outstandingRows = toOutstandingRows(payments || [])
