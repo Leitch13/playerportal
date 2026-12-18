@@ -7,6 +7,7 @@ import { createPublicClient } from '@/lib/supabase/public'
 import { notFound, redirect } from 'next/navigation'
 import { loadClassPlaces, placesDb } from '@/lib/class-places'
 import PaidTrialForm from './PaidTrialForm'
+import { brandOnDark } from '@/lib/brand-colour'
 
 export default async function PaidTrialPage({
   params,
@@ -51,7 +52,7 @@ export default async function PaidTrialPage({
     return notFound()
   }
 
-  const primaryColor = (org.primary_color as string) || '#4ecde6'
+  const primaryColor = brandOnDark(org.primary_color as string | null)
 
   return (
     <div className="min-h-screen bg-[#060606] text-white">

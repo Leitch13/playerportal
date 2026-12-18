@@ -14,6 +14,7 @@ import AcademyApprovalLock from '@/components/AcademyApprovalLock'
 import { getOrgFeatures, featuresToArray } from '@/lib/features'
 import { adminClient as oneToOneAdmin } from '@/lib/one-to-one/db'
 import type { UserRole } from '@/lib/types'
+import { coachesClassFilter } from '@/lib/class-coaches'
 
 export default async function DashboardLayout({
   children,
@@ -115,7 +116,7 @@ export default async function DashboardLayout({
     const { data: coachGroups } = await supabase
       .from('training_groups')
       .select('id, time_slot')
-      .eq('coach_id', user.id)
+      .or(coachesClassFilter(user.id))
       .eq('day_of_week', todayName)
       .order('time_slot', { ascending: true })
     if (coachGroups && coachGroups.length > 0) {

@@ -10,6 +10,7 @@ import Link from 'next/link'
 import TrialForm from './TrialForm'
 import { freeTrialsFor } from '@/lib/free-trials'
 import { loadClassPlaces, placesDb } from '@/lib/class-places'
+import { brandOnDark } from '@/lib/brand-colour'
 
 export default async function QuickTrialPage({
   params,
@@ -122,7 +123,7 @@ export default async function QuickTrialPage({
   }
   if (offered.length === 0) redirect(`/book/${slug}#classes`)
 
-  const primaryColor = org.primary_color || '#4ecde6'
+  const primaryColor = brandOnDark(org.primary_color as string | null)
 
   return (
     <div className="min-h-screen bg-[#060606] text-white">

@@ -18,6 +18,7 @@ import {
   type ClassesRollup,
 } from '@/lib/classes-revops'
 import type { ClassesView } from '@/components/classes/ClassesRevenueStrip'
+import { classCoachNames } from '@/lib/class-coaches'
 
 // Mirrors the Waitlist page's column-duality handling (task #248/#249).
 const WAITLIST_SCHEMA_FIX_ON = process.env.WAITLIST_SCHEMA_FIX_ENABLED === 'true'
@@ -387,6 +388,7 @@ export default async function GroupsPage({
                         time_slot: g.time_slot,
                         location: g.location,
                         coach_id: g.coach_id,
+                        extra_coach_ids: (g as unknown as { extra_coach_ids?: string[] | null }).extra_coach_ids ?? [],
                         max_capacity: capacity,
                         age_group: (g as unknown as { age_group: string | null }).age_group,
                         description: (g as unknown as { description: string | null }).description,
@@ -408,7 +410,7 @@ export default async function GroupsPage({
                         // Migration 103 — publish state (absent/true => visible).
                         is_published: (g as unknown as { is_published: boolean | null }).is_published ?? true,
                       }}
-                      coachName={coach?.full_name || null}
+                      coachName={classCoachNames(coach?.full_name || null, (g as unknown as { extra_coach_ids?: string[] | null }).extra_coach_ids, coaches || [])}
                       enrolled={enrolled}
                       isAdmin={isAdmin}
                       noPrice={noPriceIds.has(g.id as string)}

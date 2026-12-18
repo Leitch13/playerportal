@@ -14,6 +14,7 @@ import { createClient as createServiceClient } from '@supabase/supabase-js'
 import { ageOn, latestClassDate } from '@/lib/class-register'
 import { paidTrialPence } from '@/lib/trial-booking'
 import { loadClassPlaces, placesDb, overBy, overLine, upcomingClassDates, dayPlaces, type DayPlaces } from '@/lib/class-places'
+import { classCoachNames } from '@/lib/class-coaches'
 
 export default async function GroupDetailPage({
   params,
@@ -221,6 +222,12 @@ export default async function GroupDetailPage({
   })
 
   const coach = group.coach as unknown as { id: string; full_name: string; email: string } | null
+  // More than one coach on a class (migration 131): show every coach, lead first.
+  const extraCoachIds = ((group as unknown as { extra_coach_ids?: string[] | null }).extra_coach_ids || []).filter(Boolean)
+  const { data: extraCoachRows } = extraCoachIds.length
+    ? await supabase.from('profiles').select('id, full_name').in('id', extraCoachIds)
+    : { data: [] as { id: string; full_name: string | null }[] }
+  const coachNames = classCoachNames(coach?.full_name || null, extraCoachIds, extraCoachRows || [])
   const capacity = (group.max_capacity as number) ?? 20
   const enrolled = players.length
   const fillPercent = Math.min(100, Math.round((enrolled / capacity) * 100))
@@ -287,10 +294,10 @@ export default async function GroupDetailPage({
               <div className="text-sm font-semibold">{group.location}</div>
             </div>
           )}
-          {coach && (
-            <div className="bg-[#0f1a2b] border border-[#1d2c42] rounded-2xl p-4">
-              <div className="text-xs text-white/50 mb-1">Coach</div>
-              <div className="text-sm font-semibold">{coach.full_name}</div>
+          {coachNames && (
+            <div className="bg-[#0f1a2b] border border-[#1d2c42] rounded-2xl p-4" data-testid="class-coaches">
+              <div className="text-xs text-white/50 mb-1">{coachNames.includes(' and ') ? 'Coaches' : 'Coach'}</div>
+              <div className="text-sm font-semibold">{coachNames}</div>
             </div>
           )}
         </div>

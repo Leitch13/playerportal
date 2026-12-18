@@ -95,6 +95,7 @@ export default function GroupForm({
     end_time: string | null
     location: string | null
     coach_id: string | null
+    extra_coach_ids?: string[] | null
     max_capacity: number | null
     age_group: string | null
     description: string | null
@@ -145,6 +146,8 @@ export default function GroupForm({
   const [endTime, setEndTime] = useState(initialEnd)
   const [location, setLocation] = useState(editGroup?.location || '')
   const [coachId, setCoachId] = useState(editGroup?.coach_id || '')
+  // More than one coach on a class (migration 131). The lead coach is coach_id; these are the others.
+  const [extraCoachIds, setExtraCoachIds] = useState<string[]>(editGroup?.extra_coach_ids || [])
   // Phase 1B — term assignment.
   const [termId, setTermId] = useState(editGroup?.term_id || '')
 
@@ -201,6 +204,7 @@ export default function GroupForm({
       time_slot: timeSlot,
       location: location || null,
       coach_id: coachId || null,
+      extra_coach_ids: extraCoachIds.filter((id) => id && id !== coachId),
       max_capacity: maxCapacity ? parseInt(maxCapacity) : 20,
       age_group: ageGroup || null,
       description: shortDescription || longDescription || null,
@@ -243,6 +247,7 @@ export default function GroupForm({
         setEndTime('')
         setLocation('')
         setCoachId('')
+        setExtraCoachIds([])
         setMaxCapacity('20')
         setAgeGroup('')
         setShortDescription('')
@@ -572,6 +577,29 @@ export default function GroupForm({
                 </select>
               </div>
             </div>
+
+            {coaches.filter((c) => c.id !== coachId).length > 0 && (
+              <div data-testid="class-extra-coaches">
+                <label className="block text-sm font-medium text-white/70 mb-1.5">Other coaches on this class</label>
+                <div className="flex flex-wrap gap-2">
+                  {coaches.filter((c) => c.id !== coachId).map((c) => {
+                    const on = extraCoachIds.includes(c.id)
+                    return (
+                      <button
+                        key={c.id}
+                        type="button"
+                        aria-pressed={on}
+                        onClick={() => setExtraCoachIds((ids) => (on ? ids.filter((x) => x !== c.id) : [...ids, c.id]))}
+                        className={`rounded-full border px-3 py-1.5 text-sm transition ${on ? 'border-[#38B6FF] bg-[#38B6FF]/15 text-white' : 'border-[#1d2c42] text-white/60 hover:text-white'}`}
+                      >
+                        {on ? '✓ ' : '+ '}{c.full_name}
+                      </button>
+                    )
+                  })}
+                </div>
+                <p className="mt-1.5 text-xs text-white/40">Each coach you tick sees this class and its register on their home screen.</p>
+              </div>
+            )}
 
             {/* Phase 1B — Term dropdown */}
             <div>

@@ -8,6 +8,7 @@ import { createPublicClient } from '@/lib/supabase/public'
 import Link from 'next/link'
 import { QuickBookForm } from './QuickBookForm'
 import { isQuarterlyEnabledForOrg } from '@/lib/quarterly-billing'
+import { brandOnDark } from '@/lib/brand-colour'
 
 export default async function QuickBookPage({
   params,
@@ -167,7 +168,7 @@ export default async function QuickBookPage({
     plans = orgPlans
   }
 
-  const primaryColor = org.primary_color || '#4ecde6'
+  const primaryColor = brandOnDark(org.primary_color as string | null)
   const coach = group.coach as unknown as { full_name: string } | null
 
   return (

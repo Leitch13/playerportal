@@ -18,6 +18,7 @@ import { isPremiumBookingOrg } from '@/lib/premium-booking'
 import TidyClassList from './TidyClassList'
 import { isTidyBookingOrg } from '@/lib/tidy-booking'
 import { classesForProgramme, programmeTitle } from '@/lib/programme-filter'
+import { brandOnDark } from '@/lib/brand-colour'
 
 export async function generateMetadata({
   params,
@@ -174,7 +175,7 @@ export default async function PublicBookingPage({
         ['admin', 'coach'].includes((viewerProfile?.role as string) || '')
     }
     if (!isOwnerPreview) {
-      const primary = (org.primary_color as string) || '#4ecde6'
+      const primary = brandOnDark(org.primary_color as string | null)
       return (
         <div className="min-h-screen flex items-center justify-center bg-[#060606] text-white px-4">
           <div
@@ -383,7 +384,8 @@ export default async function PublicBookingPage({
   const sortedGroups = programmeOnly ?? allSortedGroups
   const programmeName = programmeOnly && typeof sp.programme === 'string' ? programmeTitle(sp.programme) : null
 
-  const primaryColor = org.primary_color || '#4ecde6'
+  // brandOnDark: a near-black brand colour vanished on this black page (23 Academy, 18 Dec 2026).
+  const primaryColor = brandOnDark(org.primary_color as string | null)
   // Dark text on a light brand colour (Lewis Black's is white), white text on a dark one.
   const textOnBrand = isLightColour(primaryColor) ? '#0a0a0a' : '#ffffff'
 

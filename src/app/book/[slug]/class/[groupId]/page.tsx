@@ -10,6 +10,7 @@ import StickyBookBar from './StickyBookBar'
 import { isQuarterlyEnabledForOrg } from '@/lib/quarterly-billing'
 import ClassWaitlistCTA from './ClassWaitlistCTA'
 import TermInfo from '@/components/TermInfo'
+import { brandOnDark } from '@/lib/brand-colour'
 
 const CLASS_TYPE_CONFIG: Record<string, { label: string; gradient: string; color: string }> = {
   group: { label: 'Group Session', gradient: 'from-blue-600/30 via-blue-900/20 to-transparent', color: '#3b82f6' },
@@ -184,7 +185,7 @@ export default async function ClassBookingPage({
     return ranked[0].id
   })()
 
-  const primaryColor = org.primary_color || '#4ecde6'
+  const primaryColor = brandOnDark(org.primary_color as string | null)
   const price = group.price_per_session as number | null
   const rawTrialPrice = group.trial_price as number | null
   const classType = (group.class_type as string) || 'group'

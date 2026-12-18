@@ -57,6 +57,7 @@ import {
   formatAgeLabel,
 } from '@/lib/parent-hub-metrics'
 import { REPORT_VISIBILITY_ENABLED, REPORT_NOTIFICATION_TYPES } from '@/lib/report-visibility'
+import { coachesClassFilter } from '@/lib/class-coaches'
 
 export default async function DashboardPage() {
   const supabase = await createClient()
@@ -2369,7 +2370,7 @@ async function CoachDashboard({ userId, name, orgId }: { userId: string; name: s
   const { data: myGroups } = await supabase
     .from('training_groups')
     .select('id, name, day_of_week, time_slot, location')
-    .eq('coach_id', userId)
+    .or(coachesClassFilter(userId))
 
   const myGroupIds = (myGroups || []).map((g) => g.id)
 

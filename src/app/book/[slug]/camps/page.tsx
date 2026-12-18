@@ -4,6 +4,7 @@ import { createPublicClient } from '@/lib/supabase/public'
 import { createClient as createServiceClient } from '@supabase/supabase-js'
 import Link from 'next/link'
 import { sellsSingleDays, formatCampDays } from '@/lib/flexible-camps'
+import { brandOnDark } from '@/lib/brand-colour'
 
 type Camp = {
   id: string
@@ -77,7 +78,7 @@ export default async function CampsListingPage({
     .gte('end_date', today)
     .order('start_date')
 
-  const primaryColor = org.primary_color || '#4ecde6'
+  const primaryColor = brandOnDark(org.primary_color as string | null)
 
   // Seats taken per camp (pending + paid, matching the camp page and the
   // checkout's capacity check). The card used to show nothing about

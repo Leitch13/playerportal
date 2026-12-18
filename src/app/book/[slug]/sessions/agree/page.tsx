@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { adminClient } from '@/lib/one-to-one/db'
 import { setupLinkState } from '@/lib/one-to-one/agree'
 import AgreeAndPay from './AgreeAndPay'
+import { brandOnDark } from '@/lib/brand-colour'
 
 export const dynamic = 'force-dynamic'
 
@@ -24,7 +25,7 @@ export default async function AgreePage({ params, searchParams }: { params: Prom
   if (!org) notFound()
   const link = await setupLinkState(cs)
   if (link.organisationId && link.organisationId !== org.id) notFound()
-  const primary = (org.primary_color as string) || '#4ecde6'
+  const primary = brandOnDark(org.primary_color as string | null)
 
   return (
     <main className="min-h-screen bg-[#080e18] text-white" style={{ backgroundImage: `radial-gradient(60rem 28rem at 50% -8rem, ${primary}24, transparent 70%)` }}>

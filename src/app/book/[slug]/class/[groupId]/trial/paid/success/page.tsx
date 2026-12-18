@@ -2,6 +2,7 @@ import Link from 'next/link'
 // Auth-contamination fix — fully public read surface; use the
 // pure-anon client. See src/lib/supabase/public.ts.
 import { createPublicClient } from '@/lib/supabase/public'
+import { brandOnDark } from '@/lib/brand-colour'
 
 export default async function PaidTrialSuccessPage({
   params,
@@ -23,7 +24,7 @@ export default async function PaidTrialSuccessPage({
     .eq('id', groupId)
     .single()
 
-  const primaryColor = (org?.primary_color as string) || '#4ecde6'
+  const primaryColor = brandOnDark(org?.primary_color as string | null)
 
   return (
     <div className="min-h-screen bg-[#060606] text-white flex items-center justify-center px-4">

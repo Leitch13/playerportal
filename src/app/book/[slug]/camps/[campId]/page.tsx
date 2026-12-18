@@ -20,6 +20,7 @@ import { BOOKING_MODE_FLEXIBLE_DAYS, FLEXIBLE_CAMPS_ENABLED, sellsSingleDays, wh
 import { loadCampSeats } from '@/lib/camp-seats'
 import { campExtrasOffered } from '@/lib/camp-extras'
 import { campDayCount as getCampDayCount } from '@/lib/camps-edit'
+import { brandOnDark } from '@/lib/brand-colour'
 
 type ScheduleDay = {
   day: string
@@ -193,7 +194,7 @@ export default async function CampDetailPage({
     campDays = (cdData || []) as CampDayRow[]
   }
 
-  const primaryColor = org.primary_color || '#4ecde6'
+  const primaryColor = brandOnDark(org.primary_color as string | null)
   // A day-by-day camp may have days switched off: describe only the days it runs.
   const onDates = isFlexibleCamp ? campDays.filter((d) => d.is_available).map((d) => d.date) : []
   const days = onDates.length ? onDates.length : getDurationDays(c.start_date, c.end_date)

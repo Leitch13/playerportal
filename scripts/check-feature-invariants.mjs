@@ -33,6 +33,14 @@ const FEATURES = [
   ['Camps: the camp page reads each booking\'s backup contact', `${D}/camps/[campId]/page.tsx`, ['latestBackups(', 'CAMP_BACKUP_ACTION', 'backup_phone: backups.get(b.id)']],
   ['Camps: a booked family can add a backup contact from a link', `${A}/api/camps/backup-contact/route.ts`, ['backupContactProblem(', "source: 'link'", 'parentPhone: booking.parent_phone']],
   ['Camps: the add-a-backup page', `${A}/book/[slug]/camps/backup/[bookingId]/page.tsx`, ['camp-backup-page', '<BackupContactForm']],
+  // More than one coach on a class (23 Academy, 18 Dec 2026). Migration 131 extra_coach_ids.
+  ['Classes: tick other coaches on a class', `${D}/groups/GroupForm.tsx`, ['data-testid="class-extra-coaches"', 'extra_coach_ids: extraCoachIds.filter(']],
+  ['Classes: the class list shows every coach', `${D}/groups/page.tsx`, ['classCoachNames(', 'extra_coach_ids: (g as unknown']],
+  ['Class page: shows every coach', `${D}/groups/[id]/page.tsx`, ['data-testid="class-coaches"', 'classCoachNames(']],
+  ['Coach home: classes where they are lead or another coach', `${D}/page.tsx`, ['.or(coachesClassFilter(userId))']],
+  ['Coach tab bar: next class counts every coach on it', `${D}/layout.tsx`, ['.or(coachesClassFilter(user.id))']],
+  // A near-black brand colour made Join Now and the places bars invisible (23 Academy, 18 Dec 2026).
+  ['Booking page: a too-dark brand colour is drawn white', `${A}/book/[slug]/page.tsx`, ['const primaryColor = brandOnDark(org.primary_color', 'const primary = brandOnDark(org.primary_color']],
   // Banner video on the booking page (9 Nov 2026, John's go). Migration 128 hero_video_url.
   ['Booking page: optional banner video over the hero photo, skipped on data saver / reduced motion', 'src/components/BookingPageHero.tsx', ['function HeroVideo(', 'conn.saveData === true', 'prefers-reduced-motion: reduce', 'orgHeroVideo && <HeroVideo src={orgHeroVideo} />']],
   ['Booking page: passes the banner video to the hero', `${A}/book/[slug]/page.tsx`, ['orgHeroVideo={']],

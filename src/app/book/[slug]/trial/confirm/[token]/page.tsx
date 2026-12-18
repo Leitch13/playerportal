@@ -2,6 +2,7 @@ import { createClient } from '@supabase/supabase-js'
 import Link from 'next/link'
 import { findPending, linkExpired, datePassed } from '@/lib/trial-email-confirm'
 import ConfirmTrialButton from './ConfirmTrialButton'
+import { brandOnDark } from '@/lib/brand-colour'
 
 export const dynamic = 'force-dynamic'
 export const metadata = { robots: { index: false, follow: false } }
@@ -17,7 +18,7 @@ export default async function ConfirmTrialPage({ params }: { params: Promise<{ s
   })
   const pending = await findPending(sb, token)
   const { data: org } = await sb.from('organisations').select('name, primary_color').ilike('slug', slug).maybeSingle()
-  const color = (org?.primary_color as string | null) || '#4ecde6'
+  const color = brandOnDark(org?.primary_color as string | null)
   const academy = (org?.name as string | null) || pending?.trial.orgName || 'the academy'
   const bookUrl = `/book/${encodeURIComponent(slug)}`
 

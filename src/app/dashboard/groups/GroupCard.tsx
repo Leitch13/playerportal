@@ -32,6 +32,7 @@ interface GroupData {
   end_time: string | null
   location: string | null
   coach_id: string | null
+  extra_coach_ids?: string[] | null
   max_capacity: number
   age_group: string | null
   description: string | null

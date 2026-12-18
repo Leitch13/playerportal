@@ -4,6 +4,7 @@
 import { createPublicClient } from '@/lib/supabase/public'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
+import { brandOnDark } from '@/lib/brand-colour'
 
 /**
  * Public T&Cs page for an academy. Shows whatever the academy admin set in
@@ -28,7 +29,7 @@ export default async function AcademyTermsPage({
 
   if (!org) notFound()
 
-  const primaryColor = (org.primary_color as string) || '#4ecde6'
+  const primaryColor = brandOnDark(org.primary_color as string | null)
   const hasCustomTerms = !!(org.terms_text as string | null | undefined)?.trim()
 
   return (

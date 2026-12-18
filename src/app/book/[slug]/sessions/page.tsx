@@ -4,6 +4,7 @@ import { adminClient, getCoaches, getSettings, getVenues, loadAvailability, gbp 
 import { freeSessions } from '@/lib/one-to-one/availability'
 import { addDays, todayLondon } from '@/lib/one-to-one/time'
 import BookSessions from './BookSessions'
+import { brandOnDark } from '@/lib/brand-colour'
 
 export const dynamic = 'force-dynamic'
 
@@ -45,7 +46,7 @@ export default async function SessionsPage({ params, searchParams }: { params: P
     const { data: s } = await admin.from('coaching_sessions').select('guest_child_name, session_date, start_minutes, coach_id, venue_id, status').eq('id', sp.session).eq('organisation_id', org.id).maybeSingle()
     if (s) booked = { childName: s.guest_child_name || 'Your child', date: s.session_date, startMinutes: s.start_minutes, coach: first(s.coach_id), venue: venues.find((v) => v.id === s.venue_id)?.name || '' }
   }
-  const primary = (org.primary_color as string) || '#4ecde6'
+  const primary = brandOnDark(org.primary_color as string | null)
 
   return (
     <main className="min-h-screen bg-[#080e18] text-white" style={{ backgroundImage: `radial-gradient(60rem 28rem at 50% -8rem, ${primary}24, transparent 70%)` }}>
