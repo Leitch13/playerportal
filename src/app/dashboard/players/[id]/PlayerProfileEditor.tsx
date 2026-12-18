@@ -29,6 +29,10 @@ export default function PlayerProfileEditor({ player }: { player: PlayerData }) 
   const [saving, setSaving] = useState(false)
   const [success, setSuccess] = useState('')
 
+  // The academy can correct a child's name (WLFA, 18 Dec 2026: nobody could, so
+  // Raymond → Leyton Knox needed a database change). Parents still can't.
+  const [firstName, setFirstName] = useState(player.first_name || '')
+  const [lastName, setLastName] = useState(player.last_name || '')
   const [photoUrl, setPhotoUrl] = useState<string | null>(player.photo_url || null)
   const [position, setPosition] = useState(player.position || '')
   const [dob, setDob] = useState(player.date_of_birth || '')
@@ -41,12 +45,15 @@ export default function PlayerProfileEditor({ player }: { player: PlayerData }) 
   const [notes, setNotes] = useState(player.notes || '')
 
   async function handleSave() {
+    if (!firstName.trim() || !lastName.trim()) { alert('Please give the child a first and last name.'); return }
     setSaving(true)
     const supabase = createClient()
 
     const { error } = await supabase
       .from('players')
       .update({
+        first_name: firstName.trim(),
+        last_name: lastName.trim(),
         photo_url: photoUrl || null,
         position: position || null,
         date_of_birth: dob || null,
@@ -84,7 +91,7 @@ export default function PlayerProfileEditor({ player }: { player: PlayerData }) 
         {player.emergency_contact_name && <p><span className="text-[#93a2ba]">Emergency:</span> {player.emergency_contact_name} {player.emergency_contact_phone && `— ${player.emergency_contact_phone}`}</p>}
         {player.notes && <p><span className="text-[#93a2ba]">Notes:</span> {player.notes}</p>}
         <div className="pt-2 flex items-center gap-2">
-          <button onClick={() => setEditing(true)} className="text-sm text-primary hover:underline">Edit Profile</button>
+          <button onClick={() => setEditing(true)} data-testid="player-edit-profile" className="inline-flex min-h-[40px] items-center rounded-[10px] bg-[#4ecde6] px-4 text-sm font-semibold text-[#04141a] transition-colors hover:bg-[#8fe3f2]">Edit profile</button>
           {success && <span className="text-sm text-accent">{success}</span>}
         </div>
       </div>
@@ -125,6 +132,14 @@ export default function PlayerProfileEditor({ player }: { player: PlayerData }) 
       </div>
 
       <div className="grid grid-cols-2 gap-3">
+        <div>
+          <label htmlFor="player-first-name" className="block text-xs text-[#93a2ba] mb-0.5">First name</label>
+          <input id="player-first-name" data-testid="player-first-name" type="text" value={firstName} onChange={(e) => setFirstName(e.target.value)} className={inputClass} />
+        </div>
+        <div>
+          <label htmlFor="player-last-name" className="block text-xs text-[#93a2ba] mb-0.5">Last name</label>
+          <input id="player-last-name" data-testid="player-last-name" type="text" value={lastName} onChange={(e) => setLastName(e.target.value)} className={inputClass} />
+        </div>
         <div>
           <label className="block text-xs text-[#93a2ba] mb-0.5">DOB</label>
           <input type="date" value={dob} onChange={(e) => setDob(e.target.value)} className={inputClass} />
