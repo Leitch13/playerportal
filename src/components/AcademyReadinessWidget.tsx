@@ -181,7 +181,7 @@ function ReadinessRow({ item }: { item: ReadinessItem }) {
                   on hover or keyboard focus; no client JS needed. */}
               <span
                 role="tooltip"
-                className="invisible opacity-0 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 transition-opacity duration-150 pointer-events-none absolute z-20 top-full left-0 mt-2 w-72 p-3 rounded-xl bg-[#080e18] border border-white/10 shadow-xl text-xs leading-relaxed text-white/75"
+                className="hidden group-hover:block group-focus-within:block pointer-events-none absolute z-20 top-full right-0 sm:right-auto sm:left-0 mt-2 w-56 sm:w-72 max-w-[calc(100vw-2rem)] p-3 rounded-xl bg-[#080e18] border border-white/10 shadow-xl text-xs leading-relaxed text-white/75"
               >
                 {tooltipBody}
               </span>

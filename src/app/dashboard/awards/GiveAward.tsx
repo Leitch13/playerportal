@@ -211,7 +211,7 @@ export default function GiveAward({
         <button
           type="submit"
           disabled={saving || !playerId || !awardType}
-          className="w-full sm:w-auto bg-[#0f1a2b] text-black font-semibold rounded-lg px-6 py-2.5 text-sm hover:bg-white/90 disabled:opacity-40 disabled:cursor-not-allowed transition"
+          className="w-full sm:w-auto bg-[#4ecde6] text-[#04141a] font-semibold rounded-lg px-6 py-2.5 text-sm hover:bg-[#7dddf0] disabled:bg-[#293b58] disabled:text-[#c3cee0] disabled:cursor-not-allowed transition"
         >
           {saving ? 'Saving...' : 'Give Award'}
         </button>

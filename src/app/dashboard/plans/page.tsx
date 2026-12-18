@@ -19,15 +19,14 @@ export default async function PlansPage() {
     .order('class_type', { ascending: true })
     .order('amount', { ascending: true })
 
-  // Names for the classes any class-specific plan is attached to. Without
-  // these the list could only show an id, which tells an academy nothing.
-  const classIds = [...new Set((plans || []).map((p) => p.training_group_id).filter(Boolean))] as string[]
-  const { data: groups } = classIds.length
-    ? await supabase
-        .from('training_groups')
-        .select('id, name, day_of_week, time_slot')
-        .in('id', classIds)
-    : { data: [] }
+  // Every class, with its type: the list shows which classes each plan lands on
+  // ("Shows on …"), worked out with the booking page's own rule (src/lib/class-prices.ts).
+  // Kyle's 1-2-1 class showed Kicks Klub's £36 and nobody could see why (18 Dec 2026).
+  const { data: groups } = await supabase
+    .from('training_groups')
+    .select('id, name, day_of_week, time_slot, class_type')
+    .eq('organisation_id', orgId)
+    .order('name')
 
   return (
     <div className="space-y-6 text-white">
@@ -49,7 +48,7 @@ export default async function PlansPage() {
           class_type: string | null
           training_group_id: string | null
         }>}
-        classes={(groups || []) as Array<{ id: string; name: string; day_of_week: string | null; time_slot: string | null }>}
+        classes={(groups || []) as Array<{ id: string; name: string; day_of_week: string | null; time_slot: string | null; class_type: string | null }>}
       />
     </div>
   )

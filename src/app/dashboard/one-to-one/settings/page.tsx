@@ -13,8 +13,8 @@ export default async function OneToOneSettingsPage() {
   const s = await getSettings(admin, orgId)
   const cal = calendarUrl(userId, process.env.NEXT_PUBLIC_APP_URL || 'https://www.theplayerportal.net')
   return (
-    <div className="grid gap-4 md:grid-cols-2 md:gap-5">
-      <div className={`${cardCls} p-5 sm:p-6`}>
+    <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2 md:gap-5">
+      <div className={`${cardCls} min-w-0 p-5 sm:p-6`}>
         <h2 className={headingCls}>Prices and session length</h2>
         <ActionForm action="settings.save" submitLabel="Save" className="mt-3">
           <div className="grid grid-cols-2 gap-3">
@@ -25,7 +25,7 @@ export default async function OneToOneSettingsPage() {
           </div>
         </ActionForm>
       </div>
-      <div className={`${cardCls} p-5 sm:p-6`}>
+      <div className={`${cardCls} min-w-0 p-5 sm:p-6`}>
         <h2 className={headingCls}>How the month works <span className="ml-1 font-sans text-xs font-normal text-[#a9b6ca]">the same for every academy</span></h2>
         <ul className="mt-3 space-y-2.5 text-[13px] leading-relaxed text-[#c4cfdf] [&>li]:relative [&>li]:pl-4 [&>li]:before:absolute [&>li]:before:left-0 [&>li]:before:top-[0.6em] [&>li]:before:h-1.5 [&>li]:before:w-1.5 [&>li]:before:rounded-full [&>li]:before:bg-[#4ecde6]">
           <li>Regulars roll forward. Parents get a notice of next month&apos;s dates on the 20th, not a menu.</li>
@@ -36,12 +36,12 @@ export default async function OneToOneSettingsPage() {
         </ul>
         <p className="mt-3 text-[11px] text-[#8c9ab0]">Nothing on this page charges anyone. Charges come from the 1st-of-month run, and every one shows on the parent&apos;s page and yours.</p>
       </div>
-      <div className={`${cardCls} p-5 sm:p-6 md:col-span-2`}>
+      <div className={`${cardCls} min-w-0 p-5 sm:p-6 md:col-span-2`}>
         <h2 className={headingCls}>Calendars <span className="ml-1 font-sans text-xs font-normal text-[#a9b6ca]">every 1-2-1 session, on a phone</span></h2>
         <p className="mt-2 text-[13px] leading-relaxed text-[#c4cfdf]">Subscribe once and the calendar keeps itself up to date: new regulars, one-off bookings, moves and cancellations show within the hour. Each coach has their own feed on their <Link href="/dashboard/my-sessions" className="text-[#4ecde6]">My 1-2-1s</Link> page, and each parent on theirs. This one is the whole academy.</p>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <a href={cal.webcal} className="inline-flex h-10 items-center rounded-[10px] bg-[#4ecde6] px-4 text-[13px] font-semibold text-[#04141a] transition-colors hover:bg-[#8fe3f2]">Add the academy calendar to this phone</a>
-          <code className="max-w-full overflow-x-auto rounded-lg border border-[#293b58] bg-[#080e18] px-2 py-1 text-[11px] text-white/60">{cal.https}</code>
+          <code className="min-w-0 max-w-full flex-1 basis-64 break-all rounded-lg border border-[#293b58] bg-[#080e18] px-2 py-1 text-[11px] text-white/60">{cal.https}</code>
         </div>
         <p className="mt-2 text-[11px] text-[#8c9ab0]">Google Calendar: Other calendars, From URL, paste the link. The link is private to your login; don&apos;t forward it.</p>
       </div>

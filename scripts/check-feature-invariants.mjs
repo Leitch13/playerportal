@@ -43,6 +43,8 @@ const FEATURES = [
   ['Booking page: a too-dark brand colour is drawn white', `${A}/book/[slug]/page.tsx`, ['const primaryColor = brandOnDark(org.primary_color', 'const primary = brandOnDark(org.primary_color']],
   // Academies can correct a child's name; the Edit profile button is a real button (WLFA, 18 Dec 2026).
   ['Player page: academy can edit the child\'s first and last name', `${D}/players/[id]/PlayerProfileEditor.tsx`, ['data-testid="player-first-name"', 'data-testid="player-last-name"', 'first_name: firstName.trim()', 'data-testid="player-edit-profile"']],
+  // Plans say which classes they land on, by the booking page's rule (23 Academy, 18 Dec 2026).
+  ['Plans & Pricing: each plan shows which classes it lands on', `${D}/plans/PlanManager.tsx`, ['data-testid="plan-shows-on"', 'data-testid="new-plan-shows-on"', 'pricesForClass(priceRows, c)', 'Which classes get this price?']],
   // Banner video on the booking page (9 Nov 2026, John's go). Migration 128 hero_video_url.
   ['Booking page: optional banner video over the hero photo, skipped on data saver / reduced motion', 'src/components/BookingPageHero.tsx', ['function HeroVideo(', 'conn.saveData === true', 'prefers-reduced-motion: reduce', 'orgHeroVideo && <HeroVideo src={orgHeroVideo} />']],
   ['Booking page: passes the banner video to the hero', `${A}/book/[slug]/page.tsx`, ['orgHeroVideo={']],

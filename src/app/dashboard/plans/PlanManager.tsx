@@ -5,6 +5,7 @@ import { PALETTE_ICON_PATHS } from '@/components/ui/PaletteIcon'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { canDeletePlan } from '@/lib/plan-delete-guard'
+import { pricesForClass } from '@/lib/class-prices'
 
 interface Plan {
   id: string
@@ -36,7 +37,7 @@ const CLASS_TYPES = [
 
 const inputCls = 'w-full px-3 py-2.5 bg-[#142236] border border-[#293b58] rounded-xl text-white placeholder:text-white/30 focus:outline-none focus:ring-2 focus:ring-[#4ecde6]/30 focus:border-[#4ecde6]/50 transition-all'
 
-interface ClassRef { id: string; name: string; day_of_week: string | null; time_slot: string | null }
+interface ClassRef { id: string; name: string; day_of_week: string | null; time_slot: string | null; class_type?: string | null }
 
 export default function PlanManager({
   orgId,
@@ -169,6 +170,20 @@ export default function PlanManager({
   const statNum = 'font-display text-[28px] font-extrabold leading-none tracking-[-0.02em] tabular-nums sm:text-[32px]'
   const sectionHeading = 'mb-2 flex items-baseline gap-2 font-display text-[17px] font-bold tracking-[-0.01em] text-[#eef2f9]'
 
+  // Which classes each plan actually lands on, by the booking page's own rule.
+  const priceRows = plans.map((p) => ({ ...p, active: p.is_active }))
+  const showsOn = (plan: Plan) => (plan.is_active ? classes.filter((c) => pricesForClass(priceRows, c).prices.some((x) => x.id === plan.id)) : [])
+  const classLabel = (c: ClassRef) => `${c.name}${c.day_of_week ? ` (${c.day_of_week.slice(0, 3)})` : ''}`
+  const classList = (list: ClassRef[]) => list.length <= 6 ? list.map(classLabel).join(', ') : `${list.slice(0, 6).map(classLabel).join(', ')} and ${list.length - 6} more`
+  const showsOnLine = (plan: Plan) => {
+    if (!plan.is_active) return null
+    const on = showsOn(plan)
+    return on.length
+      ? <p data-testid="plan-shows-on" className="mt-1 text-[12.5px] leading-snug text-[#a9b6ca]">Shows on {on.length} {on.length === 1 ? 'class' : 'classes'}: <span className="text-[#eef2f9]">{classList(on)}</span></p>
+      : <p data-testid="plan-shows-on" className="mt-1 text-[12.5px] leading-snug text-[#d8a95a]">Shows on no classes, so parents can&apos;t see this price anywhere.</p>
+  }
+  const newPlanClasses = classes.filter((c) => c.class_type === newClassType && !plans.some((p) => p.is_active && p.training_group_id === c.id))
+
   const planRow = (plan: Plan, where: React.ReactNode | null, editHref: string) => (
     <li key={plan.id} className={`flex flex-col gap-2.5 px-4 py-4 sm:flex-row sm:items-center sm:gap-4 sm:px-5 ${plan.is_active ? '' : 'opacity-60'}`}>
       <div className="min-w-0 flex-1">
@@ -179,6 +194,7 @@ export default function PlanManager({
             {!where && [sessionsLabel(plan.sessions_per_week), plan.description].filter(Boolean).join(' · ')}
           </p>
         )}
+        {showsOnLine(plan)}
       </div>
       <div className="flex flex-wrap items-center gap-3 sm:flex-nowrap sm:gap-4">
         <p className="text-sm tabular-nums text-[#eef2f9] sm:w-28 sm:text-right">
@@ -244,7 +260,7 @@ export default function PlanManager({
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-[#a9b6ca]">
-          {plans.length === 0 ? 'No plans yet.' : `${onSale} on sale${plans.length - onSale > 0 ? ` · ${plans.length - onSale} switched off` : ''}. A plan shows on every class of its type.`}
+          {plans.length === 0 ? 'No plans yet.' : `${onSale} on sale${plans.length - onSale > 0 ? ` · ${plans.length - onSale} switched off` : ''}. Each plan says which classes parents will see it on.`}
         </p>
         {!showAdd && (
           <button onClick={() => setShowAdd(true)} className="inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-[#4ecde6] px-4 text-[13px] font-semibold text-[#04141a] transition-colors hover:bg-[#8fe3f2]">
@@ -323,12 +339,15 @@ export default function PlanManager({
           <h3 className="font-display text-[17px] font-bold text-white">New Plan</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <div>
-              <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8c9ab0]">Class Type *</label>
+              <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8c9ab0]">Which classes get this price? *</label>
               <select value={newClassType} onChange={(e) => setNewClassType(e.target.value)} className={inputCls + ' appearance-none'}>
                 {CLASS_TYPES.map(t => (
-                  <option key={t.value} value={t.value} className="bg-[#142236]">{t.label}</option>
+                  <option key={t.value} value={t.value} className="bg-[#142236]">Every {t.label} class</option>
                 ))}
               </select>
+              {newPlanClasses.length
+                ? <p data-testid="new-plan-shows-on" className="mt-1.5 text-[12.5px] leading-snug text-[#a9b6ca]">This price will show on {newPlanClasses.length} {newPlanClasses.length === 1 ? 'class' : 'classes'}: <span className="text-[#eef2f9]">{classList(newPlanClasses)}</span></p>
+                : <p data-testid="new-plan-shows-on" className="mt-1.5 text-[12.5px] leading-snug text-[#d8a95a]">No classes are this type yet, so parents won&apos;t see this price anywhere.</p>}
             </div>
             <div>
               <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8c9ab0]">Plan Name *</label>

@@ -305,7 +305,7 @@ export default function SessionRunner({
       )}
 
       {/* Bottom bar */}
-      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-[#1d2c42] px-4 py-3 z-50">
+      <div className="fixed bottom-0 left-0 right-0 bg-[#0b1220] border-t border-[#1d2c42] px-4 py-3 z-50">
         <div className="max-w-2xl mx-auto">
           {/* Progress dots */}
           <div className="flex items-center justify-center gap-2 mb-3">
@@ -314,7 +314,7 @@ export default function SessionRunner({
                 key={tab.key}
                 onClick={() => setActiveTab(tab.key)}
                 className={`w-2.5 h-2.5 rounded-full transition-colors ${
-                  activeTab === tab.key ? 'bg-primary' : 'bg-border'
+                  activeTab === tab.key ? 'bg-[#4ecde6]' : 'bg-[#293b58]'
                 }`}
                 aria-label={tab.label}
               />
@@ -322,13 +322,13 @@ export default function SessionRunner({
           </div>
 
           {error && (
-            <p className="text-sm text-red-600 text-center mb-2">{error}</p>
+            <p className="text-sm text-[#f19a94] text-center mb-2">{error}</p>
           )}
 
           <button
             onClick={handleSave}
             disabled={saving}
-            className="w-full py-3 bg-accent text-white rounded-xl text-sm font-semibold hover:bg-accent/90 transition-colors disabled:opacity-50"
+            className="w-full py-3 bg-[#4ecde6] text-[#04141a] rounded-xl text-sm font-semibold hover:bg-accent/90 transition-colors disabled:opacity-50"
           >
             {saving ? 'Saving...' : 'Save & Complete Session'}
           </button>
@@ -361,13 +361,13 @@ function AttendanceTab({
         <div className="flex gap-2">
           <button
             onClick={() => markAll(true)}
-            className="px-3 py-1.5 bg-green-50 text-green-700 rounded-lg text-xs font-medium hover:bg-green-100 transition-colors"
+            className="px-3 py-1.5 border border-[#67c79a]/40 bg-[#67c79a]/10 text-[#8fdcb6] rounded-lg text-xs font-medium hover:bg-[#67c79a]/20 transition-colors"
           >
             Mark All Present
           </button>
           <button
             onClick={() => markAll(false)}
-            className="px-3 py-1.5 bg-red-50 text-red-700 rounded-lg text-xs font-medium hover:bg-red-100 transition-colors"
+            className="px-3 py-1.5 border border-[#e0736d]/40 bg-[#e0736d]/10 text-[#f19a94] rounded-lg text-xs font-medium hover:bg-[#e0736d]/20 transition-colors"
           >
             Mark All Absent
           </button>
@@ -383,8 +383,8 @@ function AttendanceTab({
               onClick={() => toggleAttendance(p.id)}
               className={`flex items-center gap-3 p-3 rounded-xl border-2 transition-all ${
                 present
-                  ? 'border-green-400 bg-green-50'
-                  : 'border-red-300 bg-red-50'
+                  ? 'border-[#67c79a] bg-[#122a26]'
+                  : 'border-[#e0736d] bg-[#2a1719]'
               }`}
             >
               <PlayerAvatar
@@ -394,12 +394,12 @@ function AttendanceTab({
                 size="sm"
               />
               <div className="text-left min-w-0">
-                <p className="text-sm font-medium truncate">
+                <p className="text-sm font-medium truncate text-[#eef2f9]">
                   {p.first_name} {p.last_name}
                 </p>
                 <p
                   className={`text-xs font-medium ${
-                    present ? 'text-green-600' : 'text-red-600'
+                    present ? 'text-[#8fdcb6]' : 'text-[#f19a94]'
                   }`}
                 >
                   {present ? 'Present' : 'Absent'}

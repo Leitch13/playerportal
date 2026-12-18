@@ -186,7 +186,7 @@ export default async function ReportsPage() {
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
         <Card>
           <div className="text-center">
-            <div className="text-2xl font-bold text-primary">{(players || []).length}</div>
+            <div className="text-2xl font-bold text-[#eef2f9]">{(players || []).length}</div>
             <div className="text-xs text-[#93a2ba]">Total Players</div>
           </div>
         </Card>
@@ -238,7 +238,7 @@ export default async function ReportsPage() {
           ) : (
             <div className="overflow-x-auto max-h-80 overflow-y-auto">
               <table className="w-full text-sm">
-                <thead className="sticky top-0 bg-white dark:bg-[#142236]">
+                <thead className="sticky top-0 bg-[#142236] text-[#93a2ba]">
                   <tr className="border-b border-[#1d2c42]">
                     <th className="text-left py-1.5 font-medium">Player</th>
                     <th className="text-center py-1.5 font-medium">Sessions</th>
@@ -280,7 +280,7 @@ export default async function ReportsPage() {
           ) : (
             <div className="overflow-x-auto max-h-80 overflow-y-auto">
               <table className="w-full text-sm">
-                <thead className="sticky top-0 bg-white dark:bg-[#142236]">
+                <thead className="sticky top-0 bg-[#142236] text-[#93a2ba]">
                   <tr className="border-b border-[#1d2c42]">
                     <th className="text-left py-1.5 font-medium">Parent</th>
                     <th className="text-right py-1.5 font-medium">Due</th>
@@ -290,7 +290,7 @@ export default async function ReportsPage() {
                 </thead>
                 <tbody>
                   {parentPayments.map((p) => (
-                    <tr key={p.id} className={`border-b border-[#1d2c42] last:border-0 ${p.hasOverdue ? 'bg-red-50 dark:bg-red-900/10' : ''}`}>
+                    <tr key={p.id} className={`border-b border-[#1d2c42] last:border-0 ${p.hasOverdue ? 'bg-[#e0736d]/10' : ''}`}>
                       <td className="py-1.5">
                         {p.full_name}
                         {p.hasOverdue && <span className="text-xs text-danger ml-1">OVERDUE</span>}
@@ -322,11 +322,11 @@ export default async function ReportsPage() {
                   <div className="flex items-center gap-2">
                     <div className="w-32 bg-[#142236] rounded-full h-2">
                       <div
-                        className="h-2 rounded-full bg-primary transition-all"
+                        className="h-2 rounded-full bg-[#4ecde6] transition-all"
                         style={{ width: `${Math.min(100, (g.count / Math.max(...groupStats.map((gs) => gs.count), 1)) * 100)}%` }}
                       />
                     </div>
-                    <span className="text-sm font-bold text-primary w-8 text-right">{g.count}</span>
+                    <span className="text-sm font-bold text-[#eef2f9] w-8 text-right">{g.count}</span>
                   </div>
                 </div>
               ))}
@@ -341,7 +341,7 @@ export default async function ReportsPage() {
           ) : (
             <div className="overflow-x-auto max-h-80 overflow-y-auto">
               <table className="w-full text-sm">
-                <thead className="sticky top-0 bg-white dark:bg-[#142236]">
+                <thead className="sticky top-0 bg-[#142236] text-[#93a2ba]">
                   <tr className="border-b border-[#1d2c42]">
                     <th className="text-left py-1.5 font-medium">Player</th>
                     <th className="text-center py-1.5 font-medium">Avg Score</th>
@@ -353,7 +353,7 @@ export default async function ReportsPage() {
                     <tr key={i} className="border-b border-[#1d2c42] last:border-0">
                       <td className="py-1.5">{p.first_name} {p.last_name}</td>
                       <td className="py-1.5 text-center">
-                        <span className={`font-bold ${p.avg >= 4 ? 'text-accent' : p.avg >= 3 ? 'text-primary' : 'text-warning'}`}>
+                        <span className={`font-bold ${p.avg >= 4 ? 'text-accent' : p.avg >= 3 ? 'text-[#eef2f9]' : 'text-warning'}`}>
                           {p.avg}
                         </span>
                       </td>

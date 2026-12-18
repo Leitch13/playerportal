@@ -529,7 +529,7 @@ export default async function PlayerReportPage({
       <ReportActions playerId={id} />
 
       {/* === PRINTABLE REPORT === */}
-      <div className="bg-white rounded-xl border border-[#1d2c42] print:border-0 print:rounded-none print:shadow-none">
+      <div className="bg-[#0b1220] rounded-xl border border-[#1d2c42] print:border-0 print:rounded-none print:shadow-none [print-color-adjust:exact] [-webkit-print-color-adjust:exact]">
         {/* Report Header */}
         <div className="border-b border-[#1d2c42] px-8 py-6 flex items-center justify-between">
           <div className="flex items-center gap-4">

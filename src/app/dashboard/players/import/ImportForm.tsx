@@ -2,7 +2,7 @@
 
 import { useState, useRef, useCallback } from 'react'
 import Card from '@/components/Card'
-import { downloadCSVTemplate } from './template'
+import { downloadCSVTemplate } from './csv-template'
 
 interface ParsedRow {
   first_name: string

@@ -151,10 +151,11 @@ export default function AdminHero({
             />
           ) : (
             <div
-              className="w-14 h-14 rounded-xl flex items-center justify-center text-2xl flex-shrink-0 border border-white/[0.08]"
-              style={{ background: `${brandColor}15` }}
+              className="w-14 h-14 rounded-xl flex items-center justify-center text-2xl font-extrabold flex-shrink-0 border border-white/[0.08]"
+              style={{ background: `${brandColor}15`, color: brandColor }}
+              aria-hidden
             >
-              
+              {(orgName || 'A').trim().charAt(0).toUpperCase()}
             </div>
           )}
           <div className="min-w-0">
