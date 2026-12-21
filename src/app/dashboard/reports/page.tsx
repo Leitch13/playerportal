@@ -4,6 +4,7 @@ import Card from '@/components/Card'
 import type { UserRole } from '@/lib/types'
 import RevenueChart from './RevenueChart'
 import GrowthChart from './GrowthChart'
+import { sumOverdue } from '@/lib/dashboard-metrics'
 
 export default async function ReportsPage() {
   const supabase = await createClient()
@@ -19,7 +20,8 @@ export default async function ReportsPage() {
     .single()
 
   const role = (profile?.role || 'parent') as UserRole
-  if (role === 'parent') redirect('/dashboard')
+  // Owners only: this page shows the academy's income and which families owe money.
+  if (role !== 'admin') redirect('/dashboard')
 
   // CRITICAL: scope every aggregate to the admin's own org. Without these
   // explicit filters, super-admins (who bypass RLS) see every academy's
@@ -87,8 +89,18 @@ export default async function ReportsPage() {
   const totalDue = (payments || []).reduce((s, p) => s + Number(p.amount), 0)
   const totalCollected = (payments || []).reduce((s, p) => s + Number(p.amount_paid || 0), 0)
   const totalOutstanding = totalDue - totalCollected
-  const overduePayments = (payments || []).filter((p) => p.status === 'overdue')
-  const overdueAmount = overduePayments.reduce((s, p) => s + (Number(p.amount) - Number(p.amount_paid || 0)), 0)
+  // Same overdue rule as the dashboard home (due date + the academy's grace days),
+  // so the two pages always show the same figure.
+  const { data: orgPolicy } = await supabase
+    .from('organisations')
+    .select('late_payment_grace_days')
+    .eq('id', orgId)
+    .single()
+  const graceDays = Number(orgPolicy?.late_payment_grace_days ?? 0) || 0
+  const overdueAmount = sumOverdue(
+    (payments || []).filter((p) => ['unpaid', 'partial', 'overdue'].includes(p.status)),
+    graceDays,
+  ).amount
 
   // ─── Revenue by Month (last 6 months) ───
   const monthlyRevenue: { label: string; collected: number; due: number }[] = []

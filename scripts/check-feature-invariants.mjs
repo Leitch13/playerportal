@@ -513,6 +513,11 @@ const FEATURES = [
   ['Drills: card shows PDF, picture, age group, full details; admins manage any drill (G&G 8 Dec)', `${A}/dashboard/drills/DrillCard.tsx`, ['data-testid="drill-pdf-link"', 'const canManage = isOwner || isAdmin', 'drill.image_url && (']],
   ['Drills: edit keeps age group and author, save errors shown', `${A}/dashboard/drills/DrillForm.tsx`, ["useState(editDrill?.age_group || '')", 'setSaveError(']],
   ['Player profile shows Academy Awards from every coach (G&G 8 Dec)', `${A}/dashboard/players/[id]/page.tsx`, ['data-testid="player-academy-awards"', ".from('academy_awards')"]],
+  ['Run session starts blank and updates a register already taken (21 Dec)', `${A}/dashboard/session/[groupId]/SessionRunner.tsx`, ['() => ({ ...savedMarks })', 'not marked yet', "onConflict: 'player_id,group_id,session_date'"]],
+  ['Reports (income, who owes) is owners only, overdue matches the home page (21 Dec)', `${A}/dashboard/reports/page.tsx`, ["if (role !== 'admin') redirect('/dashboard')", 'sumOverdue(']],
+  ['Install banner never covers sign-up, booking or pay buttons (21 Dec)', 'src/components/InstallPrompt.tsx', ["'/onboard', '/auth', '/book'", 'HIDE_ON.some(']],
+  ['Analytics counts real memberships and class places (21 Dec)', `${A}/dashboard/analytics/page.tsx`, ['value={(activeSubCount || 0).toString()}', "'group_id, player_id'"]],
+  ['The notification bell has an icon (21 Dec)', 'src/components/NotificationDropdown.tsx', ['data-testid="bell-icon"']],
   ['Discounts: webhook puts the code on the membership', `${A}/api/stripe/webhooks/route.ts`, ['redeemCodeOnSubscription(supabase, stripe, session.metadata.promo_code_id', "rpc('increment_promo_use', { p_promo_id: m.promo_code_id })"]],
 ]
 

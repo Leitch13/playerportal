@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { usePathname } from 'next/navigation'
 
 /**
  * PWA install prompt. Handles two entirely separate platforms:
@@ -45,7 +46,12 @@ function isStandaloneDisplayMode(): boolean {
   return modeMatches || legacyIOS
 }
 
+// Pages where someone is signing up, booking, paying or running a class. The banner
+// sits on top of the Continue / Pay / Save button on a phone, so it never shows here.
+const HIDE_ON = ['/onboard', '/auth', '/book', '/embed', '/pay', '/confirm-subscription', '/start', '/dashboard/session', '/dashboard/attendance']
+
 export default function InstallPrompt() {
+  const pathname = usePathname() || ''
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null)
   const [isIOS, setIsIOS] = useState(false)
   const [showIOS, setShowIOS] = useState(false)
@@ -102,6 +108,7 @@ export default function InstallPrompt() {
   // Then Android's native prompt if the event fired.
   // Then iOS Safari instructions.
   if (dismissedAll) return null
+  if (HIDE_ON.some((p) => pathname === p || pathname.startsWith(`${p}/`))) return null
 
   if (deferredPrompt) {
     return (

@@ -127,13 +127,6 @@ export default async function AnalyticsPage() {
     count: dayCountMap.get(i) || 0,
   }))
 
-  // ── Active subscriptions ──
-  const { count: activeSubs } = await supabase
-    .from('payments')
-    .select('*', { count: 'exact', head: true })
-    .eq('organisation_id', orgId)
-    .eq('status', 'active')
-
   // ── MRR forecast — same logic as the home-page widget ──
   const { count: activeSubCount } = await supabase
     .from('subscriptions')
@@ -184,20 +177,20 @@ export default async function AnalyticsPage() {
 
   const { data: enrolments } = await supabase
     .from('enrolments')
-    .select('training_group_id, player_id')
+    .select('group_id, player_id')
     .eq('organisation_id', orgId)
     .eq('status', 'active')
 
   const enrolCountMap = new Map<string, number>()
   for (const e of enrolments || []) {
-    const gid = (e as Record<string, string>).training_group_id || (e as Record<string, string>).group_id
+    const gid = e.group_id as string | null
     if (gid) enrolCountMap.set(gid, (enrolCountMap.get(gid) || 0) + 1)
   }
 
   const classStats = (groups || [])
     .map((g) => {
       const enrolled = enrolCountMap.get(g.id) || 0
-      const capacity = g.max_capacity ?? 20
+      const capacity = g.max_capacity || 20
       return {
         name: g.name,
         enrolled,
@@ -426,7 +419,7 @@ export default async function AnalyticsPage() {
     const bucketIdx = bucketForHour(hour)
     if (bucketIdx < 0) continue
     const enrolled = enrolCountMap.get(g.id) || 0
-    const capacity = g.max_capacity ?? 20
+    const capacity = g.max_capacity || 20
     const fill = Math.round((enrolled / capacity) * 100)
     const cell = heatGrid[dayIdx][bucketIdx]
     cell.fillSum += fill
@@ -714,7 +707,7 @@ export default async function AnalyticsPage() {
       <section aria-label="Your academy at a glance" className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4" data-testid="analytics-summary">
         <MetricCard label="Total Revenue" value={`£${totalRevenue.toLocaleString()}`} sub={oneToOneRevenue > 0 ? `Last 6 months · £${oneToOneRevenue.toLocaleString()} from 1-2-1s` : 'Last 6 months'} tone="cyan" />
         <MetricCard label="Total Players" value={totalPlayers.toString()} sub="All time" />
-        <MetricCard label="Active Subscriptions" value={(activeSubs || 0).toString()} sub="Current" />
+        <MetricCard label="Active Subscriptions" value={(activeSubCount || 0).toString()} sub="Current" />
         <MetricCard
           label="Monthly Growth"
           value={`${monthlyGrowth > 0 ? '+' : ''}${monthlyGrowth}%`}

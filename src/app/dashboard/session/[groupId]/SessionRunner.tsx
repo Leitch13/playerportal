@@ -22,6 +22,8 @@ interface SessionRunnerProps {
   coachId: string
   players: PlayerInfo[]
   orgId?: string
+  /** Marks already saved for today, so a register taken earlier is picked up. */
+  savedMarks?: Record<string, boolean>
 }
 
 type Tab = 'attendance' | 'notes' | 'reviews'
@@ -46,6 +48,7 @@ export default function SessionRunner({
   coachId,
   players,
   orgId,
+  savedMarks,
 }: SessionRunnerProps) {
   const [activeTab, setActiveTab] = useState<Tab>('attendance')
   const [scoringCategories, setScoringCategories] = useState<NormalizedCategory[]>(
@@ -78,10 +81,9 @@ export default function SessionRunner({
   const [saved, setSaved] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  // Attendance state - all present by default
-  const [attendance, setAttendance] = useState<Record<string, boolean>>(
-    () => Object.fromEntries(players.map((p) => [p.id, true]))
-  )
+  // Attendance starts blank: nobody is here until the coach says so. A child
+  // missing from this map is "not marked" and is never saved as present.
+  const [attendance, setAttendance] = useState<Record<string, boolean>>(() => ({ ...savedMarks }))
 
   // Session notes state
   const [noteTitle, setNoteTitle] = useState('')
@@ -113,7 +115,8 @@ export default function SessionRunner({
   )
   const [currentReviewIndex, setCurrentReviewIndex] = useState(0)
 
-  const presentCount = Object.values(attendance).filter(Boolean).length
+  const presentCount = players.filter((p) => attendance[p.id] === true).length
+  const markedCount = players.filter((p) => attendance[p.id] !== undefined).length
   const presentPlayers = players.filter((p) => attendance[p.id])
 
   const tabs: { key: Tab; label: string }[] = [
@@ -142,22 +145,31 @@ export default function SessionRunner({
   }
 
   async function handleSave() {
-    setSaving(true)
     setError(null)
+    const unmarked = players.length - markedCount
+    if (unmarked > 0) {
+      setActiveTab('attendance')
+      setError(`${unmarked} player${unmarked === 1 ? '' : 's'} not marked yet. Tap each one, or use the buttons at the top.`)
+      return
+    }
+    setSaving(true)
 
     try {
       const supabase = createClient()
 
-      // 1. Insert attendance records
+      // 1. Save the register. Upsert, like the other registers, so a class
+      // already marked today is updated instead of failing.
       const attendanceRows = players.map((p) => ({
         player_id: p.id,
         group_id: groupId,
         session_date: sessionDate,
-        present: attendance[p.id] ?? true,
-        note: null,
+        present: attendance[p.id] === true,
+        ...(orgId ? { organisation_id: orgId } : {}),
       }))
 
-      const { error: attErr } = await supabase.from('attendance').insert(attendanceRows)
+      const { error: attErr } = attendanceRows.length > 0
+        ? await supabase.from('attendance').upsert(attendanceRows, { onConflict: 'player_id,group_id,session_date' })
+        : { error: null }
       if (attErr) throw new Error(`Attendance: ${attErr.message}`)
 
       // 2. Insert session note
@@ -275,6 +287,7 @@ export default function SessionRunner({
           players={players}
           attendance={attendance}
           presentCount={presentCount}
+          markedCount={markedCount}
           toggleAttendance={toggleAttendance}
           markAll={markAll}
         />
@@ -343,12 +356,14 @@ function AttendanceTab({
   players,
   attendance,
   presentCount,
+  markedCount,
   toggleAttendance,
   markAll,
 }: {
   players: PlayerInfo[]
   attendance: Record<string, boolean>
   presentCount: number
+  markedCount: number
   toggleAttendance: (id: string) => void
   markAll: (present: boolean) => void
 }) {
@@ -357,6 +372,9 @@ function AttendanceTab({
       <div className="flex items-center justify-between">
         <span className="text-sm font-medium">
           {presentCount}/{players.length} present
+          {markedCount < players.length && (
+            <span className="text-[#e2bc7a]"> · {players.length - markedCount} to mark</span>
+          )}
         </span>
         <div className="flex gap-2">
           <button
@@ -376,16 +394,18 @@ function AttendanceTab({
 
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
         {players.map((p) => {
-          const present = attendance[p.id]
+          const mark = attendance[p.id]
+          const tone =
+            mark === undefined
+              ? { box: 'border-[#293b58] bg-[#0f1a2b]', text: 'text-[#93a2ba]', label: 'Not marked' }
+              : mark
+                ? { box: 'border-[#67c79a] bg-[#122a26]', text: 'text-[#8fdcb6]', label: 'Present' }
+                : { box: 'border-[#e0736d] bg-[#2a1719]', text: 'text-[#f19a94]', label: 'Absent' }
           return (
             <button
               key={p.id}
               onClick={() => toggleAttendance(p.id)}
-              className={`flex items-center gap-3 p-3 rounded-xl border-2 transition-all ${
-                present
-                  ? 'border-[#67c79a] bg-[#122a26]'
-                  : 'border-[#e0736d] bg-[#2a1719]'
-              }`}
+              className={`flex items-center gap-3 p-3 rounded-xl border-2 transition-all ${tone.box}`}
             >
               <PlayerAvatar
                 photoUrl={p.photo_url}
@@ -398,11 +418,9 @@ function AttendanceTab({
                   {p.first_name} {p.last_name}
                 </p>
                 <p
-                  className={`text-xs font-medium ${
-                    present ? 'text-[#8fdcb6]' : 'text-[#f19a94]'
-                  }`}
+                  className={`text-xs font-medium ${tone.text}`}
                 >
-                  {present ? 'Present' : 'Absent'}
+                  {tone.label}
                 </p>
               </div>
             </button>

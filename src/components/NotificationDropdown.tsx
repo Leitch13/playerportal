@@ -205,12 +205,14 @@ export default function NotificationDropdown({
       {/* Bell button */}
       <button
         onClick={() => setOpen(!open)}
-        className="relative text-lg hover:opacity-80 transition-opacity focus:outline-none"
+        className="relative flex h-8 w-8 items-center justify-center rounded-lg text-white/70 hover:bg-white/10 hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4ecde6]"
         aria-label="Notifications"
       >
-        <span></span>
+        <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24" aria-hidden data-testid="bell-icon">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
+        </svg>
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 w-4 h-4 bg-danger rounded-full text-[10px] text-white flex items-center justify-center font-bold">
+          <span className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-0.5 bg-danger rounded-full text-[10px] text-white flex items-center justify-center font-bold">
             {unreadCount > 99 ? '99+' : unreadCount}
           </span>
         )}

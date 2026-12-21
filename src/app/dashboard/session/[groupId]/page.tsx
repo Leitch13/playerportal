@@ -50,6 +50,13 @@ export default async function RunSessionPage({
 
   const today = new Date().toISOString().split('T')[0]
 
+  const { data: marks } = await supabase
+    .from('attendance')
+    .select('player_id, present')
+    .eq('group_id', groupId)
+    .eq('session_date', today)
+  const savedMarks = Object.fromEntries((marks || []).map((m) => [m.player_id as string, !!m.present]))
+
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">Run Session &mdash; {group.name}</h1>
@@ -61,6 +68,7 @@ export default async function RunSessionPage({
         coachId={user.id}
         players={players}
         orgId={profile?.organisation_id || ''}
+        savedMarks={savedMarks}
       />
     </div>
   )

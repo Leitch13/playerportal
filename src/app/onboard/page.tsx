@@ -29,7 +29,7 @@ const PLATFORM_PLANS: PlatformPlan[] = [
     slug: 'pro',
     name: 'Player Portal',
     monthlyPrice: 35,
-    transactionFee: 3.5,
+    transactionFee: 4,
     recommended: true,
     tagline: 'Everything included — no tiers, no gates',
     featureHeading: 'Everything, one plan',
@@ -338,7 +338,7 @@ export default function OnboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#060606] flex flex-col relative">
+    <div className="min-h-screen bg-[#060606] flex flex-col relative overflow-x-clip">
       {/* Background effects */}
       <div className="absolute top-0 left-1/3 w-[400px] h-[400px] bg-[#4ecde6]/10 rounded-full blur-[150px] animate-glow pointer-events-none" />
       <div className="absolute bottom-0 right-1/4 w-[300px] h-[300px] bg-blue-600/5 rounded-full blur-[120px] pointer-events-none" />
@@ -373,12 +373,12 @@ export default function OnboardPage() {
         </div>
       </div>
 
-      {/* Progress Steps */}
-      <div className="flex justify-center px-4 mb-8">
-        <div className="flex items-center gap-0 max-w-2xl w-full">
+      {/* Progress Steps. On a phone the five names don't fit side by side, so only the current one shows, underneath. */}
+      <div className="flex flex-col items-center px-4 mb-8">
+        <div className="flex items-start gap-0 max-w-2xl w-full">
           {STEPS.map((s, i) => (
-            <div key={i} className="flex items-center flex-1">
-              <div className="flex flex-col items-center flex-shrink-0">
+            <div key={i} className={`flex items-start min-w-0 ${i < STEPS.length - 1 ? 'flex-1' : ''}`}>
+              <div className="flex w-9 flex-col items-center flex-shrink-0 sm:w-auto">
                 <div
                   className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold transition-all ${
                     i < step
@@ -396,13 +396,13 @@ export default function OnboardPage() {
                     s.icon
                   )}
                 </div>
-                <span className={`text-xs mt-1.5 whitespace-nowrap ${i <= step ? 'text-white/80' : 'text-white/30'}`}>
+                <span className={`text-xs mt-1.5 whitespace-nowrap hidden sm:block ${i <= step ? 'text-white/80' : 'text-white/30'}`}>
                   {s.label}
                 </span>
               </div>
               {i < STEPS.length - 1 && (
                 <div
-                  className={`h-0.5 flex-1 mx-2 mt-[-1.25rem] transition-all ${
+                  className={`h-0.5 flex-1 min-w-0 mx-1.5 sm:mx-2 mt-[1.0625rem] transition-all ${
                     i < step ? 'bg-accent' : 'bg-white/10'
                   }`}
                 />
@@ -410,6 +410,7 @@ export default function OnboardPage() {
             </div>
           ))}
         </div>
+        <p className="mt-3 text-sm text-white/80 sm:hidden" data-testid="onboard-step-label">Step {step + 1} of {STEPS.length}: {STEPS[step]?.label}</p>
       </div>
 
       {/* Card */}
@@ -576,7 +577,7 @@ export default function OnboardPage() {
             <div className="space-y-6">
               <div className="text-center">
                 <h2 className="text-2xl font-extrabold text-white mb-1">One plan. Everything included.</h2>
-                <p className="text-white/50 text-sm">£35/month + 3.8% per transaction — you keep 96.2% of every payment. 14 days free — no card needed.</p>
+                <p className="text-white/50 text-sm">£35/month + 4% per transaction — you keep 96% of every payment. 14 days free — no card needed.</p>
               </div>
 
               {/* Plan Cards */}
